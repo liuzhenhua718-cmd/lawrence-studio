@@ -29,6 +29,7 @@ uniform vec2 uWinSize;
 uniform float uShade;
 uniform float uTime;
 uniform vec2 uParallax;
+uniform float uEmbedMask;
 
 // Dynamic per-world cabin material & environmental lighting uniforms (smoothly interpolated in JS)
 uniform vec3 uWallCol;
@@ -326,7 +327,15 @@ void main() {
   col = col / (col + vec3(0.68)) * 1.46;
   col = pow(clamp(col, 0.0, 1.0), vec3(1.04)) + fineGrain * 1.15;
 
-  fragColor = vec4(col, 1.0);
+  float outAlpha = 1.0;
+  if (uEmbedMask > 0.5) {
+    float bezelOuter = uWinSize.x * 0.18;
+    float bodyAlpha = 1.0 - smoothstep(bezelOuter - 0.006, bezelOuter + 0.008, dWin);
+    float softDrop = (1.0 - smoothstep(bezelOuter, bezelOuter + 0.06, dWin)) * 0.22;
+    outAlpha = max(bodyAlpha, softDrop);
+    col = mix(vec3(0.05, 0.07, 0.10), col, bodyAlpha);
+  }
+  fragColor = vec4(col, outAlpha);
 }
 `;
 
@@ -399,6 +408,7 @@ export class CabinWindowOverlay {
     this.cur = clonePreset(CABIN_PRESETS.aurora);
     this.parallax = [0, 0];
     this.targetParallax = [0, 0];
+    this.embedWindow = document.documentElement.dataset.embed === 'window';
     this.metrics = { cx: 0.50, cy: 0.50, hw: 0.33, hh: 0.445, aspect: 1.6 };
     if (!this.gl) return;
     this.onContextLost = (e) => { e.preventDefault(); this.contextLost = true; };
@@ -460,7 +470,8 @@ export class CabinWindowOverlay {
       spillB: gl.getUniformLocation(prog, 'uSpillB'),
       haloCol: gl.getUniformLocation(prog, 'uHaloCol'),
       dayMode: gl.getUniformLocation(prog, 'uDayMode'),
-      flowMode: gl.getUniformLocation(prog, 'uFlowMode')
+      flowMode: gl.getUniformLocation(prog, 'uFlowMode'),
+      embedMask: gl.getUniformLocation(prog, 'uEmbedMask')
     };
   }
 
@@ -499,6 +510,12 @@ export class CabinWindowOverlay {
       this.canvas.height = h;
     }
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    if (this.embedWindow) {
+      const hh = 0.485;
+      const hw = Math.min(hh * 0.75, aspect * 0.42);
+      this.metrics = { cx: 0.50, cy: 0.50, hw, hh, aspect };
+      return;
+    }
     const mobile = window.innerWidth <= 860;
     const hh = mobile ? 0.36 : 0.445;
     const hw = Math.min(hh * 0.74, aspect * (mobile ? 0.38 : 0.32));
@@ -551,6 +568,7 @@ export class CabinWindowOverlay {
     gl.uniform3fv(this.u.haloCol, c.halo);
     gl.uniform1f(this.u.dayMode, c.day);
     gl.uniform1f(this.u.flowMode, c.flow);
+    gl.uniform1f(this.u.embedMask, this.embedWindow ? 1.0 : 0.0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 }

@@ -551,10 +551,18 @@ body[data-cabin-theme="light"] .pill-plane-svg { filter: none; }
 
 
 /* Standalone embedded cabin window mode (used in portfolio Hero) */
+html[data-embed="window"],
+html[data-embed="window"] body,
+html[data-embed="window"] .gallery {
+  background: transparent !important;
+}
 html[data-embed="window"] .cabin-header,
 html[data-embed="window"] .sidebar,
 html[data-embed="window"] .cabin-right,
 html[data-embed="window"] .gallery::before,
 html[data-embed="window"] .gallery::after {
   display: none !important;
+}
+html[data-embed="window"] .cabin-footer {
+  bottom: 14px;
 }
