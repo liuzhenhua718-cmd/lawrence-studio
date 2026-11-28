@@ -16,8 +16,8 @@ export const i18n = {
     langAria: 'Switch to English',
     hero: {
       titleHtml: '用代码，<br>造一个世界<span class="hero-period">。</span>',
-      subtitle: 'Worlds built with code.',
-      desc: '我是 Lawrence，创意技术人和 VibeCoding 创作者。用实时 WebGL 和程序化设计，做可以亲自探索的微观世界。',
+      subtitle: 'Worlds built with code · Arc & Strings.',
+      desc: '我是 Lawrence——带着钢铁侠式造物热忱的创意技术人，也是一名古筝演奏者。用实时 WebGL 与东方留白韵律，造可以探索的微观世界。',
       cta: '探索作品',
       figcaption: '极光雪境 · 舷窗实录',
     },
@@ -43,7 +43,17 @@ export const i18n = {
     },
     about: {
       title: '关于我',
-      bio: '我是 Lawrence。我用 VibeCoding 和 AI 协同编程，把关于光线、风景和空间的想法做成实时图形与交互作品。',
+      bio: '我是 Lawrence。像调试战甲 HUD 一样打磨 Three.js、GLSL 与 AI 协同工作流；也在古筝五声音阶的余韵与留白里寻找视觉节奏。',
+      personas: [
+        { badge: 'ARC · MK', title: '钢铁侠式造物者', desc: '迷恋精密航电、全息界面与从零构建可交互系统的硬核浪漫。' },
+        { badge: '弦 · 21', title: '古筝演奏者', desc: '在宫商角徵羽的呼吸与留白中打磨节奏，让代码拥有东方松弛感。' },
+      ],
+      signature: {
+        title: '战甲核心 × 古筝五音',
+        hint: '点击或轻扫琴弦，即时合成古筝五声音阶',
+        arcLabel: 'ARC CORE · ONLINE',
+        notes: ['宫', '商', '角', '徵', '羽'],
+      },
       pillars: [
         { title: '实时图形', desc: '用 GLSL 塑造光、材质与空间。' },
         { title: '程序化设计', desc: '让地形、植被和天气从规则中生长。' },
@@ -82,8 +92,8 @@ export const i18n = {
     langAria: '切换为中文',
     hero: {
       titleHtml: 'Build a world,<br>in pure code<span class="hero-period">.</span>',
-      subtitle: 'Procedural WebGL · VibeCoding Studio',
-      desc: 'I am Lawrence, a creative technologist and VibeCoding creator. I craft real-time WebGL and procedural miniature worlds you can explore.',
+      subtitle: 'Procedural WebGL · Arc & Strings.',
+      desc: 'I am Lawrence—a creative technologist with an Iron Man builder’s obsession and a Guzheng player’s sense of space. Engineering meets Eastern stillness.',
       cta: 'Explore Works',
       figcaption: 'Aurora Wonderland · Cabin Window Capture',
     },
@@ -109,7 +119,17 @@ export const i18n = {
     },
     about: {
       title: 'About',
-      bio: 'I am Lawrence. Through VibeCoding and multi-agent AI collaboration, I turn ideas about light, landscape, and atmosphere into real-time interactive worlds.',
+      bio: 'I am Lawrence. I build Three.js shaders, HUD telemetry, and AI workflows with Tony Stark-style curiosity, while drawing pacing and negative space from playing the Guzheng.',
+      personas: [
+        { badge: 'ARC · MK', title: 'Iron Man Spirit', desc: 'Obsessed with precision HUDs, mechanical craft, and building living systems from scratch.' },
+        { badge: 'STRINGS · 21', title: 'Guzheng Player', desc: 'Finding rhythm and quietude in the pentatonic scale, bringing Eastern poise to code.' },
+      ],
+      signature: {
+        title: 'Arc Core × Guzheng Pentatonic',
+        hint: 'Click a string to pluck a synthesized pentatonic Guzheng note',
+        arcLabel: 'ARC CORE · ONLINE',
+        notes: ['Gong', 'Shang', 'Jue', 'Zhi', 'Yu'],
+      },
       pillars: [
         { title: 'Real-Time Graphics', desc: 'Shaping light, materials, and depth with GLSL.' },
         { title: 'Procedural Systems', desc: 'Growing terrain, foliage, clouds, and weather from rules.' },

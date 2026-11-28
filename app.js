@@ -341,9 +341,82 @@ function renderSkillsAndPrompts() {
   }
 }
 
+let audioCtx;
+const GUZHENG_FREQS = [261.63, 293.66, 329.63, 392.0, 440.0];
+
+function pluckGuzhengNote(freq) {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    osc1.type = 'triangle';
+    osc2.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, now);
+    osc2.frequency.setValueAtTime(freq * 2, now);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(2400, now);
+    filter.frequency.exponentialRampToValueAtTime(520, now + 1.2);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.16, now + 0.014);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.45);
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 1.5);
+    osc2.stop(now + 1.5);
+  } catch {}
+}
+
 function renderAboutAndContacts() {
   const about = i18n[currentLang].about;
   document.querySelector('#about-bio').textContent = about.bio;
+
+  const personasEl = document.querySelector('#about-personas');
+  personasEl.replaceChildren();
+  for (const p of about.personas) {
+    const card = document.createElement('div');
+    card.className = 'persona-card';
+    card.innerHTML = '<span class="persona-badge"></span><h3></h3><p></p>';
+    card.querySelector('.persona-badge').textContent = p.badge;
+    card.querySelector('h3').textContent = p.title;
+    card.querySelector('p').textContent = p.desc;
+    personasEl.append(card);
+  }
+
+  document.querySelector('#duality-title').textContent = about.signature.title;
+  document.querySelector('#duality-hint').textContent = about.signature.hint;
+  document.querySelector('#arc-label').textContent = about.signature.arcLabel;
+
+  const stringsEl = document.querySelector('#guzheng-strings');
+  stringsEl.replaceChildren();
+  about.signature.notes.forEach((noteLabel, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'guzheng-string';
+    btn.innerHTML = '<span class="string-wire" aria-hidden="true"></span><span class="string-note"></span>';
+    btn.querySelector('.string-note').textContent = noteLabel;
+    const triggerPluck = () => {
+      pluckGuzhengNote(GUZHENG_FREQS[idx]);
+      btn.classList.remove('is-plucked');
+      void btn.offsetWidth;
+      btn.classList.add('is-plucked');
+    };
+    btn.addEventListener('click', triggerPluck);
+    btn.addEventListener('pointerenter', (e) => {
+      if (e.buttons === 1) triggerPluck();
+    });
+    stringsEl.append(btn);
+  });
+
   const pillarsEl = document.querySelector('#about-pillars');
   pillarsEl.replaceChildren();
   for (const p of about.pillars) {
@@ -417,6 +490,18 @@ langToggle.addEventListener('click', () => {
     localStorage.setItem('lawrence-lang', next);
   } catch {}
   applyLanguage(next);
+});
+
+const arcReactorBtn = document.querySelector('#arc-reactor-btn');
+arcReactorBtn?.addEventListener('click', () => {
+  arcReactorBtn.classList.remove('is-pulsing');
+  void arcReactorBtn.offsetWidth;
+  arcReactorBtn.classList.add('is-pulsing');
+  setTimeout(() => arcReactorBtn.classList.remove('is-pulsing'), 450);
+  const stringBtns = [...document.querySelectorAll('.guzheng-string')];
+  stringBtns.forEach((btn, idx) => {
+    setTimeout(() => btn.click(), idx * 95);
+  });
 });
 
 applyLanguage(currentLang);

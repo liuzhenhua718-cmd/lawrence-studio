@@ -55,7 +55,7 @@
       </div>
       <figure class="hero-figure">
         <div class="hero-media">
-          <img src="./assets/microcosm-aurora.webp" width="1200" height="918" fetchpriority="high" alt="从飞机舷窗俯瞰极光照亮的雪山与河流">
+          <img src="./assets/microcosm-aurora.webp" width="1200" height="750" fetchpriority="high" alt="从飞机舷窗俯瞰极光照亮的雪山与河流">
         </div>
         <figcaption><span lang="en">PROJECT MICROCOSM</span><span id="hero-figcaption">极光雪境 · 舷窗实录</span></figcaption>
       </figure>
@@ -99,9 +99,28 @@
     <section class="shell page-section about-section" id="about" aria-labelledby="about-title">
       <div class="about-copy">
         <h2 id="about-title" data-i18n="about.title">关于我</h2>
-        <p id="about-bio">我是 Lawrence。我用 VibeCoding 和 AI 协同编程，把关于光线、风景和空间的想法做成实时图形与交互作品。</p>
+        <p id="about-bio">我是 Lawrence。像调试战甲 HUD 一样打磨 Three.js、GLSL 与 AI 协同工作流；也在古筝五声音阶的余韵与留白里寻找视觉节奏。</p>
+        <div class="persona-grid" id="about-personas"></div>
+        <div class="duality-strip" id="duality-strip">
+          <div class="duality-head">
+            <span class="duality-title" id="duality-title">战甲核心 × 古筝五音</span>
+            <span class="duality-hint" id="duality-hint">点击或轻扫琴弦，即时合成古筝五声音阶</span>
+          </div>
+          <div class="duality-stage">
+            <button type="button" class="arc-reactor-btn" id="arc-reactor-btn" aria-label="Arc Core Resonance">
+              <svg viewBox="0 0 88 88" class="arc-svg" aria-hidden="true">
+                <circle cx="44" cy="44" r="39" class="arc-ring-outer"/>
+                <circle cx="44" cy="44" r="29" class="arc-ring-mid"/>
+                <polygon points="44,19 65,56 23,56" class="arc-tri"/>
+                <circle cx="44" cy="44" r="10" class="arc-core"/>
+              </svg>
+              <span class="arc-label" id="arc-label">ARC CORE · ONLINE</span>
+            </button>
+            <div class="guzheng-strings" id="guzheng-strings" role="group" aria-label="Guzheng pentatonic strings"></div>
+          </div>
+        </div>
         <ul class="tags" aria-label="技术栈">
-          <li>Three.js</li><li>WebGL2 / GLSL</li><li>JavaScript</li><li>Codex / AI Workflow</li><li>Procedural Design</li>
+          <li>Three.js</li><li>WebGL2 / GLSL</li><li>JavaScript</li><li>Codex / AI Workflow</li><li>Procedural Design</li><li>Arc Reactor</li><li>Guzheng · 21 Strings</li>
         </ul>
       </div>
       <dl class="capabilities" id="about-pillars"></dl>
