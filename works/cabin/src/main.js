@@ -1,5 +1,5 @@
 import { WorldEngine } from './core/WorldEngine.js';
-import { CabinWindowOverlay } from './systems/CabinWindowOverlay.js?v=3';
+import { CabinWindowOverlay } from './systems/CabinWindowOverlay.js?v=6';
 import { AutumnWorld } from './worlds/AutumnWorld.js';
 import { AuroraWorld } from './worlds/AuroraWorld.js';
 import { ManhattanWorld } from './worlds/ManhattanWorld.js';

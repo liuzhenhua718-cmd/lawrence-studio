@@ -341,8 +341,8 @@ h1:lang(zh-CN) {
 }
 .hero-live-wrap {
   position: relative;
-  width: min(100%, 580px);
-  height: clamp(540px, 72vh, 690px);
+  width: min(100%, 540px);
+  height: clamp(480px, 66vh, 620px);
   border: 0;
   background: transparent;
 }

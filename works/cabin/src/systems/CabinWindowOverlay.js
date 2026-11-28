@@ -510,8 +510,8 @@ export class CabinWindowOverlay {
     }
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
     if (this.embedWindow) {
-      const hh = 0.505;
-      const hw = Math.min(hh * 0.76, aspect * 0.44);
+      const hh = 0.415;
+      const hw = Math.min(hh * 0.76, aspect * 0.37);
       this.metrics = { cx: 0.50, cy: 0.50, hw, hh, aspect };
       return;
     }
