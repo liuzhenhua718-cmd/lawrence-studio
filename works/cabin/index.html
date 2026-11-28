@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#36302b">
+  <title>极光圣诞雪境 · MICROCOSM</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <main class="gallery" id="gallery" data-world="aurora">
+    <!-- Live 3D World Stage positioned behind the raymarched transparent window aperture -->
+    <div class="world-backdrop" id="world-backdrop">
+      <div class="stage" id="stage"></div>
+    </div>
+
+    <!-- Photorealistic 3D Raymarched PBR Private-Jet Cabin Window Overlay -->
+    <canvas class="cabin-canvas" id="cabin-canvas" aria-hidden="true"></canvas>
+
+    <!-- Status overlay placed above cabin shader so WebGL / recovery notices stay visible -->
+    <div class="status" id="stage-status" role="status" hidden></div>
+
+    <!-- Invisible interactive drag/click hit-zone aligned precisely to the 3D window shade & pill handle -->
+    <div class="shade-hit" id="window-shade" role="slider" tabindex="0"
+         aria-label="下拉舷窗遮光板再拉起以切换下一个微观世界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="shade-cue" id="shade-label">PULL UP · NEXT WORLD</span>
+    </div>
+
+    <!-- Top Minimalist Private-Jet Cabin Header -->
+    <header class="cabin-header" aria-hidden="true">
+      <span class="ch-brand">MICROCOSM &nbsp;·&nbsp; PRIVATE CABIN</span>
+      <span class="ch-seat"><i class="vf-dot"></i><span id="vf-seat">SEAT 14A · WINDOW VIEW</span></span>
+    </header>
+
+    <!-- Left Wing: Destination Selector + Editorial Title -->
+    <aside class="sidebar">
+      <nav class="world-nav" aria-label="选择微观世界">
+        <a href="#aurora" data-world="aurora" aria-current="page"><span class="nav-idx">01</span>极光雪境</a>
+        <a href="#manhattan" data-world="manhattan"><span class="nav-idx">02</span>午夜之城</a>
+        <a href="#autumn" data-world="autumn"><span class="nav-idx">03</span>深秋秘境</a>
+        <a href="#ocean" data-world="ocean"><span class="nav-idx">04</span>瑰粉海境</a>
+      </nav>
+      <div class="caption" id="caption" aria-live="polite">
+        <h1 id="world-title">极光圣诞雪境</h1>
+        <p class="subtitle" lang="en">CHRISTMAS AURORA WONDERLAND</p>
+        <p class="description">在世界安静的另一端，极光与暖灯仍在流动。</p>
+      </div>
+      <footer lang="en">LAWRENCE — MICROCOSM</footer>
+    </aside>
+
+    <!-- Right Wing: Minimalist Hairline Aviation Instrument & Climate Readout -->
+    <aside class="cabin-right" id="flight-meta" data-world="aurora" aria-hidden="true">
+      <div class="instrument-dial">
+        <svg viewBox="0 0 110 110" class="dial-svg">
+          <circle cx="55" cy="55" r="46" class="dial-ring"/>
+          <circle cx="55" cy="55" r="34" class="dial-ring-inner"/>
+          <g id="dial-compass" class="dial-compass">
+            <line x1="55" y1="7" x2="55" y2="14" class="dial-north"/>
+            <line x1="55" y1="96" x2="55" y2="102" class="dial-tick"/>
+            <line x1="7" y1="55" x2="13" y2="55" class="dial-tick"/>
+            <line x1="97" y1="55" x2="103" y2="55" class="dial-tick"/>
+          </g>
+          <g id="dial-horizon" class="dial-horizon">
+            <line x1="32" y1="55" x2="47" y2="55" class="dial-wing"/>
+            <line x1="63" y1="55" x2="78" y2="55" class="dial-wing"/>
+            <circle cx="55" cy="55" r="2.2" class="dial-center"/>
+          </g>
+        </svg>
+        <span class="dial-hdg" id="vf-hdg">HDG 000°</span>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tel-item">
+          <span class="tel-k">COORDINATES</span>
+          <span class="tel-v" id="vf-coords">68°26'N 18°49'E</span>
+        </div>
+        <div class="tel-row">
+          <div class="tel-item">
+            <span class="tel-k">ALTITUDE</span>
+            <span class="tel-v" id="vf-alt">1,180 M</span>
+          </div>
+          <div class="tel-item">
+            <span class="tel-k">BANK</span>
+            <span class="tel-v" id="vf-bank">+00.0°</span>
+          </div>
+        </div>
+        <div class="tel-item">
+          <span class="tel-k">ATMOSPHERE</span>
+          <span class="tel-v" id="vf-climate">-12°C · POLAR AURORA</span>
+        </div>
+        <div class="tel-item">
+          <span class="tel-k">AIRCRAFT</span>
+          <span class="tel-v" id="vf-lens">SKIPLANE · 67° AERIAL</span>
+        </div>
+      </div>
+
+      <p class="shade-hint">下拉遮光板再拉起 · 切换目的地</p>
+    </aside>
+
+    <!-- Bottom Center Liquid Glass Action Pill -->
+    <div class="cabin-footer">
+      <button type="button" class="flight-pill" id="next-flight-btn">
+        <span>下一目的地</span>
+        <span class="pill-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="pill-plane-svg" fill="currentColor">
+            <path d="M21.4 10.7c.8.3.8 1.5 0 1.8l-6.6 2.1-3.3 6.2c-.3.5-1 .6-1.4.2l-.8-.8c-.2-.2-.3-.6-.2-.9l1.3-4.6-4.7 1.1-1.3 2.4c-.2.4-.7.5-1.1.3l-.7-.4c-.3-.2-.5-.6-.4-.9l.7-2.9-.7-2.9c-.1-.4.1-.8.4-.9l.7-.4c.4-.2.9-.1 1.1.3l1.3 2.4 4.7 1.1-1.3-4.6c-.1-.3 0-.7.2-.9l.8-.8c.4-.4 1.1-.3 1.4.2l3.3 6.2 6.6 2.1z"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lawrence 的个人作品集。实时图形、程序化世界、技能资产与 VibeCoding 提示词库。">
+  <meta property="og:title" content="Lawrence — Studio">
+  <meta property="og:description" content="实时 WebGL2 程序化世界、VibeCoding 技能资产与双语提示词库。">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#ffffff">
+  <title>Lawrence — Studio</title>
+  <link rel="icon" href="data:,">
+  <script>
+    try {
+      if (localStorage.getItem('lawrence-theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+        document.querySelector('meta[name="theme-color"]').content = '#0e1116';
+      }
+      if (localStorage.getItem('lawrence-lang') === 'en') {
+        document.documentElement.lang = 'en';
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">跳到正文</a>
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="wordmark" href="#top" lang="en"><span class="studio-mark" aria-hidden="true"></span>LAWRENCE <span class="wordmark-dash">—</span> STUDIO</a>
+      <nav class="main-nav" aria-label="主要导航">
+        <a href="#works" data-i18n="nav.works">作品</a>
+        <a href="#experiments" data-i18n="nav.experiments">实验视频</a>
+        <a href="#skills" data-i18n="nav.skills">技能与提示词</a>
+        <a href="#about" data-i18n="nav.about">关于</a>
+        <a href="#contact" data-i18n="nav.contact">联系</a>
+      </nav>
+      <div class="header-actions">
+        <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch to English">EN</button>
+        <button class="theme-toggle" type="button" aria-label="深色模式" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true"></span><span id="theme-label" aria-hidden="true">浅色</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="shell hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">用代码，<br>造一个世界<span class="hero-period">。</span></h1>
+        <p class="hero-english" lang="en" id="hero-subtitle">Worlds built with code.</p>
+        <p class="hero-description" id="hero-desc">我是 Lawrence，创意技术人和 VibeCoding 创作者。用实时 WebGL 和程序化设计，做可以亲自探索的微观世界。</p>
+        <a class="button button-primary" href="#works"><span id="hero-cta">探索作品</span> <span class="arrow arrow-down" aria-hidden="true"></span></a>
+      </div>
+      <figure class="hero-figure">
+        <div class="hero-media">
+          <img src="./assets/microcosm-aurora.webp" width="1200" height="918" fetchpriority="high" alt="从飞机舷窗俯瞰极光照亮的雪山与河流">
+        </div>
+        <figcaption><span lang="en">PROJECT MICROCOSM</span><span id="hero-figcaption">极光雪境 · 舷窗实录</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="shell page-section" id="works" aria-labelledby="works-title">
+      <div class="section-heading">
+        <h2 id="works-title" data-i18n="works.title">交互作品</h2>
+        <p data-i18n="works.subtitle">同一组程序化世界，两个观看视角。</p>
+      </div>
+      <div class="works-grid" id="works-grid"></div>
+      <noscript><p>请启用 JavaScript 以打开交互预览。</p></noscript>
+    </section>
+
+    <section class="experiment-section" id="experiments" aria-labelledby="experiments-title">
+      <div class="shell">
+        <div class="section-heading">
+          <h2 id="experiments-title" data-i18n="experiments.title">视频与创意实验</h2>
+          <p data-i18n="experiments.subtitle">从实时画面到制作笔记。</p>
+        </div>
+        <div class="experiment-layout">
+          <article class="showcase" id="showcase"></article>
+          <div class="experiment-list" id="experiment-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell page-section skills-section" id="skills" aria-labelledby="skills-title">
+      <div class="section-heading">
+        <h2 id="skills-title" data-i18n="skillsSection.title">技能资产与提示词</h2>
+        <p data-i18n="skillsSection.subtitle">把工作流沉淀为可复用的 Skill 与双语 Prompt，直接查看或一键复制。</p>
+      </div>
+
+      <h3 class="sub-heading" data-i18n="skillsSection.skillsHeading">核心技能资产 · Skill Assets</h3>
+      <div class="skills-grid" id="skills-grid"></div>
+
+      <h3 class="sub-heading prompts-heading" data-i18n="skillsSection.promptsHeading">可复用提示词 · Prompt Library</h3>
+      <div class="prompts-list" id="prompts-list"></div>
+    </section>
+
+    <section class="shell page-section about-section" id="about" aria-labelledby="about-title">
+      <div class="about-copy">
+        <h2 id="about-title" data-i18n="about.title">关于我</h2>
+        <p id="about-bio">我是 Lawrence。我用 VibeCoding 和 AI 协同编程，把关于光线、风景和空间的想法做成实时图形与交互作品。</p>
+        <ul class="tags" aria-label="技术栈">
+          <li>Three.js</li><li>WebGL2 / GLSL</li><li>JavaScript</li><li>Codex / AI Workflow</li><li>Procedural Design</li>
+        </ul>
+      </div>
+      <dl class="capabilities" id="about-pillars"></dl>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="shell footer-layout">
+      <div>
+        <h2 data-i18n="footer.title">开源与联系</h2>
+        <p class="license-note"><a class="license-badge" href="./LICENSE">MIT</a> <span id="footer-license">作品集网页与 Microcosm 均采用 MIT 开源许可。</span></p>
+      </div>
+      <ul class="contact-links" id="contact-links" aria-label="联系渠道"></ul>
+    </div>
+  </footer>
+
+  <dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title">
+    <div class="preview-shell">
+      <header class="preview-header">
+        <h2 id="preview-title">在线体验</h2>
+        <a class="text-link" id="preview-link" target="_blank" rel="noopener noreferrer"><span id="preview-open-label">新标签页打开</span> <span class="arrow arrow-external" aria-hidden="true"></span></a>
+        <form method="dialog">
+          <button class="close-button" id="preview-close" type="submit" aria-label="关闭预览" autofocus><span aria-hidden="true"></span></button>
+        </form>
+      </header>
+      <div class="preview-stage" id="preview-stage">
+        <img id="preview-poster" alt="">
+        <div class="preview-message">
+          <p id="preview-status" role="status"></p>
+          <button class="button button-primary" id="preview-retry" type="button" hidden>重试连接</button>
+        </div>
+        <div class="preview-frame" id="preview-frame"></div>
+      </div>
+      <footer class="preview-footer">
+        <p id="preview-hint"></p>
+        <button class="text-link" id="preview-still" type="button" hidden>查看静帧</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <template id="work-template">
+    <article class="work-card">
+      <div class="work-media"><img width="1000" height="625" loading="lazy" alt=""></div>
+      <div class="work-copy">
+        <h3></h3>
+        <p></p>
+        <div class="work-bottom">
+          <ul class="tags" aria-label="作品技术"></ul>
+          <button class="text-link work-preview" type="button" aria-haspopup="dialog"><span class="work-preview-label">在线体验</span> <span class="arrow arrow-external" aria-hidden="true"></span></button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="experiment-template">
+    <article class="experiment-card">
+      <p class="experiment-type"></p>
+      <h3></h3>
+      <p class="experiment-description"></p>
+      <a class="text-link experiment-link" hidden><span class="experiment-link-label">了解详情</span> <span class="arrow arrow-external" aria-hidden="true"></span></a>
+    </article>
+  </template>
+</body>
+</html>

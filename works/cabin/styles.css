@@ -1,0 +1,550 @@
+:root {
+  color-scheme: dark;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  color: #f4f1ec;
+  background: #36302b;
+  font-synthesis: none;
+  --world-accent: #68d4c2;
+}
+
+* { box-sizing: border-box; }
+body, h1, p { margin: 0; overflow: hidden; }
+
+.gallery {
+  position: relative;
+  width: 100vw;
+  height: 100svh;
+  overflow: hidden;
+  background: #36302b;
+}
+
+.gallery[data-world="aurora"]    { --world-accent: #68d4c2; }
+.gallery[data-world="manhattan"] { --world-accent: #eab159; }
+.gallery[data-world="autumn"]    { --world-accent: #df8257; }
+.gallery[data-world="ocean"]     { --world-accent: #f09bb8; }
+
+/* Subtle architectural cabin bulkhead seam lines on far left & right walls */
+.gallery::before, .gallery::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, .07) 25%, rgba(0, 0, 0, .24) 75%, transparent 100%);
+  z-index: 6;
+  pointer-events: none;
+}
+.gallery::before { left: clamp(220px, 21vw, 310px); }
+.gallery::after  { right: clamp(220px, 21vw, 310px); }
+
+/* Live 3D WebGL world positioned cleanly behind the transparent window glass opening */
+.world-backdrop {
+  position: fixed;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #101824;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+
+.stage[data-world="autumn"] canvas { touch-action: none; }
+
+/* Full-viewport photorealistic 3D Raymarched Private-Jet Cabin Window Overlay */
+.cabin-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100svh;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Interactive drag/click hit-zone aligned precisely to the 3D window shade & pill handle */
+.shade-hit {
+  position: fixed;
+  z-index: 8;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 18px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.shade-hit.is-dragging { cursor: grabbing; }
+
+.shade-cue {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 10px;
+  letter-spacing: .22em;
+  color: rgba(248, 244, 238, .66);
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .40);
+  opacity: 0;
+  transform: translateY(-136px);
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+.shade-hit[data-closed="true"] .shade-cue { opacity: 1; }
+
+/* Top Minimalist Private-Jet Cabin Header */
+.cabin-header {
+  position: fixed;
+  top: clamp(18px, 2.6svh, 28px);
+  inset-inline: clamp(20px, 3vw, 44px);
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: ui-monospace, "SF Mono", "Menlo", monospace;
+  font-size: 10px;
+  letter-spacing: .18em;
+  color: rgba(246, 242, 236, .48);
+  pointer-events: none;
+  user-select: none;
+}
+
+.ch-seat { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Left Wing: Literary Editorial Destination Selector & Poetic Typography */
+.sidebar {
+  position: fixed;
+  left: clamp(24px, 3.2vw, 48px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(22px, 3.4svh, 34px);
+  max-width: clamp(210px, 19.5vw, 272px);
+}
+
+.world-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.world-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  position: relative;
+  min-block-size: 30px;
+  color: rgba(248, 244, 238, .62);
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  font-size: 14.5px;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 240ms ease, transform 240ms ease;
+}
+
+.world-nav a::before {
+  content: "";
+  width: 0;
+  height: 1px;
+  background: var(--world-accent);
+  box-shadow: 0 0 8px var(--world-accent);
+  opacity: 0;
+  transition: width 260ms cubic-bezier(.22,1,.36,1), opacity 220ms ease;
+}
+
+.nav-idx {
+  font-family: "Didot", "Bodoni MT", Georgia, serif;
+  font-style: italic;
+  font-size: 11px;
+  letter-spacing: .08em;
+  opacity: .68;
+}
+
+.world-nav a:hover, .world-nav a[aria-current] {
+  color: #fffdf9;
+  transform: translateX(4px);
+}
+.world-nav a[aria-current]::before { width: 16px; opacity: 1; }
+.world-nav a[aria-current] .nav-idx { color: var(--world-accent); opacity: 1; }
+
+:focus-visible {
+  outline: 1.5px solid rgba(255, 255, 255, .65);
+  outline-offset: 4px;
+}
+
+.caption {
+  text-align: left;
+  opacity: 1;
+  transition: opacity 225ms ease;
+}
+
+.caption[data-fading] { opacity: 0; }
+
+.caption h1 {
+  color: #fffdf9;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif;
+  font-size: clamp(26px, 2.5vw, 36px);
+  font-weight: 400;
+  letter-spacing: .14em;
+  line-height: 1.28;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, .48);
+}
+
+.subtitle {
+  position: relative;
+  margin-block-start: 10px;
+  padding-bottom: 14px;
+  color: rgba(248, 244, 238, .76);
+  font-family: "Didot", "Bodoni MT", "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 11px;
+  letter-spacing: .16em;
+  line-height: 1.5;
+}
+
+.subtitle::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 30px;
+  height: 1px;
+  background: var(--world-accent);
+  box-shadow: 0 0 10px var(--world-accent);
+  opacity: .85;
+}
+
+.description {
+  margin-block-start: 16px;
+  padding-left: 13px;
+  border-left: 1.5px solid rgba(255, 255, 255, .28);
+  color: rgba(252, 248, 242, .90);
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  font-size: 14.5px;
+  letter-spacing: .06em;
+  line-height: 1.9;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .38);
+}
+
+footer {
+  color: rgba(246, 242, 236, .62);
+  font-family: "Didot", "Bodoni MT", Georgia, serif;
+  font-style: italic;
+  font-size: 12.5px;
+  letter-spacing: .22em;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, .16);
+  width: 100%;
+}
+
+/* Right Wing: Minimalist Hairline Aviation Instrument & Climate Readout */
+.cabin-right {
+  position: fixed;
+  right: clamp(20px, 3vw, 44px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: clamp(16px, 2.5svh, 24px);
+  width: clamp(180px, 16vw, 224px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.instrument-dial {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+}
+
+.dial-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dial-ring {
+  fill: none;
+  stroke: rgba(246, 242, 236, .18);
+  stroke-width: .9;
+  stroke-dasharray: 2 4;
+}
+
+.dial-ring-inner {
+  fill: none;
+  stroke: rgba(246, 242, 236, .10);
+  stroke-width: .7;
+}
+
+.dial-compass, .dial-horizon {
+  transform-origin: 55px 55px;
+  transition: transform 140ms linear;
+}
+
+.dial-north { stroke: var(--world-accent); stroke-width: 1.8; stroke-linecap: round; }
+.dial-tick  { stroke: rgba(246, 242, 236, .35); stroke-width: 1; }
+.dial-wing  { stroke: rgba(246, 242, 236, .68); stroke-width: 1.1; stroke-linecap: round; }
+.dial-center { fill: var(--world-accent); }
+
+.dial-hdg {
+  position: absolute;
+  bottom: -16px;
+  font-family: ui-monospace, "SF Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: .16em;
+  color: rgba(246, 242, 236, .66);
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 11px;
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .10);
+  font-family: ui-monospace, "SF Mono", "Menlo", monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tel-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 18px;
+  width: 100%;
+}
+
+.tel-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.tel-k {
+  font-size: 8.5px;
+  letter-spacing: .18em;
+  color: rgba(246, 242, 236, .36);
+}
+
+.tel-v {
+  font-size: 10.5px;
+  letter-spacing: .10em;
+  color: rgba(250, 247, 242, .82);
+}
+
+.vf-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--world-accent);
+  box-shadow: 0 0 8px var(--world-accent);
+  transition: background 320ms ease, box-shadow 320ms ease;
+}
+
+.shade-hint {
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: rgba(246, 242, 236, .42);
+  text-align: right;
+}
+
+/* Bottom Center Apple Liquid Glass Tactile Pill Action Button */
+.cabin-footer {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(16px, 2.4svh, 26px);
+  transform: translateX(-50%);
+  z-index: 12;
+}
+
+.flight-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 8px 7px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .34);
+  background: linear-gradient(155deg, rgba(255, 255, 255, .24) 0%, rgba(255, 255, 255, .09) 52%, rgba(255, 255, 255, .16) 100%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+  color: rgba(252, 250, 246, .95);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .28);
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 14px 34px -8px rgba(0, 0, 0, .52),
+    0 1px 0 rgba(255, 255, 255, .56) inset,
+    0 -1px 0 rgba(255, 255, 255, .14) inset,
+    0 0 0 0.5px rgba(255, 255, 255, .18);
+  transition: transform 220ms cubic-bezier(.22,1,.36,1), background 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
+}
+
+.flight-pill::before {
+  content: "";
+  position: absolute;
+  inset: 1px 8px auto 8px;
+  height: 44%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .36) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.flight-pill:hover {
+  transform: translateY(-2px) scale(1.015);
+  border-color: rgba(255, 255, 255, .52);
+  background: linear-gradient(155deg, rgba(255, 255, 255, .32) 0%, rgba(255, 255, 255, .14) 52%, rgba(255, 255, 255, .22) 100%);
+  box-shadow:
+    0 18px 38px -8px rgba(0, 0, 0, .58),
+    0 1.5px 0 rgba(255, 255, 255, .72) inset,
+    0 -1px 0 rgba(255, 255, 255, .20) inset;
+}
+
+.flight-pill:active { transform: translateY(0) scale(.985); }
+
+.pill-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .42);
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .46) 0%, rgba(255, 255, 255, .16) 54%, rgba(255, 255, 255, .06) 100%);
+  color: #ffffff;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, .28),
+    0 1px 1px rgba(255, 255, 255, .65) inset,
+    0 -2px 6px rgba(0, 0, 0, .18) inset;
+  transition: transform 240ms cubic-bezier(.22,1,.36,1), background 240ms ease;
+}
+
+.pill-plane-svg {
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .32));
+  transition: transform 240ms cubic-bezier(.22,1,.36,1);
+}
+
+.flight-pill:hover .pill-plane-svg { transform: translateX(2px) scale(1.06); }
+
+.status {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  color: #e4e6eb;
+  font-size: 13px;
+  letter-spacing: .12em;
+  text-align: center;
+  pointer-events: none;
+}
+
+.status[hidden] { display: none; }
+
+/* Adaptive Day-Cabin (Champagne / Pearl) vs Night-Cabin (Midnight Navy) Editorial HUD Theme */
+body[data-cabin-theme] .cabin-header,
+body[data-cabin-theme] .world-nav a,
+body[data-cabin-theme] .caption h1,
+body[data-cabin-theme] .subtitle,
+body[data-cabin-theme] .description,
+body[data-cabin-theme] footer,
+body[data-cabin-theme] .dial-hdg,
+body[data-cabin-theme] .tel-k,
+body[data-cabin-theme] .tel-v,
+body[data-cabin-theme] .shade-hint,
+body[data-cabin-theme] .flight-pill {
+  transition: color 620ms ease, background 620ms ease, border-color 620ms ease, box-shadow 620ms ease;
+}
+
+body[data-cabin-theme="light"] .cabin-header { color: rgba(30, 26, 22, .68); }
+body[data-cabin-theme="light"] .world-nav a { color: rgba(30, 26, 22, .60); }
+body[data-cabin-theme="light"] .world-nav a:hover,
+body[data-cabin-theme="light"] .world-nav a[aria-current] { color: #161310; }
+body[data-cabin-theme="light"] .caption h1 { color: #161310; text-shadow: 0 1px 12px rgba(255, 255, 255, .45); }
+body[data-cabin-theme="light"] .subtitle { color: rgba(30, 26, 22, .72); }
+body[data-cabin-theme="light"] .description { color: rgba(26, 22, 18, .90); border-left-color: rgba(30, 26, 22, .26); text-shadow: none; }
+body[data-cabin-theme="light"] footer { color: rgba(30, 26, 22, .64); border-top-color: rgba(30, 26, 22, .18); }
+body[data-cabin-theme="light"] .dial-ring { stroke: rgba(34, 30, 26, .24); }
+body[data-cabin-theme="light"] .dial-ring-inner { stroke: rgba(34, 30, 26, .14); }
+body[data-cabin-theme="light"] .dial-tick { stroke: rgba(34, 30, 26, .40); }
+body[data-cabin-theme="light"] .dial-wing { stroke: rgba(34, 30, 26, .72); }
+body[data-cabin-theme="light"] .dial-hdg { color: rgba(34, 30, 26, .68); }
+body[data-cabin-theme="light"] .telemetry-grid { border-top-color: rgba(34, 30, 26, .14); }
+body[data-cabin-theme="light"] .tel-k { color: rgba(34, 30, 26, .46); }
+body[data-cabin-theme="light"] .tel-v { color: rgba(25, 22, 19, .86); }
+body[data-cabin-theme="light"] .shade-hint { color: rgba(34, 30, 26, .48); }
+body[data-cabin-theme="light"] .shade-cue { color: rgba(34, 30, 26, .68); text-shadow: 0 1px 8px rgba(255, 255, 255, .45); }
+body[data-cabin-theme="light"] .flight-pill {
+  background: linear-gradient(155deg, rgba(255, 255, 255, .58) 0%, rgba(246, 242, 236, .30) 52%, rgba(255, 255, 255, .44) 100%);
+  color: #1c1916;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, .65);
+  border-color: rgba(255, 255, 255, .72);
+  box-shadow:
+    0 12px 28px -8px rgba(28, 25, 22, .22),
+    0 1px 0 rgba(255, 255, 255, .90) inset,
+    0 -1px 0 rgba(28, 25, 22, .08) inset,
+    0 0 0 0.5px rgba(28, 25, 22, .10);
+}
+body[data-cabin-theme="light"] .flight-pill:hover {
+  background: linear-gradient(155deg, rgba(255, 255, 255, .74) 0%, rgba(248, 245, 240, .46) 52%, rgba(255, 255, 255, .60) 100%);
+}
+body[data-cabin-theme="light"] .pill-icon {
+  border-color: rgba(28, 25, 22, .16);
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .86) 0%, rgba(230, 224, 215, .52) 60%, rgba(28, 25, 22, .12) 100%);
+  color: #1c1916;
+  box-shadow:
+    0 4px 10px rgba(28, 25, 22, .14),
+    0 1px 1px rgba(255, 255, 255, .95) inset;
+}
+body[data-cabin-theme="light"] .pill-plane-svg { filter: none; }
+
+@media (max-width: 980px) {
+  .gallery::before, .gallery::after, .cabin-right { display: none; }
+}
+
+@media (max-width: 860px) {
+  .cabin-header { display: none; }
+  .sidebar {
+    left: 50%;
+    top: 18px;
+    transform: translateX(-50%);
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    max-width: 90vw;
+  }
+  .world-nav { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 14px; }
+  .caption { text-align: center; }
+  .caption h1 { font-size: 20px; }
+  .description, footer { display: none; }
+}
