@@ -329,11 +329,10 @@ void main() {
 
   float outAlpha = 1.0;
   if (uEmbedMask > 0.5) {
-    float bezelOuter = uWinSize.x * 0.18;
-    float bodyAlpha = 1.0 - smoothstep(bezelOuter - 0.006, bezelOuter + 0.008, dWin);
-    float softDrop = (1.0 - smoothstep(bezelOuter, bezelOuter + 0.06, dWin)) * 0.22;
-    outAlpha = max(bodyAlpha, softDrop);
-    col = mix(vec3(0.05, 0.07, 0.10), col, bodyAlpha);
+    // Cut cleanly right at the outer sculpted bezel rim so ZERO cabin wall remains
+    float bezelOuter = uWinSize.x * 0.152;
+    outAlpha = 1.0 - smoothstep(bezelOuter - 0.005, bezelOuter + 0.004, dWin);
+    if (outAlpha < 0.004) discard;
   }
   fragColor = vec4(col, outAlpha);
 }
@@ -511,8 +510,8 @@ export class CabinWindowOverlay {
     }
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
     if (this.embedWindow) {
-      const hh = 0.485;
-      const hw = Math.min(hh * 0.75, aspect * 0.42);
+      const hh = 0.505;
+      const hw = Math.min(hh * 0.76, aspect * 0.44);
       this.metrics = { cx: 0.50, cy: 0.50, hw, hh, aspect };
       return;
     }

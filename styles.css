@@ -328,15 +328,12 @@ h1:lang(zh-CN) {
   box-shadow: 0 6px 10px rgb(15 20 28 / 17%), 0 32px 52px -24px rgb(15 20 28 / 66%);
 }
 .hero-figure-window::before {
-  right: 2%;
-  bottom: 10%;
-  width: 36%;
-  opacity: .56;
+  display: none;
 }
 .hero-live-wrap {
   position: relative;
   width: 100%;
-  height: clamp(500px, 68vh, 660px);
+  height: clamp(560px, 76vh, 760px);
   border: 0;
   background: transparent;
 }
@@ -346,6 +343,7 @@ h1:lang(zh-CN) {
   height: 100%;
   border: 0;
   background: transparent;
+  filter: drop-shadow(0 24px 38px rgb(15 20 28 / 22%));
 }
 .hero-instrument {
   display: flex;
