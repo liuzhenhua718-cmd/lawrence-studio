@@ -10,6 +10,10 @@
   <script>
     if (new URLSearchParams(location.search).get('embed') === 'window') {
       document.documentElement.dataset.embed = 'window';
+      try {
+        const pt = window.parent?.document?.documentElement?.dataset?.theme;
+        if (pt) document.documentElement.style.setProperty('color-scheme', pt, 'important');
+      } catch {}
     }
   </script>
   <script type="importmap">

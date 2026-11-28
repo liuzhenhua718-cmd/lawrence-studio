@@ -15,9 +15,10 @@ const langLabels = langToggle.querySelectorAll('span');
 const heroLiveFrame = document.querySelector('#hero-live-frame');
 
 function syncHeroFrameScheme(theme) {
+  if (heroLiveFrame) heroLiveFrame.style.colorScheme = theme;
   try {
     const doc = heroLiveFrame?.contentDocument;
-    if (doc?.documentElement) doc.documentElement.style.colorScheme = theme;
+    if (doc?.documentElement) doc.documentElement.style.setProperty('color-scheme', theme, 'important');
   } catch {}
 }
 heroLiveFrame?.addEventListener('load', () => syncHeroFrameScheme(document.documentElement.dataset.theme));
