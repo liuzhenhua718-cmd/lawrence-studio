@@ -1,17 +1,18 @@
 export class QualityManager {
-  constructor(renderer, onResize, onActivity) {
+  constructor(renderer, onResize, onActivity, { embedded, mobileViewport }) {
     const context = renderer.getContext();
     this.renderer = renderer;
-    this.mobile = matchMedia('(pointer: coarse)').matches;
+    this.embedded = embedded;
+    this.mobileViewport = mobileViewport;
+    this.embedVisible = true;
     const smallGPU = navigator.hardwareConcurrency <= 4 || context.getParameter(context.MAX_TEXTURE_SIZE) < 8192;
-    this.tier = smallGPU ? 'low' : this.mobile ? 'medium' : 'high';
+    this.tier = smallGPU ? 'low' : matchMedia('(pointer: coarse)').matches ? 'medium' : 'high';
     const info = context.getExtension('WEBGL_debug_renderer_info');
     const driver = context.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? context.RENDERER);
     this.snapshotTransitions = smallGPU || /swiftshader|llvmpipe|software/i.test(driver);
     this.cloudOctaves = this.tier === 'high' ? 3 : 2;
     this.cloudSteps = this.tier === 'high' ? 8 : this.tier === 'medium' ? 6 : 5;
     this.detail = this.tier === 'high' ? 1 : this.tier === 'medium' ? 0.78 : 0.60;
-    this.dprCap = this.mobile ? 1.5 : 2;
     this.scale = 1;
     this.fps = 0;
     this.frames = 0;
@@ -25,7 +26,13 @@ export class QualityManager {
     this.visibility = () => {
       this.frames = 0;
       this.windowSeconds = 0;
+      this.slowWindows = 0;
+      if (this.paused) this.fps = 0;
       this.onActivity();
+    };
+    this.viewportChange = () => {
+      this.onResize();
+      this.visibility();
     };
     this.loss = (event) => {
       event.preventDefault();
@@ -40,14 +47,26 @@ export class QualityManager {
     };
 
     document.addEventListener('visibilitychange', this.visibility);
+    this.mobileViewport.addEventListener('change', this.viewportChange);
     renderer.domElement.addEventListener('webglcontextlost', this.loss);
     renderer.domElement.addEventListener('webglcontextrestored', this.restore);
   }
 
-  get paused() { return document.hidden || this.contextLost; }
+  get mobile() { return this.mobileViewport.matches; }
+
+  get paused() { return document.hidden || !this.embedVisible || this.contextLost; }
+
+  get frameInterval() { return this.embedded && this.mobile ? 1000 / 30 : 0; }
+
+  setEmbedVisible(visible) {
+    if (this.embedVisible === visible) return;
+    this.embedVisible = visible;
+    this.visibility();
+  }
 
   get pixelRatio() {
-    return Math.max(0.85, Math.min(devicePixelRatio || 1, this.dprCap) * this.scale);
+    const dprCap = this.mobile || this.embedded ? 1.25 : 2;
+    return Math.max(0.85, Math.min(devicePixelRatio || 1, dprCap) * this.scale);
   }
 
   sample(seconds) {
@@ -57,7 +76,8 @@ export class QualityManager {
     this.fps = Math.round(this.frames / this.windowSeconds);
     this.frames = 0;
     this.windowSeconds = 0;
-    this.slowWindows = this.fps < 34 ? this.slowWindows + 1 : 0;
+    const slowFps = this.frameInterval ? 24 : 34;
+    this.slowWindows = this.fps < slowFps ? this.slowWindows + 1 : 0;
     if (this.slowWindows >= 3 && this.scale > 0.73) {
       this.scale = Math.max(0.72, this.scale - 0.14);
       this.slowWindows = 0;
@@ -67,6 +87,7 @@ export class QualityManager {
 
   dispose() {
     document.removeEventListener('visibilitychange', this.visibility);
+    this.mobileViewport.removeEventListener('change', this.viewportChange);
     this.renderer.domElement.removeEventListener('webglcontextlost', this.loss);
     this.renderer.domElement.removeEventListener('webglcontextrestored', this.restore);
   }

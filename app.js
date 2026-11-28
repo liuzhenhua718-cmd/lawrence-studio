@@ -21,7 +21,31 @@ function syncHeroFrameScheme(theme) {
     if (doc?.documentElement) doc.documentElement.style.setProperty('color-scheme', theme, 'important');
   } catch {}
 }
-heroLiveFrame?.addEventListener('load', () => syncHeroFrameScheme(document.documentElement.dataset.theme));
+if (heroLiveFrame) {
+  const visibilityThreshold = 0.05;
+  const frameOrigin = new URL(heroLiveFrame.src).origin;
+  let heroVisible = true;
+  const syncHeroVisibility = () => {
+    heroLiveFrame.contentWindow?.postMessage({
+      type: 'microcosm-visibility',
+      visible: heroVisible && !document.hidden
+    }, frameOrigin === 'null' ? '*' : frameOrigin);
+  };
+
+  heroLiveFrame.addEventListener('load', () => {
+    syncHeroFrameScheme(document.documentElement.dataset.theme);
+    syncHeroVisibility();
+  });
+  document.addEventListener('visibilitychange', syncHeroVisibility);
+  if ('IntersectionObserver' in window) {
+    const heroObserver = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      heroVisible = entry.isIntersecting && entry.intersectionRatio >= visibilityThreshold;
+      syncHeroVisibility();
+    }, { threshold: visibilityThreshold });
+    heroObserver.observe(heroLiveFrame);
+  }
+}
 
 function applyTheme(theme) {
   const dark = theme === 'dark';

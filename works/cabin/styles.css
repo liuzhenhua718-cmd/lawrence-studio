@@ -557,6 +557,10 @@ html[data-embed="window"] {
 html[data-embed="window"] body,
 html[data-embed="window"] .gallery {
   background: transparent !important;
+  touch-action: pan-y;
+}
+html[data-embed="window"] .stage canvas {
+  touch-action: pan-y;
 }
 html[data-embed="window"] .cabin-header,
 html[data-embed="window"] .sidebar,

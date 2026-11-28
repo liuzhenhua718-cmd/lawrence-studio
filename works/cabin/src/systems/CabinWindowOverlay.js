@@ -30,6 +30,8 @@ uniform float uShade;
 uniform float uTime;
 uniform vec2 uParallax;
 uniform float uEmbedMask;
+uniform int uRaySteps;
+uniform bool uApproximateAO;
 
 // Dynamic per-world cabin material & environmental lighting uniforms (smoothly interpolated in JS)
 uniform vec3 uWallCol;
@@ -168,10 +170,11 @@ void main() {
   vec3 ro = vec3(uParallax.x, uParallax.y, 1.48);
   vec3 rd = normalize(vec3(uv - uParallax * 0.35, -1.48));
 
-  float t = 0.0;
+  // The frontmost part of the bezel is below z = 0.04, so fast rays skip the empty space above it.
+  float t = uRaySteps < 96 ? (0.04 - ro.z) / rd.z : 0.0;
   float hitMat = 0.0;
   vec3 pos = ro;
-  for (int i = 0; i < 96; i++) {
+  for (int i = 0; i < uRaySteps; i++) {
     pos = ro + rd * t;
     if (pos.z < -0.33) break;
     vec2 h = mapScene(pos);
@@ -185,7 +188,6 @@ void main() {
 
   // Multi-scale procedural matte aviation leather / composite texture (zero external textures!)
   float fineGrain = (hash21(gl_FragCoord.xy * 0.92) - 0.5) * 0.015;
-  float softMottle = (vnoise(pos.xy * 18.0) - 0.5) * 0.022 + (vnoise(pos.xy * 52.0) - 0.5) * 0.012;
 
   // === LAYER 4: RESTRAINED DOUBLE-PANE OPTICAL GLASS (World shines cleanly through!) ===
   if (hitMat < 0.5) {
@@ -223,10 +225,18 @@ void main() {
   }
 
   // === OPAQUE 3D SCULPTED CABIN BULKHEAD / BEZEL / TUNNEL / SHADE ===
+  float softMottle = (vnoise(pos.xy * 18.0) - 0.5) * 0.022 + (vnoise(pos.xy * 52.0) - 0.5) * 0.012;
   vec3 N = calcNormal(pos);
   vec3 V = -rd;
-  float ao = calcAO(pos, N);
   float dWin = sdWindow2D(pos.xy, uWinSize, uWinSize.x * 0.90);
+  float ao;
+  if (uApproximateAO) {
+    float cavity = 1.0 - smoothstep(-0.28, 0.01, pos.z);
+    float rim = smoothstep(-0.065, 0.015, dWin);
+    ao = 1.0 - 0.32 * cavity * rim;
+  } else {
+    ao = calcAO(pos, N);
+  }
   float openFactor = 1.0 - uShade * 0.88;
 
   // Material base albedo & matte roughness (ZERO plastic gloss!)
@@ -395,7 +405,7 @@ function clonePreset(p) {
 }
 
 export class CabinWindowOverlay {
-  constructor(canvas) {
+  constructor(canvas, { embedded, mobileViewport }) {
     this.canvas = canvas;
     this.gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: false });
     this.contextLost = false;
@@ -407,7 +417,8 @@ export class CabinWindowOverlay {
     this.cur = clonePreset(CABIN_PRESETS.aurora);
     this.parallax = [0, 0];
     this.targetParallax = [0, 0];
-    this.embedWindow = document.documentElement.dataset.embed === 'window';
+    this.embedWindow = embedded;
+    this.mobileViewport = mobileViewport;
     this.metrics = { cx: 0.50, cy: 0.50, hw: 0.33, hh: 0.445, aspect: 1.6 };
     if (!this.gl) return;
     this.onContextLost = (e) => { e.preventDefault(); this.contextLost = true; };
@@ -470,7 +481,9 @@ export class CabinWindowOverlay {
       haloCol: gl.getUniformLocation(prog, 'uHaloCol'),
       dayMode: gl.getUniformLocation(prog, 'uDayMode'),
       flowMode: gl.getUniformLocation(prog, 'uFlowMode'),
-      embedMask: gl.getUniformLocation(prog, 'uEmbedMask')
+      embedMask: gl.getUniformLocation(prog, 'uEmbedMask'),
+      raySteps: gl.getUniformLocation(prog, 'uRaySteps'),
+      approximateAO: gl.getUniformLocation(prog, 'uApproximateAO')
     };
   }
 
@@ -501,7 +514,8 @@ export class CabinWindowOverlay {
 
   resize() {
     if (!this.gl) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dprCap = this.mobileViewport.matches ? 1.25 : this.embedWindow ? 1.5 : 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     const w = Math.max(1, Math.round(window.innerWidth * dpr));
     const h = Math.max(1, Math.round(window.innerHeight * dpr));
     if (this.canvas.width !== w || this.canvas.height !== h) {
@@ -534,9 +548,9 @@ export class CabinWindowOverlay {
     return { x, y, width: halfW * 2, height: halfH * 2, cx: cx * W, cy: (1 - cy) * H };
   }
 
-  render(time = 0) {
+  render(time = 0, frameScale = 1) {
     if (!this.gl || this.contextLost || !this.prog || !this.u) return;
-    const lerpRate = 0.065;
+    const lerpRate = 1 - 0.935 ** frameScale;
     const t = this.targetPreset;
     const c = this.cur;
     for (const key of ['wall', 'bezel', 'trim', 'shade', 'spillA', 'spillB', 'halo']) {
@@ -544,8 +558,9 @@ export class CabinWindowOverlay {
     }
     c.day += (t.day - c.day) * lerpRate;
     c.flow += (t.flow - c.flow) * lerpRate;
-    this.parallax[0] += (this.targetParallax[0] - this.parallax[0]) * 0.08;
-    this.parallax[1] += (this.targetParallax[1] - this.parallax[1]) * 0.08;
+    const parallaxRate = 1 - 0.92 ** frameScale;
+    this.parallax[0] += (this.targetParallax[0] - this.parallax[0]) * parallaxRate;
+    this.parallax[1] += (this.targetParallax[1] - this.parallax[1]) * parallaxRate;
 
     const gl = this.gl;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -568,6 +583,9 @@ export class CabinWindowOverlay {
     gl.uniform1f(this.u.dayMode, c.day);
     gl.uniform1f(this.u.flowMode, c.flow);
     gl.uniform1f(this.u.embedMask, this.embedWindow ? 1.0 : 0.0);
+    const mobile = this.mobileViewport.matches;
+    gl.uniform1i(this.u.raySteps, mobile ? 28 : this.embedWindow ? 48 : 96);
+    gl.uniform1i(this.u.approximateAO, mobile ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 }

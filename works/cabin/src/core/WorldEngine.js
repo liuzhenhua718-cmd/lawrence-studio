@@ -1,10 +1,10 @@
 import { OrthographicCamera, SRGBColorSpace, Vector2, WebGLRenderer } from 'three';
 import { InteractionSystem } from './InteractionSystem.js';
-import { QualityManager } from './QualityManager.js';
+import { QualityManager } from './QualityManager.js?v=7';
 import { SceneManager } from './SceneManager.js';
 
 export class WorldEngine {
-  constructor(stage, onChange, onContext) {
+  constructor(stage, onChange, onContext, renderProfile) {
     this.stage = stage;
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = SRGBColorSpace;
@@ -25,24 +25,37 @@ export class WorldEngine {
       if (this.quality.contextLost) this.scenes.invalidateTargets();
       onContext(this.quality.contextLost);
       this.sync();
-    });
+    }, renderProfile);
     this.scenes = new SceneManager(this.renderer, this.quality, onChange);
     this.interaction = new InteractionSystem(this.renderer.domElement, this.camera, this.scenes);
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(stage);
     this.frame = null;
     this.last = null;
+    this.nextRender = null;
+    this.renderTime = null;
     this.running = false;
 
     this.tick = (now) => {
       this.frame = null;
       if (!this.running || this.quality.paused) return;
+      const interval = this.quality.frameInterval;
+      if (interval > 0) {
+        // Allow for RAF timestamp jitter while keeping a stable cadence on high-refresh displays.
+        if (this.nextRender !== null && now + 0.5 < this.nextRender) {
+          this.frame = requestAnimationFrame(this.tick);
+          return;
+        }
+        this.nextRender = Math.max((this.nextRender ?? now) + interval, now + interval / 2);
+      }
       const seconds = this.last === null ? 0 : Math.max(0, (now - this.last) / 1000);
       this.last = now;
       if (seconds > 0 && !this.scenes.previous) this.quality.sample(seconds);
       this.scenes.update(seconds, this.camera);
       const priming = this.scenes.previous && !this.scenes.fadePrimed;
       this.scenes.render(this.camera);
+      this.renderTime = (this.renderTime ?? now) + seconds * 1000;
+      this.renderOverlay?.(this.renderTime, interval ? 2 : 1);
       if (priming) this.last = performance.now();
       this.frame = requestAnimationFrame(this.tick);
     };
@@ -60,7 +73,8 @@ export class WorldEngine {
     this.scenes.resize(this.drawSize.x, this.drawSize.y);
   }
 
-  start() {
+  start(renderOverlay) {
+    this.renderOverlay = renderOverlay;
     this.running = true;
     this.resize();
     this.sync();
@@ -70,6 +84,7 @@ export class WorldEngine {
     if (this.frame !== null) cancelAnimationFrame(this.frame);
     this.frame = null;
     this.last = null;
+    this.nextRender = null;
     if (this.running && !this.quality.paused) this.frame = requestAnimationFrame(this.tick);
   }
 

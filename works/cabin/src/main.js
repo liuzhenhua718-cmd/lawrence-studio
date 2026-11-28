@@ -1,5 +1,5 @@
-import { WorldEngine } from './core/WorldEngine.js';
-import { CabinWindowOverlay } from './systems/CabinWindowOverlay.js?v=6';
+import { WorldEngine } from './core/WorldEngine.js?v=7';
+import { CabinWindowOverlay } from './systems/CabinWindowOverlay.js?v=7';
 import { AutumnWorld } from './worlds/AutumnWorld.js';
 import { AuroraWorld } from './worlds/AuroraWorld.js';
 import { ManhattanWorld } from './worlds/ManhattanWorld.js';
@@ -41,6 +41,16 @@ const links = [...document.querySelectorAll('[data-world]')];
 const WORLD_ORDER = ['aurora', 'manhattan', 'autumn', 'ocean'];
 const WORLD_TYPES = { aurora: AuroraWorld, manhattan: ManhattanWorld, autumn: AutumnWorld, ocean: OceanWorld };
 const DEFAULT_WORLD = 'aurora';
+const embedded = document.documentElement.dataset.embed === 'window';
+const mobileQuery = '(max-width: 820px), (pointer: coarse)';
+let mobileViewport = window.matchMedia(mobileQuery);
+if (embedded && window.parent !== window) {
+  try {
+    // The desktop Hero iframe is also narrow. Use the host viewport when it is accessible.
+    mobileViewport = window.parent.matchMedia(mobileQuery);
+  } catch {}
+}
+const renderProfile = { embedded, mobileViewport };
 
 let engine;
 let captionTimer;
@@ -49,6 +59,7 @@ let shadeProgress = 0;
 let targetShade = 0;
 let draggingShade = false;
 let armedNextWorld = false;
+let lastHud = 0;
 
 function showStatus(message) {
   status.textContent = message;
@@ -136,10 +147,49 @@ function advanceToNextWorld() {
   if (shadeLabel) shadeLabel.textContent = 'PULL UP · ' + WORLDS[nextId][1];
 }
 
+function renderCabin(now, frameScale) {
+  if (!draggingShade) {
+    const diff = targetShade - shadeProgress;
+    if (Math.abs(diff) > 0.001) {
+      shadeProgress += diff * (1 - 0.84 ** frameScale);
+      if (Math.abs(targetShade - shadeProgress) <= 0.002) shadeProgress = targetShade;
+      cabin.setShade(shadeProgress);
+      syncShadeHitZone();
+    }
+  }
+  engine.scenes.entryHold = shadeProgress > 0.25;
+  cabin.render(now * 0.001, frameScale);
+
+  if (embedded || now - lastHud < 80 || !engine.scenes.current) return;
+  lastHud = now;
+  const world = engine.scenes.current;
+  const air = world.aircraft;
+  const meta = SURVEY_META[world.id];
+  if (air && meta && vfHdg && vfAlt && vfBank) {
+    const deg = Math.round((((-air.root.rotation.y * 180 / Math.PI) % 360) + 360) % 360);
+    vfHdg.textContent = 'HDG ' + String(deg).padStart(3, '0') + '°';
+    const altM = Math.round(meta.altBase + (air.root.position.y - air.style.route.altBase) * 3200);
+    vfAlt.textContent = altM.toLocaleString('en-US') + ' M';
+    const bank = (-air.roll * 180 / Math.PI);
+    vfBank.textContent = (bank >= 0 ? '+' : '') + bank.toFixed(1) + '°';
+    if (dialCompass) dialCompass.style.transform = `rotate(${-deg}deg)`;
+    if (dialHorizon) dialHorizon.style.transform = `rotate(${bank.toFixed(1)}deg)`;
+  }
+}
+
+if (embedded && window.parent !== window) {
+  window.addEventListener('message', (event) => {
+    if (event.source !== window.parent || event.origin !== window.location.origin) return;
+    if (event.data?.type !== 'microcosm-visibility' || typeof event.data.visible !== 'boolean') return;
+    engine?.quality.setEmbedVisible(event.data.visible);
+  });
+}
+
 try {
-  cabin = new CabinWindowOverlay(cabinCanvas);
+  cabin = new CabinWindowOverlay(cabinCanvas, renderProfile);
   syncWindowLayout();
   window.addEventListener('resize', syncWindowLayout);
+  mobileViewport.addEventListener('change', syncWindowLayout);
   window.addEventListener('pointermove', (e) => {
     const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
     const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
@@ -148,47 +198,12 @@ try {
 
   engine = new WorldEngine(stage, updateCaption, (lost) => {
     showStatus(lost ? '正在恢复画面…' : '');
-  });
+  }, renderProfile);
   for (const [id, World] of Object.entries(WORLD_TYPES)) {
     engine.scenes.register(id, () => new World(engine.quality));
   }
   if (!select(location.hash.slice(1), false)) select(DEFAULT_WORLD, false);
-  engine.start();
-
-  // Render 3D raymarched cabin window & smooth spring-damped shade physics + telemetry
-  let lastHud = 0;
-  const tick = (now) => {
-    if (!draggingShade) {
-      const diff = targetShade - shadeProgress;
-      if (Math.abs(diff) > 0.001) {
-        shadeProgress += diff * 0.16;
-        if (Math.abs(targetShade - shadeProgress) <= 0.002) shadeProgress = targetShade;
-        cabin?.setShade(shadeProgress);
-        syncShadeHitZone();
-      }
-    }
-    if (engine) engine.scenes.entryHold = shadeProgress > 0.25;
-    cabin?.render(now * 0.001);
-
-    if (now - lastHud >= 80 && engine?.scenes.current) {
-      lastHud = now;
-      const world = engine.scenes.current;
-      const air = world.aircraft;
-      const meta = SURVEY_META[world.id];
-      if (air && meta && vfHdg && vfAlt && vfBank) {
-        const deg = Math.round((((-air.root.rotation.y * 180 / Math.PI) % 360) + 360) % 360);
-        vfHdg.textContent = 'HDG ' + String(deg).padStart(3, '0') + '°';
-        const altM = Math.round(meta.altBase + (air.root.position.y - air.style.route.altBase) * 3200);
-        vfAlt.textContent = altM.toLocaleString('en-US') + ' M';
-        const bank = (-air.roll * 180 / Math.PI);
-        vfBank.textContent = (bank >= 0 ? '+' : '') + bank.toFixed(1) + '°';
-        if (dialCompass) dialCompass.style.transform = `rotate(${-deg}deg)`;
-        if (dialHorizon) dialHorizon.style.transform = `rotate(${bank.toFixed(1)}deg)`;
-      }
-    }
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+  engine.start(renderCabin);
 } catch (error) {
   engine?.dispose();
   engine = undefined;
