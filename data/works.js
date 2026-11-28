@@ -317,7 +317,7 @@ export const prompts = [
 
 // Add your public profile URLs or a mailto: address to activate these links.
 export const contacts = [
-  { label: { zh: 'GitHub', en: 'GitHub' }, url: null },
+  { label: { zh: 'GitHub', en: 'GitHub' }, url: 'https://github.com/liuzhenhua718-cmd/lawrence-studio' },
   { label: { zh: '小红书 / VibeCoding大赏', en: 'Xiaohongshu / VibeCoding' }, url: null },
   { label: { zh: 'Email', en: 'Email' }, url: null },
 ];
