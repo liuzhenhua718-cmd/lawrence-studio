@@ -552,7 +552,7 @@ body[data-cabin-theme="light"] .pill-plane-svg { filter: none; }
 
 /* Standalone embedded cabin window mode (used in portfolio Hero) */
 html[data-embed="window"] {
-  color-scheme: normal !important;
+  color-scheme: light dark !important;
   background: transparent !important;
 }
 html[data-embed="window"] body,

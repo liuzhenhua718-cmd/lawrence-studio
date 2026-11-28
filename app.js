@@ -12,11 +12,21 @@ const themeLabels = document.querySelectorAll('#theme-label span');
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const langToggle = document.querySelector('#lang-toggle');
 const langLabels = langToggle.querySelectorAll('span');
+const heroLiveFrame = document.querySelector('#hero-live-frame');
+
+function syncHeroFrameScheme(theme) {
+  try {
+    const doc = heroLiveFrame?.contentDocument;
+    if (doc?.documentElement) doc.documentElement.style.colorScheme = theme;
+  } catch {}
+}
+heroLiveFrame?.addEventListener('load', () => syncHeroFrameScheme(document.documentElement.dataset.theme));
 
 function applyTheme(theme) {
   const dark = theme === 'dark';
   const copy = i18n[currentLang].theme;
   document.documentElement.dataset.theme = theme;
+  syncHeroFrameScheme(theme);
   themeToggle.setAttribute('aria-pressed', String(dark));
   themeToggle.setAttribute('aria-label', dark ? copy.ariaLight : copy.ariaDark);
   themeLabels[0].textContent = copy.light;
