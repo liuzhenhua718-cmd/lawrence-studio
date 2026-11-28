@@ -8,9 +8,10 @@ try {
 const t = (val) => (val && typeof val === 'object' && ('zh' in val || 'en' in val) ? (val[currentLang] ?? val.zh) : val);
 
 const themeToggle = document.querySelector('.theme-toggle');
-const themeLabel = document.querySelector('#theme-label');
+const themeLabels = document.querySelectorAll('#theme-label span');
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const langToggle = document.querySelector('#lang-toggle');
+const langLabels = langToggle.querySelectorAll('span');
 
 function applyTheme(theme) {
   const dark = theme === 'dark';
@@ -18,8 +19,11 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   themeToggle.setAttribute('aria-pressed', String(dark));
   themeToggle.setAttribute('aria-label', dark ? copy.ariaLight : copy.ariaDark);
-  themeLabel.textContent = dark ? copy.dark : copy.light;
-  themeColor.content = dark ? '#0e1116' : '#ffffff';
+  themeLabels[0].textContent = copy.light;
+  themeLabels[1].textContent = copy.dark;
+  themeLabels[0].classList.toggle('is-current', !dark);
+  themeLabels[1].classList.toggle('is-current', dark);
+  themeColor.content = dark ? '#0f141c' : '#f3ece1';
 }
 
 applyTheme(document.documentElement.dataset.theme);
@@ -400,8 +404,9 @@ function applyLanguage(lang) {
   currentLang = lang;
   const dict = i18n[lang];
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
-  langToggle.textContent = dict.langToggle;
   langToggle.setAttribute('aria-label', dict.langAria);
+  langLabels[0].classList.toggle('is-current', lang === 'zh');
+  langLabels[1].classList.toggle('is-current', lang === 'en');
 
   for (const el of document.querySelectorAll('[data-i18n]')) {
     const keys = el.dataset.i18n.split('.');
@@ -411,7 +416,9 @@ function applyLanguage(lang) {
   }
 
   document.querySelector('#hero-title').innerHTML = dict.hero.titleHtml;
-  document.querySelector('#hero-subtitle').textContent = dict.hero.subtitle;
+  const heroSubtitle = document.querySelector('#hero-subtitle');
+  heroSubtitle.textContent = dict.hero.subtitle;
+  heroSubtitle.lang = lang === 'zh' ? 'en' : 'zh-CN';
   document.querySelector('#hero-desc').textContent = dict.hero.desc;
   document.querySelector('#hero-cta').textContent = dict.hero.cta;
   document.querySelector('#hero-figcaption').textContent = dict.hero.figcaption;
