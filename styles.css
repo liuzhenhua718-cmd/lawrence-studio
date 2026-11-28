@@ -792,3 +792,47 @@ h3 { font-size: clamp(17px, 1.5vw, 23px); font-weight: 650; line-height: 1.4; le
     align-items: stretch;
   }
 }
+
+
+.philosophy-copy {
+  max-width: 62ch;
+}
+
+.philosophy-lead {
+  font-family: var(--serif);
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+
+.philosophy-body {
+  display: grid;
+  gap: 14px;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.philosophy-motto {
+  margin: 22px 0 24px;
+  padding: 14px 18px;
+  border-left: 2px solid var(--accent);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.philosophy-motto strong {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.philosophy-motto span {
+  font-size: 13.5px;
+  color: var(--muted);
+}

@@ -97,30 +97,13 @@
     </section>
 
     <section class="shell page-section about-section" id="about" aria-labelledby="about-title">
-      <div class="about-copy">
-        <h2 id="about-title" data-i18n="about.title">关于我</h2>
-        <p id="about-bio">我是 Lawrence。像调试战甲 HUD 一样打磨 Three.js、GLSL 与 AI 协同工作流；也在古筝五声音阶的余韵与留白里寻找视觉节奏。</p>
-        <div class="persona-grid" id="about-personas"></div>
-        <div class="duality-strip" id="duality-strip">
-          <div class="duality-head">
-            <span class="duality-title" id="duality-title">战甲核心 × 古筝五音</span>
-            <span class="duality-hint" id="duality-hint">点击或轻扫琴弦，即时合成古筝五声音阶</span>
-          </div>
-          <div class="duality-stage">
-            <button type="button" class="arc-reactor-btn" id="arc-reactor-btn" aria-label="Arc Core Resonance">
-              <svg viewBox="0 0 88 88" class="arc-svg" aria-hidden="true">
-                <circle cx="44" cy="44" r="39" class="arc-ring-outer"/>
-                <circle cx="44" cy="44" r="29" class="arc-ring-mid"/>
-                <polygon points="44,19 65,56 23,56" class="arc-tri"/>
-                <circle cx="44" cy="44" r="10" class="arc-core"/>
-              </svg>
-              <span class="arc-label" id="arc-label">ARC CORE · ONLINE</span>
-            </button>
-            <div class="guzheng-strings" id="guzheng-strings" role="group" aria-label="Guzheng pentatonic strings"></div>
-          </div>
-        </div>
+      <div class="about-copy philosophy-copy">
+        <h2 id="about-title" data-i18n="about.title">My Philosophy</h2>
+        <p class="philosophy-lead" id="philosophy-lead"></p>
+        <div class="philosophy-body" id="philosophy-body"></div>
+        <blockquote class="philosophy-motto" id="philosophy-motto"></blockquote>
         <ul class="tags" aria-label="技术栈">
-          <li>Three.js</li><li>WebGL2 / GLSL</li><li>JavaScript</li><li>Codex / AI Workflow</li><li>Procedural Design</li><li>Arc Reactor</li><li>Guzheng · 21 Strings</li>
+          <li>Three.js</li><li>WebGL2 / GLSL</li><li>JavaScript</li><li>Codex / AI Workflow</li><li>Procedural Design</li>
         </ul>
       </div>
       <dl class="capabilities" id="about-pillars"></dl>
