@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>极光圣诞雪境 · MICROCOSM</title>
+  <meta name="description" content="烟雨江南、枯山水、青绿山岚与浮世绘海潮。四幅可以触碰的程序化纸上风景。">
+  <title>东方纸上画卷 · ORIENTAL SCROLL</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
   <script type="importmap">
@@ -13,25 +14,31 @@
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
-  <main class="gallery" id="gallery" data-world="aurora">
-    <nav class="world-nav" aria-label="选择微观世界">
-      <a href="#aurora" data-world="aurora" aria-current="page">极光雪境</a>
-      <a href="#manhattan" data-world="manhattan">午夜之城</a>
-      <a href="#autumn" data-world="autumn">深秋秘境</a>
-      <a href="#ocean" data-world="ocean">瑰粉海境</a>
-    </nav>
+  <main class="gallery">
+    <header class="gallery-header">
+      <h1 class="gallery-title">东方纸上画卷 <span aria-hidden="true">·</span> <span lang="en">ORIENTAL SCROLL</span></h1>
+      <nav class="world-nav" aria-label="选择画卷">
+        <a href="#jiangnan" data-world="jiangnan" aria-current="page">烟雨江南</a>
+        <a href="#zen" data-world="zen">枯山水</a>
+        <a href="#shanlan" data-world="shanlan">青绿山岚</a>
+        <a href="#ukiyoe" data-world="ukiyoe">浮世绘海潮</a>
+      </nav>
+    </header>
 
-    <div class="stage" id="stage">
-      <div class="status" id="stage-status" role="status" hidden></div>
-    </div>
-
-    <div class="caption" id="caption" aria-live="polite">
-      <h1 id="world-title">极光圣诞雪境</h1>
-      <p class="subtitle" lang="en">CHRISTMAS AURORA WONDERLAND</p>
-      <p class="description">在世界安静的另一端，极光与暖灯仍在流动。</p>
-    </div>
-
-    <footer lang="en">LAWRENCE — MICROCOSM</footer>
+    <figure class="work">
+      <div class="stage" id="stage" data-world="jiangnan">
+        <div class="status" id="stage-status" role="status" hidden></div>
+      </div>
+      <figcaption class="caption" id="caption" aria-live="polite">
+        <div class="caption-title">
+          <h2 id="world-title">烟雨江南</h2>
+          <span class="seal" aria-hidden="true">印</span>
+        </div>
+        <p class="subtitle" lang="en">MISTY JIANGNAN</p>
+        <p class="description">细雨轻舟过，水墨入画来。</p>
+        <p class="hint" id="interaction-hint">轻点水面起涟漪，轻点乌篷船摇桨影</p>
+      </figcaption>
+    </figure>
   </main>
 </body>
 </html>

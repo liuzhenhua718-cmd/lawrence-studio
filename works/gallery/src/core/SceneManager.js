@@ -4,27 +4,12 @@ import {
 import { screenVertex } from '../utils/glslNoise.js';
 
 const FADE_SECONDS = 0.45;
-const ZOOM_START = 0.92;  // Shrunk-scale wide vista right as aircraft enters from bottom
-const ZOOM_END = 1.30;    // Smoothly magnifies (~1.41x) in lockstep with aircraft's entry glide
-const ZOOM_DURATION = 5.0; // Matches aircraft entry (4.2s) + gentle settle tail
 const ease = (progress) => progress ** 2 * (3 - 2 * progress);
 
-function descentZoom(elapsed, reducedMotion) {
-  if (reducedMotion) return 1.15;
-  const t = Math.max(0, Math.min(1, elapsed / ZOOM_DURATION));
-  // Smooth ease-out cubic synced with aircraft's enterEase so zoom moves in unison from t=0
-  const synced = 1 - (1 - t) ** 3;
-  return ZOOM_START + (ZOOM_END - ZOOM_START) * synced;
-}
-
-function tiltCamera(camera, amount, zoom) {
-  camera.position.set(-.34 * amount, 2.6 - .58 * amount, .13 + 1.02 * amount);
+function tiltCamera(camera, amount) {
+  camera.position.set(-.18 * amount, 2.6, .64 * amount);
   camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld();
-  if (zoom !== undefined && Math.abs(camera.zoom - zoom) > 1e-4) {
-    camera.zoom = zoom;
-    camera.updateProjectionMatrix();
-  }
 }
 
 export class SceneManager {
@@ -41,7 +26,6 @@ export class SceneManager {
     this.fadeFence = null;
     this.cachedWorld = null;
     this.changePending = false;
-    this.entryHold = false;
     const samples = Math.min(quality.tier === 'high' ? 4 : 2, renderer.capabilities.maxSamples);
     this.targets = [
       new WebGLRenderTarget(1, 1, { samples }),
@@ -150,21 +134,12 @@ export class SceneManager {
         if (queued) this.switchTo(queued);
       }
     }
-    const targetZoom = descentZoom(this.current?.elapsed ?? 0, this.quality.motion.matches);
-    tiltCamera(camera, this.tilt, targetZoom);
-    if (this.previous && this.quality.snapshotTransitions) return;
-    // Hold new-world flight entry & zoom-in at t=0 until the window shade opens!
-    const holdEntry = this.entryHold && (this.current?.elapsed ?? 0) < 0.05;
-    const worldDt = (this.quality.motion.matches || holdEntry) ? 0 : Math.min(dt, .15);
-    this.current?.update(worldDt, camera);
-    this.previous?.update(worldDt, camera);
-  }
-
-  get tilt() {
-    const to = this.current?.cameraTilt ?? 0;
-    if (!this.previous) return to;
-    const from = this.previous.cameraTilt ?? 0;
-    return from + (to - from) * ease(this.progress);
+    tiltCamera(camera, this.current?.cameraTilt ?? 0);
+    // A snapshot transition holds its painted frames until the dissolve finishes.
+    const motionDt = this.previous && this.quality.snapshotTransitions ? 0 : Math.min(dt, .1);
+    const worldDt = this.quality.motion.matches ? 0 : motionDt;
+    this.current?.update(worldDt, camera, motionDt);
+    this.previous?.update(worldDt, camera, motionDt);
   }
 
   render(camera) {
@@ -181,21 +156,12 @@ export class SceneManager {
         this.quad.material.uniforms.uNew.value = this.targets[0].texture;
       }
       const worlds = this.previous && !reuse ? [this.current, this.previous] : [this.current];
-      const reduced = this.quality.motion.matches;
       for (const [i, world] of worlds.entries()) {
-        const wZoom = descentZoom(world.elapsed ?? 0, reduced);
-        if (capture) {
-          tiltCamera(camera, world.cameraTilt ?? 0, wZoom);
-          world.update(0, camera);
-        } else if (worlds.length > 1) {
-          tiltCamera(camera, this.tilt, wZoom);
-        }
+        tiltCamera(camera, world.cameraTilt);
         renderer.setRenderTarget(this.targets[i]);
         renderer.render(world.scene, camera);
       }
-      if (worlds.length > 1) {
-        tiltCamera(camera, this.tilt, descentZoom(this.current.elapsed ?? 0, reduced));
-      }
+      tiltCamera(camera, this.current.cameraTilt);
       this.cachedWorld = this.current;
     }
     renderer.setRenderTarget(null);
@@ -204,7 +170,6 @@ export class SceneManager {
     if (capture) {
       // Software GPUs reuse the two painted frames during the fade. Start the
       // clock only after both frames have finished uploading and drawing.
-      tiltCamera(camera, this.tilt);
       const gl = renderer.getContext();
       this.fadeFence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();

@@ -2,14 +2,12 @@ export class QualityManager {
   constructor(renderer, onResize, onActivity) {
     const context = renderer.getContext();
     this.renderer = renderer;
-    this.mobile = matchMedia('(pointer: coarse)').matches;
+    this.mobile = matchMedia('(pointer: coarse), (max-width: 760px)').matches;
     const smallGPU = navigator.hardwareConcurrency <= 4 || context.getParameter(context.MAX_TEXTURE_SIZE) < 8192;
     this.tier = smallGPU ? 'low' : this.mobile ? 'medium' : 'high';
     const info = context.getExtension('WEBGL_debug_renderer_info');
     const driver = context.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? context.RENDERER);
     this.snapshotTransitions = smallGPU || /swiftshader|llvmpipe|software/i.test(driver);
-    this.cloudOctaves = this.tier === 'high' ? 3 : 2;
-    this.cloudSteps = this.tier === 'high' ? 8 : this.tier === 'medium' ? 6 : 5;
     this.detail = this.tier === 'high' ? 1 : this.tier === 'medium' ? 0.78 : 0.60;
     this.dprCap = this.mobile ? 1.5 : 2;
     this.scale = 1;

@@ -4,17 +4,16 @@ import { QualityManager } from './QualityManager.js';
 import { SceneManager } from './SceneManager.js';
 
 export class WorldEngine {
-  constructor(stage, onChange, onContext) {
+  constructor(stage, onChange, onContext, { canvas, context }) {
     this.stage = stage;
-    this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    this.renderer = new WebGLRenderer({ canvas, context, alpha: false });
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.domElement.setAttribute('role', 'img');
-    this.renderer.domElement.setAttribute('aria-label', '低空俯瞰的微观世界');
+    this.renderer.domElement.setAttribute('aria-describedby', 'interaction-hint');
+    this.renderer.domElement.setAttribute('aria-label', '东方纸上画卷');
     stage.prepend(this.renderer.domElement);
 
-    // Wider orthographic frustum (±0.76 vs ±0.50) scales landscapes down ~34% so the vertical oval
-    // cabin window reveals expansive panoramic terrain, forests, skyline, and coastline without edge gaps.
-    const viewHalf = 0.76;
+    const viewHalf = 0.5;
     this.camera = new OrthographicCamera(-viewHalf, viewHalf, viewHalf, -viewHalf, 0.1, 8);
     this.camera.up.set(0, 0, -1);
     this.camera.position.set(0, 2.6, 0.13);

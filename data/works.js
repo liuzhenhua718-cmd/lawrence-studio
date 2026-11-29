@@ -23,7 +23,7 @@ export const i18n = {
     },
     works: {
       title: '交互作品',
-      subtitle: '同一组程序化世界，两个观看视角。',
+      subtitle: '从私人舷窗俯瞰微观世界，在宣纸上触碰东方风景。',
       previewBtn: '在线体验',
     },
     experiments: {
@@ -97,7 +97,7 @@ export const i18n = {
     },
     works: {
       title: 'Interactive Works',
-      subtitle: 'One procedural universe, two distinct lenses.',
+      subtitle: 'Peer into miniature worlds through a cabin window and explore living landscapes on paper.',
       previewBtn: 'Launch Live',
     },
     experiments: {
@@ -165,15 +165,15 @@ export const works = [
     imageAlt: { zh: '夜幕下的曼哈顿，从私人飞机舷窗俯瞰', en: 'Midnight Manhattan seen through a private-jet cabin window' },
   },
   {
-    title: { zh: 'MICROCOSM · 纯白画廊版', en: 'MICROCOSM · White Gallery Edition' },
+    title: { zh: 'ORIENTAL SCROLL · 东方纸上画卷', en: 'ORIENTAL SCROLL · 东方纸上画卷' },
     description: {
-      zh: '把四个世界展成 1:1 的水彩画幅。用程序化笔触和自然毛边，保留纸面质感。',
-      en: 'Presents the four procedural worlds inside a 1:1 minimalist gallery canvas with organic watercolor deckle-edge dissolve into pure white.',
+      zh: '四幅完全由代码绘成的东方风景，在白底方幅中缓缓展开。轻点江南春水，耙出枯山水砂纹，拨开青绿山岚，或让浮世绘海面亮起渔火。',
+      en: 'Four fully procedural paintings on paper. Ripple a Jiangnan canal, rake a Zen garden, part the mist over mineral-green peaks, or light a fishing lantern among woodblock waves.',
     },
-    tags: ['Three.js', 'Procedural Design'],
+    tags: ['Three.js', 'WebGL2 / GLSL', 'Procedural Ink', 'Interactive Art'],
     previewUrl: './works/gallery/',
-    image: './assets/microcosm-gallery.webp',
-    imageAlt: { zh: '纯白画廊版深秋秘境，飞机正穿过云层', en: 'White Gallery Autumn Reverie with the miniature plane piercing a cloud' },
+    image: './assets/oriental-scroll.webp',
+    imageAlt: { zh: '烟雨江南画幅，白墙黛瓦沿青瓷色水道排开', en: 'Misty Jiangnan, with white-walled houses along a celadon canal' },
   },
 ];
 

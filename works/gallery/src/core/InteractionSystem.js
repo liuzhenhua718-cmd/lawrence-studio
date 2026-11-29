@@ -7,63 +7,78 @@ export class InteractionSystem {
     this.scenes = scenes;
     this.raycaster = new Raycaster();
     this.pointer = new Vector2();
-    this.screen = new Vector2();
     this.ground = new Vector3();
     this.floor = new Plane(new Vector3(0, 1, 0), 0);
+    this.dragStart = new Vector3();
 
     this.down = (event) => {
       if (!event.isPrimary || event.button !== 0) return;
-      this.press = { x: event.clientX, y: event.clientY, lastX: event.clientX, id: event.pointerId, dragged: false };
+      const world = this.trace(event);
+      if (!world) return;
+      this.press = {
+        x: event.clientX, y: event.clientY, id: event.pointerId, world,
+        start: this.dragStart.copy(this.ground), dragged: false
+      };
+      canvas.setPointerCapture(event.pointerId);
     };
     this.up = (event) => {
       const press = this.press;
-      this.press = null;
-      if (!press || press.dragged || press.id !== event.pointerId ||
-          Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12) return;
+      if (press?.id !== event.pointerId) return;
       const world = this.trace(event);
-      world?.onTap(this.screen, this.ground, this.raycaster);
+      if (press.dragged) {
+        if (world === press.world) world.onDrag?.(this.ground);
+      } else if (world === press.world &&
+          Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 6) {
+        world.onTap(this.ground, this.raycaster);
+      }
+      this.leave();
     };
     this.move = (event) => {
       if (!event.isPrimary) return;
       const world = this.trace(event);
       const press = this.press;
-      if (press?.id === event.pointerId && world?.onDrag) {
-        press.dragged ||= Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6;
-        if (press.dragged) world.onDrag(this.screen, this.ground, event.clientX - press.lastX);
-        press.lastX = event.clientX;
+      if (press?.id === event.pointerId && world === press.world && world.onDrag) {
+        if (!press.dragged && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) {
+          press.dragged = true;
+          world.onDragStart?.(press.start);
+        }
+        if (press.dragged) world.onDrag(this.ground);
       }
       if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
-        this.canvas.style.cursor = world?.onHover(this.screen, this.raycaster, this.ground) ? 'pointer' : '';
+        canvas.style.cursor = press?.dragged ? 'grabbing'
+          : world?.onHover(this.ground, this.raycaster) ? (world.onDrag ? 'crosshair' : 'pointer') : '';
       }
     };
     this.leave = () => {
+      this.press?.world.onDragEnd?.();
       this.press = null;
-      this.canvas.style.cursor = '';
-      this.scenes.current?.onLeave();
+      canvas.style.cursor = '';
     };
-
-    canvas.addEventListener('pointerdown', this.down);
-    canvas.addEventListener('pointerup', this.up);
-    canvas.addEventListener('pointermove', this.move);
-    canvas.addEventListener('pointerleave', this.leave);
-    canvas.addEventListener('pointercancel', this.leave);
+    this.double = (event) => this.trace(event)?.onDoubleTap?.();
+    this.listeners = {
+      pointerdown: this.down, pointerup: this.up, pointermove: this.move,
+      pointercancel: this.leave, lostpointercapture: this.leave,
+      pointerleave: () => { if (!this.press) this.leave(); }, dblclick: this.double
+    };
+    for (const [event, handler] of Object.entries(this.listeners)) canvas.addEventListener(event, handler);
   }
 
   trace(event) {
+    if (this.scenes.previous) return null;
     const rect = this.canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height || this.scenes.previous) return null;
-    this.screen.set((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
-    this.pointer.set(this.screen.x * 2 - 1, 1 - this.screen.y * 2);
+    if (!rect.width || !rect.height) return null;
+    this.pointer.set(
+      (event.clientX - rect.left) * 2 / rect.width - 1,
+      1 - (event.clientY - rect.top) * 2 / rect.height
+    );
     this.raycaster.setFromCamera(this.pointer, this.camera);
-    this.raycaster.ray.intersectPlane(this.floor, this.ground);
-    return this.scenes.current;
+    return this.raycaster.ray.intersectPlane(this.floor, this.ground) ? this.scenes.current : null;
   }
 
   dispose() {
-    this.canvas.removeEventListener('pointerdown', this.down);
-    this.canvas.removeEventListener('pointerup', this.up);
-    this.canvas.removeEventListener('pointermove', this.move);
-    this.canvas.removeEventListener('pointerleave', this.leave);
-    this.canvas.removeEventListener('pointercancel', this.leave);
+    for (const [event, handler] of Object.entries(this.listeners)) {
+      this.canvas.removeEventListener(event, handler);
+    }
+    this.leave();
   }
 }
