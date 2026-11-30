@@ -1,280 +1,559 @@
 import {
-  BoxGeometry, BufferGeometry, Float32BufferAttribute, Group, LineBasicMaterial, LineSegments,
-  Mesh, Points, PointsMaterial, Vector4
+  BoxGeometry, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group,
+  Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Points,
+  ShaderMaterial, Vector3
 } from 'three';
-import { BaseWorld } from './BaseWorld.js';
-import { boatAt, egret, ink, paperPlane, silhouette, skiff, spots, stampSpot, triangles } from './painting.js';
-import { mulberry32 } from '../utils/random.js';
+import { CloudSystem } from '../systems/CloudSystem.js';
+import { FoliageSystem, ovalShadow, ridgeGeometry, softShadow } from '../systems/FoliageSystem.js';
+import { glslNoise } from '../utils/glslNoise.js';
+import { mulberry32, valueNoise2D, wrap } from '../utils/random.js';
+import { BaseWorld, groundZ, PERIOD, SCROLL_SPEED } from './BaseWorld.js';
+import { egret } from './painting.js';
 
-const river = (z) => -.42 * z + .115 * Math.sin(z * 7.5 + .32) + .021 * Math.sin(z * 18);
-const width = (z) => .145 + .021 * Math.cos(z * 7 - .4);
-const slope = (z) => (river(z + .002) - river(z - .002)) / .004;
+const TAU = Math.PI * 2;
+const LANE_INTERVAL = 0.80;
+const LANE_START = 0.28;
 
-function village(scene, random) {
-  const wall = ink(0xe7e5d7);
-  const sash = ink(0x6f6a57);
-  const roof = ink(0x374542);
-  const glaze = new LineBasicMaterial({ color: 0x68716a, transparent: true, opacity: .62 });
-  const amber = ink(0xe2a45a);
-  const plaster = ink(0xc0c2af);
-  const roofLines = [];
-  const rooftops = [];
-  const walls = [];
-  const trim = [];
-  const lights = [];
-  for (const [z, side, count] of [[-.39,-1,4],[-.20,1,4],[-.11,-1,5],[.16,1,5],[.35,-1,4],[.42,1,3]]) {
-    for (let i = 0; i < count; i++) {
-      const zz = z + (i % 2) * .052 + (random() - .5) * .027;
-      const xx = river(zz) + side * (width(zz) + .042 + Math.floor(i / 2) * .067);
-      if (Math.abs(xx) > .50) continue;
-      const house = new Group();
-      const w = .035 + random() * .020;
-      const l = .027 + random() * .017;
-      const h = .032 + random() * .023;
-      const heading = -.14 + random() * .28 + (i === 3 ? Math.PI / 2 : 0);
-      house.position.set(xx, 0, zz);
-      house.rotation.y = heading;
-      const base = new Mesh(new BoxGeometry(w, h, l), [plaster, wall, wall, plaster, wall, plaster]);
-      base.position.y = h / 2;
-      house.add(base);
-      scene.add(house);
-      // Curved roof surfaces and closely spaced tile ribs share the same profile.
-      const W = w * .62, L = l * .68;
-      const xyz = (x, y, t) => [xx + x * Math.cos(heading) + t * Math.sin(heading), y,
-        zz - x * Math.sin(heading) + t * Math.cos(heading)];
-      const profile = (x, t) => h - .004 + .015 * Math.max(0, 1 - Math.abs(t / L)) ** 1.50 + .005 * Math.abs(x / W) ** 5;
-      for (let k = 0; k < 5; k++) {
-        const a = -W + 2 * W * k / 5, b = a + 2 * W / 5;
-        for (let j = 0; j < 6; j++) {
-          const c = -L + 2 * L * j / 6, d = c + 2 * L / 6;
-          const A = xyz(a, profile(a,c), c), B = xyz(b, profile(b,c), c);
-          const C = xyz(b, profile(b,d), d), D = xyz(a, profile(a,d), d);
-          rooftops.push(...A,...B,...C,...A,...C,...D);
-        }
-      }
-      for (let tile = 0; tile <= 12; tile++) {
-        const x = W * (tile / 6 - 1);
-        for (let j = 0; j < 6; j++) {
-          const a = L * (j / 3 - 1), b = a + L / 3;
-          roofLines.push(...xyz(x,profile(x,a)+.0005,a),...xyz(x,profile(x,b)+.0005,b));
-        }
-      }
-      const quad = (list, a, b, c, d) => list.push(...xyz(...a), ...xyz(...b), ...xyz(...c), ...xyz(...a), ...xyz(...c), ...xyz(...d));
-      for (const x of [-w*.51, w*.51]) {
-        quad(walls, [x,h-.002,-L], [x,h-.002,L], [x,h+.012,0], [x,h+.009,-L*.2]);
-      }
-      const front = l * .507;
-      quad(trim, [-.007,0,front],[.006,0,front],[.006,h*.66,front],[-.007,h*.66,front]);
-      for (const x of [-w*.29, w*.29]) {
-        quad(lights, [x-.0027,h*.56,front+.001],[x+.0027,h*.56,front+.001],
-          [x+.0032,h*.72,front+.001],[x-.0032,h*.72,front+.001]);
-      }
-      const shadow = silhouette([[-w*.54,-l*.6],[w*.8,-l*.38],[w*.96,l*.72],[-w*.50,l*.7]],
-        ink(0x6a7765, { transparent: true, depthWrite: false, opacity: .26 }));
-      shadow.position.set(xx + .013,.0008,zz+.018);
-      shadow.rotation.y = heading;
-      scene.add(shadow);
-    }
-  }
-  const tiles = new BufferGeometry();
-  tiles.setAttribute('position', new Float32BufferAttribute(roofLines, 3));
-  scene.add(triangles(walls,wall), triangles(rooftops,roof), triangles(trim,sash), triangles(lights,amber),
-    new LineSegments(tiles,glaze));
+function riverCenter(y) {
+  return 0.50 - 0.25 * Math.sin(TAU * (y - 0.35) / PERIOD) +
+    0.042 * Math.sin(2 * TAU * (y + 0.12) / PERIOD);
 }
 
-function bridge(scene) {
-  const z = .065;
-  const group = new Group();
-  group.position.set(river(z),.0004,z);
-  const span = width(z) + .035;
-  const deck = [], faces = [[], []], joints = [];
-  const walk = (x) => .053 * Math.max(0, 1 - (x / span) ** 2) + .013;
-  const opening = (x) => .048 * Math.sqrt(Math.max(0, 1 - (x / (span * .78)) ** 2));
-  const segments = 38;
-  for (let i = 0; i < segments; i++) {
-    const a = span * (i / segments * 2 - 1), b = a + 2 * span / segments;
-    const y = walk(a), w = walk(b);
-    deck.push(a,y,-.019, b,w,-.019, b,w,.019, a,y,-.019, b,w,.019, a,y,.019);
-    const rail = i % 3 === 0 ? .009 : .005;
-    for (const side of [-1, 1]) {
-      const at = side * .020;
-      faces[i % 2].push(a,opening(a),at, b,opening(b),at, b,w+rail,at,
-        a,opening(a),at, b,w+rail,at, a,y+rail,at);
-    }
-    joints.push(a,y+.0007,-.019, a,y+.0007,.019);
-  }
-  const seams = new BufferGeometry();
-  seams.setAttribute('position', new Float32BufferAttribute(joints, 3));
-  group.add(triangles(deck,ink(0xbbaf95)), triangles(faces[0],ink(0x838874)),
-    triangles(faces[1],ink(0x9a9881)), new LineSegments(seams,new LineBasicMaterial({color:0x938d77})));
-  scene.add(group);
+function riverWidth(y) {
+  return 0.066 + 0.014 * Math.sin(TAU * y / LANE_INTERVAL + 0.6) +
+    0.008 * Math.cos(TAU * y / PERIOD - 0.8);
 }
 
-function willows(scene, random, detail) {
-  const trees = [];
-  const bark = new LineBasicMaterial({ color: 0x536657, transparent: true, opacity: .75 });
-  const leaves = new PointsMaterial({ color: 0x647d57, size: .0028, sizeAttenuation: false,
-    transparent: true, opacity: .46, depthWrite: false });
-  // Orthographic point sizes are pixels, so use translucent flecks built from brush-shaped triangles.
-  const wash = ink(0x778e64, { transparent: true, opacity: .35, depthWrite: false });
-  const darkWash = ink(0x496c54, { transparent: true, opacity: .24, depthWrite: false });
-  for (const [z,side] of [[-.44,1],[-.28,-1],[-.09,1],[.01,-1],[.20,-1],[.30,1],[.44,-1]]) {
-    const tree = new Group();
-    const x = river(z) + side * (width(z) + .019);
-    tree.position.set(x,.004,z);
-    const branch = [], flecks = [[], []], buds = [];
-    for (let b = 0; b < Math.round(24 * detail); b++) {
-      const angle = random() * Math.PI * 2;
-      const r = .024 + random() * .030, h = .037 + random() * .033;
-      const startX = Math.cos(angle) * r * .38 - side * .011;
-      const startZ = Math.sin(angle) * r * .42;
-      let prev = [0,.013,0];
-      for (let k = 0; k < 10; k++) {
-        const t = k / 9;
-        const a = startX + Math.cos(angle) * r * t * .66 - side * .010 * t;
-        const c = startZ + Math.sin(angle) * r * t * .66;
-        const y = h - t * t * .034;
-        branch.push(...prev,a,y,c);
-        prev = [a,y,c];
-        for (let m = 0; m < 4; m++) {
-          const u = a + (random()-.5)*.019, v = c + (random()-.5)*.021;
-          const s = .0014 + random() * .0055;
-          flecks[m % 2].push(u-s,y,v, u+s,y+.001,v-s*.55, u+s*.4,y,v+s);
-          buds.push(u,y,v);
-        }
+function riverDistance(x, y) {
+  return Math.abs(x - riverCenter(y)) - riverWidth(y);
+}
+
+function laneHeight(x, row = 0) {
+  const t = Math.min(1, Math.max(0, (x - 0.04) / 0.88));
+  return LANE_START + LANE_INTERVAL * row + 0.22 * (1 - t * t * (3 - 2 * t)) +
+    0.032 * Math.sin(TAU * (x - 0.18));
+}
+
+function laneDistance(x, y) {
+  return wrap(y - laneHeight(x) + LANE_INTERVAL / 2, LANE_INTERVAL) - LANE_INTERVAL / 2;
+}
+
+function bridgeSpan(row) {
+  let start = null, end = null;
+  for (let x = 0.06; x <= 0.94; x += 0.002) {
+    if (riverDistance(x, laneHeight(x, row)) < 0.018) {
+      start ??= x;
+      end = x;
+    }
+  }
+  return [start ?? 0.35, end ?? 0.65];
+}
+
+const VILLAGES = [
+  // Cluster 1: west waterside courtyard (well clear of stone lane)
+  [0.21, 0.44, 0.10, 1.08], [0.15, 0.49, -0.05, 0.88], [0.25, 0.51, 0.08, 0.78], [0.19, 0.56, -0.04, 0.72],
+  // Cluster 2: east waterside courtyard
+  [0.81, 0.46, -0.14, 1.05], [0.87, 0.52, -0.08, 0.84], [0.77, 0.54, 0.06, 0.74],
+  // Cluster 3: mid-scroll east village
+  [0.78, 1.32, 0.10, 1.10], [0.84, 1.38, -0.06, 0.86], [0.74, 1.40, 0.04, 0.76],
+  // Cluster 4: lower-scroll west village
+  [0.22, 1.66, -0.12, 1.04], [0.16, 1.72, 0.06, 0.82], [0.26, 1.74, -0.04, 0.74],
+  // Cluster 5: far-scroll east village
+  [0.79, 2.12, -0.08, 1.02], [0.85, 2.18, 0.10, 0.80]
+];
+
+const GROVES = [
+  [0.14, 0.12, 0.11, 0.13, 0], [0.33, 0.24, 0.09, 0.11, 1], [0.68, 0.10, 0.10, 0.09, 2],
+  [0.88, 0.56, 0.10, 0.14, 0], [0.15, 0.78, 0.11, 0.12, 1], [0.34, 0.92, 0.08, 0.11, 2],
+  [0.86, 0.94, 0.09, 0.11, 0], [0.18, 1.28, 0.11, 0.13, 2], [0.64, 1.46, 0.09, 0.11, 1],
+  [0.88, 1.68, 0.10, 0.14, 0], [0.30, 1.98, 0.10, 0.12, 1], [0.14, 2.22, 0.11, 0.12, 2],
+  [0.86, 2.30, 0.09, 0.10, 1]
+];
+
+const WILLOW_PALETTE = [
+  [0x4f6d5a, 0x5c7c63, 0x6f8e6f, 0x7ea07b, 0x8eb086],
+  [0x3f5d4f, 0x4b6b59, 0x5d7e66, 0x6c8d72, 0x7b9d80],
+  [0x637953, 0x788d61, 0x8ca070, 0x9cb07f, 0xd8a89d]
+].map((g) => g.map((c) => new Color(c)));
+
+const surfaceVertex = /* glsl */`
+  varying vec2 vGround;
+  void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vGround = world.xz + 0.5;
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+
+const surfaceFragment = /* glsl */`
+  varying vec2 vGround;
+  uniform float uTime, uScroll;
+  uniform vec3 uRipples[6];
+  uniform vec3 uBoats[2];
+  ${glslNoise}
+
+  const float P = ${PERIOD.toFixed(2)};
+  const float LANE = ${LANE_INTERVAL.toFixed(2)};
+  const float TAU = 6.283185307;
+
+  float riverCenter(float y) {
+    return 0.50 - 0.25 * sin(TAU * (y - 0.35) / P) + 0.042 * sin(2.0 * TAU * (y + 0.12) / P);
+  }
+  float riverWidth(float y) {
+    return 0.066 + 0.014 * sin(TAU * y / LANE + 0.6) + 0.008 * cos(TAU * y / P - 0.8);
+  }
+  float laneHeight(float x) {
+    return ${LANE_START} + 0.22 * (1.0 - smoothstep(0.04, 0.92, x)) + 0.032 * sin(TAU * (x - 0.18));
+  }
+  float laneDistance(vec2 p) {
+    return mod(p.y - laneHeight(p.x) + LANE * 0.5, LANE) - LANE * 0.5;
+  }
+
+  vec3 paddyFields(vec2 p, float mottle, float grain) {
+    float bands = p.y / 0.19 + 0.14 * sin(p.x * 11.0) + 0.06 * sin(p.x * 26.0 + p.y * TAU / P);
+    float row = floor(bands);
+    float col = p.x * (4.4 + 0.3 * sin(row * 1.9)) + 0.38 * hash21(vec2(row, 13.0)) +
+      0.09 * sin(p.y * TAU / P * 4.0 + p.x * 3.5);
+    float parcel = hash21(vec2(floor(col), row) + vec2(7.0, 15.0));
+
+    vec3 jade = vec3(0.565, 0.655, 0.545);
+    vec3 tea = vec3(0.685, 0.722, 0.558);
+    vec3 mistRice = vec3(0.768, 0.765, 0.642);
+    vec3 earth = vec3(0.625, 0.595, 0.485);
+    vec3 soil = mix(jade, tea, smoothstep(0.16, 0.48, parcel));
+    soil = mix(soil, mistRice, smoothstep(0.52, 0.76, parcel));
+    soil = mix(soil, earth, smoothstep(0.82, 0.96, parcel) * 0.68);
+
+    float dir = p.x * (0.28 + hash21(vec2(floor(col), row)) * 0.75) + p.y + 0.015 * sin(p.x * 18.0 + p.y * 5.0);
+    float furrow = sin(dir * 720.0);
+    float detail = 1.0 - smoothstep(0.7, 2.1, fwidth(dir) * 120.0);
+    float stripe = (pow(0.5 + 0.5 * furrow, 4.0) * 0.064 - 0.026) * detail * (0.65 + 0.35 * valueNoise(p * 126.0));
+    soil += vec3(0.86, 0.92, 0.80) * stripe;
+
+    vec2 edges = 0.5 - abs(fract(vec2(col, bands)) - 0.5);
+    float edge = min(edges.x, edges.y) + mottle * 0.032;
+    float berm = 1.0 - smoothstep(0.0045, 0.028, edge);
+    float shade = 1.0 - smoothstep(0.020, 0.048, edge);
+    float broken = valueNoise(p * 210.0);
+    vec3 bermColor = vec3(0.415, 0.448, 0.365) + vec3(0.025, 0.028, 0.020) * (broken - 0.5);
+    soil = mix(soil, soil * vec3(0.88, 0.90, 0.84), shade * 0.36);
+    soil = mix(soil, bermColor, berm * (0.30 + 0.16 * broken));
+
+    float wash = fbm2(p * 24.0 + vec2(4.2, 17.5), 3);
+    soil += vec3(0.09, 0.10, 0.075) * (mottle + wash * 0.52) + grain * 0.026;
+    return soil;
+  }
+
+  vec3 canal(vec2 p, float center, float width, float d, float mottle, float grain) {
+    float across = p.x - center;
+    float edge = smoothstep(0.20, 1.0, abs(across) / width);
+    vec3 deep = vec3(0.278, 0.425, 0.452);
+    vec3 shallow = vec3(0.412, 0.562, 0.565);
+    vec3 ink = mix(deep, shallow, 0.55 + mottle * 0.55);
+    ink = mix(ink, vec3(0.575, 0.655, 0.618), edge * 0.72);
+
+    vec2 stream = vec2(across * 250.0, (p.y - uTime * 0.018) * 48.0);
+    float wash = fbm2(stream * 0.34, 3);
+    float shimmer = smoothstep(0.18, 0.58, simplex2(stream + vec2(wash * 1.8, 0.0)));
+    float broken = smoothstep(0.24, 0.74, valueNoise(vec2(across * 460.0, p.y * 54.0 - uTime * 1.1)));
+    ink += shimmer * broken * vec3(0.155, 0.168, 0.152) * (0.48 + edge * 0.30);
+
+    float reflections = smoothstep(0.22, 0.65, simplex2(vec2(across * 260.0, p.y * 68.0 + uTime * 0.16)));
+    ink = mix(ink, vec3(0.79, 0.78, 0.70), edge * (0.14 + 0.15 * reflections));
+    float lining = gaussian((d + 0.0016) / 0.0022) * (0.22 + 0.44 * valueNoise(p * 185.0));
+    ink = mix(ink, vec3(0.84, 0.85, 0.79), lining);
+
+    for (int i = 0; i < 2; i++) {
+      float dy = mod(p.y - uBoats[i].y + P * 0.5, P) - P * 0.5;
+      float dx = p.x - uBoats[i].x;
+      float behind = -dy * uBoats[i].z;
+      if (behind > 0.005 && behind < 0.16) {
+        float spread = abs(dx) - behind * 0.24;
+        float vWake = gaussian(spread / (0.0032 + behind * 0.04)) * exp(-behind * 14.0);
+        ink += vec3(0.17, 0.19, 0.18) * vWake * 0.75;
       }
     }
-    const branches = new BufferGeometry();
-    branches.setAttribute('position', new Float32BufferAttribute(branch, 3));
-    const dots = new BufferGeometry();
-    dots.setAttribute('position', new Float32BufferAttribute(buds, 3));
-    tree.add(new LineSegments(branches,bark), triangles(flecks[0],wash), triangles(flecks[1],darkWash),
-      new Points(dots,leaves));
-    scene.add(tree);
-    trees.push(tree);
+
+    for (int i = 0; i < 6; i++) {
+      float age = uTime - uRipples[i].z;
+      if (age < 0.0 || age > 2.4) continue;
+      float dy = mod(p.y - uRipples[i].y + P * 0.5, P) - P * 0.5;
+      float r = length(vec2(p.x - uRipples[i].x, dy)) - 0.052 * age;
+      float ring = cos(r * 960.0) * gaussian(r / 0.008);
+      ink += ring * vec3(0.22, 0.24, 0.22) * smoothstep(0.0, 0.14, age) * (1.0 - smoothstep(0.20, 2.4, age)) * 0.65;
+    }
+
+    // Subtle rain drop micro-rings
+    vec2 cell = floor(vec2(p.x * 26.0, p.y * 26.0));
+    float seed = hash21(cell);
+    float rainAge = fract(uTime * 0.55 + seed * 7.3);
+    vec2 local = fract(vec2(p.x * 26.0, p.y * 26.0)) - 0.5;
+    float rr = length(local) - rainAge * 0.36;
+    float drop = gaussian(rr / 0.032) * (1.0 - rainAge) * step(0.55, seed);
+    ink += vec3(0.12, 0.14, 0.13) * drop * 0.55;
+
+    return ink + grain * 0.019 + wash * 0.034;
   }
-  return trees;
-}
+
+  void main() {
+    vec2 p = vec2(vGround.x, mod(vGround.y - uScroll + 0.20, P) - 0.20);
+    vec2 q = p;
+    q.y += P;
+    float join = 1.0 - smoothstep(-0.20, -0.12, p.y);
+    float grain = hash21(floor(p * 1610.0)) - 0.5;
+    float mottle = fbm2(p * 10.0 + vec2(11.4, 5.8), 3);
+    vec3 earth = paddyFields(p, mottle, grain);
+    if (join > 0.0) {
+      float g2 = hash21(floor(q * 1610.0)) - 0.5;
+      float m2 = fbm2(q * 10.0 + vec2(11.4, 5.8), 3);
+      earth = mix(earth, paddyFields(q, m2, g2), join);
+      grain = mix(grain, g2, join);
+      mottle = mix(mottle, m2, join);
+    }
+
+    float center = riverCenter(p.y);
+    float width = riverWidth(p.y);
+    float rag = sin(p.y * TAU / P * 44.0) * 0.0007 + sin(p.y * TAU / P * 69.0) * 0.0004;
+    float d = abs(p.x - center) - width + rag;
+    float quay = 1.0 - smoothstep(0.001, 0.018, d + mottle * 0.008);
+    vec3 stone = mix(vec3(0.645, 0.648, 0.605), vec3(0.795, 0.790, 0.742), 0.65 + mottle * 0.60);
+    earth = mix(earth, stone + grain * 0.048, quay);
+    earth = mix(earth, vec3(0.36, 0.42, 0.35), gaussian((d - 0.018) / 0.006) * smoothstep(-0.08, 0.20, mottle) * 0.44);
+
+    float lane = laneDistance(p);
+    float verge = abs(lane) + mottle * 0.0026;
+    vec3 flagstone = mix(vec3(0.72, 0.71, 0.66), vec3(0.85, 0.84, 0.79), 0.65 + mottle * 0.75);
+    float seam = gaussian(abs(fract(p.x * 78.0) - 0.5) / 0.05) * 0.06;
+    earth = mix(earth, earth * vec3(0.86, 0.88, 0.82), (1.0 - smoothstep(0.008, 0.017, verge)) * 0.65);
+    earth = mix(earth, flagstone - seam + grain * 0.045, 1.0 - smoothstep(0.0062, 0.0102, verge));
+
+    if (d < 0.003) {
+      vec3 water = canal(p, center, width, d, mottle, grain);
+      if (join > 0.0) water = mix(water, canal(q, center, width, d, mottle, grain), join);
+      earth = mix(earth, water, 1.0 - smoothstep(-0.0012, 0.0015, d));
+    }
+    gl_FragColor = vec4(pigmentToLinear(earth), 1.0);
+  }
+`;
 
 export class JiangnanWorld extends BaseWorld {
   constructor(quality) {
-    super('jiangnan', .88);
-    const random = mulberry32(1010);
-    this.drops = spots(8);
-    this.actionTime = 0;
-    this.trails = [new Vector4(), new Vector4()];
-    this.surface = paperPlane(this.scene, {
-      uTime: { value: 0 }, uAction: { value: 0 }, uDrops: { value: this.drops }, uBoats: { value: this.trails }
-    }, /* glsl */`
-      uniform float uTime, uAction;
-      uniform vec4 uDrops[8], uBoats[2];
-      float river(float z) { return -.42*z + .115*sin(z*7.5+.32)+.021*sin(z*18.0); }
-      float ring(vec2 rel, float age, float s) {
-        float r = length(rel);
-        float envelope = exp(-abs(r-age*.075)*95.0)*max(0.0,1.0-age*.58);
-        return envelope*sin((r-age*.075)*340.0)*s*step(0.0,age);
+    super('jiangnan');
+    this.light(0xfff6e5, 0xdfeef2, 0x768775);
+    this.box = new BoxGeometry(1, 1, 1);
+    this.materials = new Map();
+    this.ripples = Array.from({ length: 6 }, () => new Vector3(-5, -5, -10));
+    this.nextRipple = 0;
+    this.boatUniforms = [new Vector3(0.5, 0.4, 1), new Vector3(0.5, 1.6, -1)];
+
+    this.surface = new Mesh(new PlaneGeometry(2.6, 2.6), new ShaderMaterial({
+      vertexShader: surfaceVertex,
+      fragmentShader: surfaceFragment,
+      uniforms: {
+        uTime: { value: 0 },
+        uScroll: { value: 0 },
+        uRipples: { value: this.ripples },
+        uBoats: { value: this.boatUniforms }
       }
-      void main() {
-        float wash = fbm2(p*8.0, 3);
-        float fine = fbm2(p*47.0, 2);
-        float channel = abs(p.x-river(p.y)) - (.145+.021*cos(p.y*7.0-.4));
-        float d = channel + fine*.008 + wash*.008;
-        float water = 1.0 - smoothstep(-.004, .003, d);
-        vec3 sand = mix(vec3(.89,.88,.80),vec3(.78,.82,.70),smoothstep(-.26,.32,wash));
-        float paths = abs(abs(p.x-river(p.y))-(.193+.012*cos(p.y*9.5)));
-        sand = mix(sand, vec3(.91,.87,.77), (1.0-smoothstep(.005,.022,paths))*.57);
-        sand -= .12*exp(-abs(d-.003)*67.0)*smoothstep(.01,.09,abs(p.y-.065));
-        float horizon = fbm2(vec2(p.x*26.0, p.y*7.0) + vec2(0.,uTime*.055), 3);
-        vec3 celadon = mix(vec3(.43,.61,.57), vec3(.72,.80,.70),
-          smoothstep(-.36,.42,.55*wash+horizon*.85+exp(d*14.0)*.24));
-        float current = sin(p.y*255.0+p.x*16.0+fine*5.0-uTime*.54);
-        celadon += .046*pow(max(0.0,current),9.0)*smoothstep(.05,.35,horizon);
-        celadon += .145*exp(-abs(d+.014)*145.0)*smoothstep(-.25,.25,fine);
-        vec2 cell = floor(p*28.0);
-        vec2 rainCenter = (cell+vec2(hash21(cell),hash21(cell+8.2))*.78+.1)/28.0;
-        float age = fract(uTime*.51+hash21(cell+4.1))*1.52;
-        celadon += .085*ring(p-rainCenter,age*.16,1.0)*smoothstep(.1,.9,hash21(cell+1.0));
-        for (int i=0; i<8; i++) {
-          vec4 drop = uDrops[i];
-          float t = uAction-drop.z;
-          if(t < 1.75) celadon += .22*ring(p-drop.xy,t,drop.w);
-        }
-        for (int i=0; i<2; i++) {
-          vec4 boat = uBoats[i];
-          vec2 q = p-boat.xy;
-          float tail = q.y*boat.z;
-          float across = abs(q.x - q.y*boat.w);
-          float vShape = exp(-abs(across - (.010+tail*.245))*320.0);
-          float split = exp(-abs(across - (.004+tail*.10))*340.0);
-          celadon += (vShape+.5*split)*.32*smoothstep(.024,.053,tail)*exp(-max(0.,tail)*14.0)
-             *smoothstep(.05,.92,.6+.4*sin(tail*308.0-uTime*2.4+fine*3.0));
-        }
-        vec3 color = mix(sand, celadon, water);
-        color = mix(color, vec3(.87,.89,.83), .34*smoothstep(.05,.45,horizon+.12*wash));
-        gl_FragColor = vec4(pigmentToLinear(color + grain(p)), 1.0);
-      }
-    `);
-    village(this.scene, random);
-    bridge(this.scene);
-    this.trees = willows(this.scene, random, quality.detail);
-    this.boats = [skiff(this.scene, true), skiff(this.scene, true)];
-    this.birds = [egret(this.scene,.80), egret(this.scene,.66)];
-    this.rain = paperPlane(this.scene, { uTime: this.surface.material.uniforms.uTime }, /* glsl */`
-      uniform float uTime;
-      void main() {
-        vec2 q = vec2(p.x - p.y*.42, p.y+uTime*.115)*vec2(183.,26.);
-        vec2 cell = floor(q);
-        float h = hash21(cell);
-        vec2 f = fract(q);
-        float thread = (1.0-smoothstep(.018,.165,abs(f.x-h)))*
-          smoothstep(.05,.28,f.y)*(1.0-smoothstep(.38,.76,f.y));
-        gl_FragColor = vec4(vec3(.9,.94,.91), thread*.30*step(.77,h));
-      }
-    `, { y: .18, size: 1.6, transparent: true });
-    this.rain.renderOrder = 80;
-    this.update(0);
+    }));
+    this.surface.rotation.x = -Math.PI / 2;
+    this.scene.add(this.surface);
+
+    this.houses = VILLAGES.map(([x, y, yaw, size]) => this.buildHuizhouHouse(x, y, yaw, size * 1.15));
+    this.bridges = [0, 1, 2].map((row) => this.buildStoneBridge(row));
+    this.boats = [
+      this.buildWupengBoat(0.36, 1, 0.017),
+      this.buildWupengBoat(0.76, -1, 0.014)
+    ];
+
+    this.foliage = new FoliageSystem(this.scene, this.generateGroves(quality.detail), {
+      seed: 61,
+      flatten: 0.96,
+      warmLift: [0.032, 0.042, 0.025],
+      shadowTint: [0.06, 0.075, 0.07],
+      shadowOpacity: 0.38
+    });
+
+    this.petals = this.createPetals(quality.detail);
+    this.egrets = [
+      { draw: egret(this.scene, 0.85), phase: 0.3, r: 0.24, cx: 0.04, cz: -0.04, speed: 0.24 },
+      { draw: egret(this.scene, 0.72), phase: 2.9, r: 0.19, cx: -0.06, cz: 0.05, speed: 0.28 }
+    ];
+    this.clouds = new CloudSystem(this.scene, quality, 'jiangnan');
   }
 
-  update(dt, camera, interactionDt = dt) {
-    super.update(dt);
-    this.actionTime += interactionDt;
-    this.surface.material.uniforms.uAction.value = this.actionTime;
-    const t = this.elapsed;
-    this.surface.material.uniforms.uTime.value = t;
-    for (const [i, boat] of this.boats.entries()) {
-      const z = i === 0 ? -.225 + .098 * Math.sin(t * .23) : .278 - .085 * Math.sin(t * .26);
-      const dir = (i === 0 ? -1 : 1) * Math.sign(Math.cos(t * (i === 0 ? .23 : .26)));
-      const x = river(z) + (i === 0 ? -.036 : .052);
-      const tap = this.actionTime - boat.tapped;
-      const sway = Math.sin(tap*8) * Math.exp(-tap*1.9);
-      boat.root.position.set(x,.007+.001*Math.sin(t*2+i),z);
-      const desired = Math.atan(slope(z)) + (dir < 0 ? Math.PI : 0);
-      const turn = Math.atan2(Math.sin(desired - boat.root.rotation.y), Math.cos(desired - boat.root.rotation.y));
-      boat.root.rotation.y += dt ? turn * (1 - Math.exp(-dt * 2.2)) : turn;
-      boat.deck.rotation.z = sway*.35;
-      boat.deck.rotation.y = sway*.19;
-      this.trails[i].set(x,z,Math.cos(boat.root.rotation.y),Math.tan(boat.root.rotation.y));
+  get scroll() { return this.elapsed * SCROLL_SPEED; }
+
+  mat(hex) {
+    if (!this.materials.has(hex)) {
+      this.materials.set(hex, new MeshStandardMaterial({ color: hex, roughness: 0.88 }));
     }
-    this.trees.forEach((tree,i) => {
-      tree.rotation.z = Math.sin(t*.78+i*1.9)*.092;
-      tree.rotation.x = Math.cos(t*.65+i)*.054;
-    });
-    this.birds.forEach((bird, i) => {
-      const a = t*.17+i*.47;
-      bird(.02+.34*Math.sin(a),-.24+i*.061+.145*Math.cos(a),
-        Math.atan2(-.34*Math.cos(a), .145*Math.sin(a)),t+i,.106+i*.011);
-    });
+    return this.materials.get(hex);
   }
 
-  onHover(p, ray) { return boatAt(this.boats, ray) || Math.abs(p.x - river(p.z)) < width(p.z); }
+  piece(root, hex, x, y, z, w, h, l) {
+    const m = new Mesh(this.box, this.mat(hex));
+    m.position.set(x, y, z);
+    m.scale.set(w, h, l);
+    root.add(m);
+    return m;
+  }
 
-  onTap(p, ray) {
-    const boat = boatAt(this.boats, ray);
-    if (boat) {
-      boat.tapped = this.actionTime;
-      stampSpot(this.drops, boat.root.position.x, boat.root.position.z, this.actionTime - .21, 1.6);
-    } else if (Math.abs(p.x - river(p.z)) < width(p.z)) {
-      stampSpot(this.drops, p.x, p.z, this.actionTime);
+  buildHuizhouHouse(x, y, yaw, size) {
+    const anchor = new Group();
+    const root = new Group();
+    const shade = softShadow(0.056 * size, 0.046 * size, 0.42, [0.06, 0.07, 0.07]);
+    shade.position.set(0.008 * size, 0.0014, 0.010 * size);
+    anchor.add(shade, root);
+    root.scale.setScalar(size);
+    root.rotation.y = yaw;
+
+    // Crisp white plaster walls & stone plinth
+    this.piece(root, 0xfaf7ef, 0, 0.0075, 0, 0.036, 0.015, 0.024);
+    this.piece(root, 0x7c8482, 0, 0.0014, 0, 0.037, 0.0028, 0.025);
+
+    // Warm slate-charcoal pitched roof with lighter ridge & tile ribs
+    const roof = new Mesh(ridgeGeometry(0.58), this.mat(0x505c63));
+    roof.material.side = DoubleSide;
+    roof.position.y = 0.015;
+    roof.scale.set(0.040, 0.015, 0.028);
+    root.add(roof);
+    this.piece(root, 0x9aa3a6, 0, 0.0240, 0, 0.0024, 0.0014, 0.029);
+    for (let j = -4; j <= 4; j++) {
+      for (const side of [-1, 1]) {
+        const seam = this.piece(root, j % 2 ? 0x3e494f : 0x626f76, side * 0.0095, 0.0196, j * 0.0029, 0.020, 0.0007, 0.0006);
+        seam.rotation.z = -side * 0.45;
+      }
+    }
+
+    // Prominent stepped Huizhou white horse-head gable walls (马头墙)
+    for (const side of [-1, 1]) {
+      this.piece(root, 0xfdfaf3, 0, 0.015, side * 0.0132, 0.040, 0.020, 0.0034);
+      this.piece(root, 0x455056, 0, 0.0252, side * 0.0132, 0.041, 0.0016, 0.0042);
+      this.piece(root, 0xfdfaf3, 0, 0.0268, side * 0.0132, 0.022, 0.0056, 0.0034);
+      this.piece(root, 0x455056, 0, 0.0298, side * 0.0132, 0.023, 0.0016, 0.0042);
+    }
+
+    // Warm glowing amber windows & wooden door
+    for (const wx of [-0.011, 0.011]) {
+      this.piece(root, 0x564639, wx, 0.0085, 0.0122, 0.0050, 0.0050, 0.0007);
+      this.piece(root, 0xffd578, wx, 0.0085, 0.0127, 0.0034, 0.0034, 0.0004);
+    }
+    this.piece(root, 0x473a30, 0, 0.0042, 0.0117, 0.0042, 0.0072, 0.0008);
+
+    // Courtyard paving
+    const yard = softShadow(0.068 * size, 0.056 * size, 0.22, [0.58, 0.60, 0.55]);
+    yard.position.set(0.004, 0.0011, 0.011 * size);
+    yard.rotation.z = yaw;
+    yard.renderOrder = 1;
+    anchor.add(yard);
+    this.scene.add(anchor);
+    return { anchor, x, y, yaw, size };
+  }
+
+  buildStoneBridge(row) {
+    const root = new Group();
+    const [start, end] = bridgeSpan(row);
+    const center = (start + end) / 2;
+    const y = laneHeight(center, row);
+    const length = end - start;
+    const shade = softShadow(length * 1.24, 0.040, 0.36, [0.05, 0.07, 0.08]);
+    shade.position.set(0.006, 0.0013, 0.011);
+    root.add(shade);
+
+    const steps = Math.max(8, Math.ceil(length / 0.006));
+    for (let i = 0; i < steps; i++) {
+      const t = (i + 0.5) / steps;
+      const arch = Math.sin(t * Math.PI) * 0.011;
+      const dx = length / steps;
+      const x = start + (i + 0.5) * dx;
+      const deck = new Group();
+      const slope = (laneHeight(x + 0.001, row) - laneHeight(x - 0.001, row)) / 0.002;
+      const span = dx * Math.hypot(1, slope);
+      deck.position.set(x - center, arch, laneHeight(x, row) - y);
+      deck.rotation.y = -Math.atan(slope);
+      this.piece(deck, 0x878b84, 0, 0.0038, 0, span * 1.15, 0.0055, 0.021);
+      this.piece(deck, i % 2 ? 0xc2c3ba : 0xb5b7ae, 0, 0.0070, 0, span * 0.94, 0.0018, 0.020);
+      for (const side of [-1, 1]) {
+        this.piece(deck, 0x9aa097, 0, 0.0115, side * 0.0095, span * 1.15, 0.0022, 0.0018);
+        if (i % 3 === 0) this.piece(deck, 0xcacbc2, 0, 0.0095, side * 0.0096, 0.0024, 0.0075, 0.0022);
+      }
+      root.add(deck);
+    }
+    this.scene.add(root);
+    return { root, center, y };
+  }
+
+  buildWupengBoat(y0, dir, speed) {
+    const root = new Group();
+    const shade = ovalShadow(0.024, 0.068, 0.36, [0.05, 0.08, 0.09]);
+    shade.position.set(0.005, 0.0014, 0.006);
+    root.add(shade);
+
+    const boat = new Group();
+    this.piece(boat, 0x3b2e25, 0, 0.0032, 0, 0.014, 0.0045, 0.050);
+    this.piece(boat, 0x7e6248, 0, 0.0056, 0, 0.011, 0.0016, 0.042);
+    // Curved dark bamboo canopy (乌篷)
+    this.piece(boat, 0x262d2b, 0, 0.0105, 0.002, 0.0135, 0.0085, 0.026);
+    this.piece(boat, 0x3f4946, 0, 0.0150, 0.002, 0.0105, 0.0024, 0.026);
+    const lanternMat = new MeshBasicMaterial({ color: 0xffd27a });
+    const lantern = new Mesh(this.box, lanternMat);
+    lantern.position.set(0, 0.009, -0.018 * dir);
+    lantern.scale.set(0.0038, 0.0048, 0.0038);
+    boat.add(lantern);
+    root.add(boat);
+    this.scene.add(root);
+    return { root, boat, lanternMat, y: y0, dir, speed, boost: 0 };
+  }
+
+  generateGroves(detail) {
+    const rng = mulberry32(28411);
+    const trees = [];
+    for (const [cx, cy, rx, ry, family] of GROVES) {
+      for (let i = 0; i < 230; i++) {
+        const x = cx + (rng() * 2 - 1) * rx;
+        const y = cy + (rng() * 2 - 1) * ry;
+        const contour = Math.hypot((x - cx) / rx, (y - cy) / ry);
+        const n = valueNoise2D(x * 24, y * 24, 194);
+        if (contour > 0.65 + n * 0.40 || rng() > detail * (0.12 + n ** 1.2 * 0.58) ||
+            riverDistance(x, y) < 0.016 || Math.abs(laneDistance(x, y)) < 0.022 ||
+            VILLAGES.some(([vx, vy]) => Math.hypot(x - vx, y - vy) < 0.042) ||
+            trees.some((t) => Math.hypot(x - t.x, y - t.y) < 0.013)) continue;
+        const species = rng() < 0.72 ? family : Math.floor(rng() * WILLOW_PALETTE.length);
+        const group = WILLOW_PALETTE[species];
+        trees.push({
+          x, y,
+          color: group[Math.floor(rng() * group.length)],
+          size: 0.56 + rng() ** 0.85 * 0.70,
+          spin: rng() * TAU
+        });
+      }
+    }
+    return trees;
+  }
+
+  createPetals(detail) {
+    const count = Math.round(90 * detail);
+    const rng = mulberry32(991);
+    const pos = new Float32Array(count * 3);
+    const seed = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = rng() - 0.5;
+      pos[i * 3 + 1] = 0.04 + rng() * 0.06;
+      pos[i * 3 + 2] = rng() - 0.5;
+      seed[i * 3] = rng() * TAU;
+      seed[i * 3 + 1] = 0.5 + rng();
+      seed[i * 3 + 2] = rng();
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute('position', new Float32BufferAttribute(pos, 3));
+    geo.setAttribute('aSeed', new Float32BufferAttribute(seed, 3));
+    const mat = new ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: /* glsl */`
+        attribute vec3 aSeed;
+        uniform float uTime;
+        varying float vKind;
+        void main() {
+          vKind = aSeed.z;
+          vec3 p = position;
+          p.z = mod(p.z + uTime * (0.045 + aSeed.y * 0.03) + 0.55, 1.1) - 0.55;
+          p.x += sin(uTime * 1.4 + aSeed.x) * 0.025;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          gl_PointSize = mix(2.2, 4.2, aSeed.z);
+        }
+      `,
+      fragmentShader: /* glsl */`
+        varying float vKind;
+        void main() {
+          float d = length(gl_PointCoord - 0.5);
+          if (d > 0.5) discard;
+          vec3 col = mix(vec3(0.86, 0.90, 0.88), vec3(0.96, 0.84, 0.82), smoothstep(0.65, 0.9, vKind));
+          gl_FragColor = vec4(col, (1.0 - smoothstep(0.2, 0.5, d)) * 0.65);
+        }
+      `
+    });
+    const pts = new Points(geo, mat);
+    pts.renderOrder = 16;
+    this.scene.add(pts);
+    return pts;
+  }
+
+  update(dt) {
+    super.update(dt);
+    const s = this.scroll;
+    this.surface.material.uniforms.uTime.value = this.elapsed;
+    this.surface.material.uniforms.uScroll.value = s;
+
+    for (const h of this.houses) {
+      const z = groundZ(h.y, s);
+      h.anchor.visible = Math.abs(z) < 0.60;
+      h.anchor.position.set(h.x - 0.5, 0, z);
+    }
+    for (const b of this.bridges) {
+      const z = groundZ(b.y, s);
+      b.root.visible = Math.abs(z) < 0.60;
+      b.root.position.set(b.center - 0.5, 0, z);
+    }
+
+    this.boats.forEach((b, idx) => {
+      b.boost = Math.max(0, b.boost - dt * 1.2);
+      b.y = wrap(b.y + b.dir * (b.speed + b.boost * 0.045) * dt, PERIOD);
+      const x = riverCenter(b.y) + (idx === 0 ? -0.015 : 0.015);
+      const z = groundZ(b.y, s);
+      b.root.visible = Math.abs(z) < 0.58;
+      b.root.position.set(x - 0.5, 0, z);
+      const slope = (riverCenter(b.y + 0.01) - riverCenter(b.y - 0.01)) / 0.02;
+      b.root.rotation.y = Math.atan(slope) + (b.dir < 0 ? Math.PI : 0);
+      b.boat.rotation.z = Math.sin(this.elapsed * 2.1 + idx * 2.4) * 0.04;
+      b.lanternMat.color.setHex(b.boost > 0.15 ? 0xfff0b2 : 0xffd27a);
+      this.boatUniforms[idx].set(x, b.y, b.dir);
+    });
+
+    this.foliage.update(this.elapsed, s);
+    this.petals.material.uniforms.uTime.value = this.elapsed;
+
+    for (const e of this.egrets) {
+      const a = this.elapsed * e.speed + e.phase;
+      const x = e.cx + Math.cos(a) * e.r;
+      const z = e.cz + Math.sin(a * 1.2) * e.r * 0.72;
+      const vx = -Math.sin(a) * e.r * e.speed;
+      const vz = Math.cos(a * 1.2) * e.r * 0.72 * 1.2 * e.speed;
+      e.draw(x, z, Math.atan2(vx, -vz), this.elapsed + e.phase, 0.075);
+    }
+    this.clouds.update(this.elapsed);
+  }
+
+  onHover(screen, raycaster, ground) {
+    return this.clouds.hit(screen) || Boolean(this.foliage.nearby(ground.x + 0.5, ground.z + 0.5 - this.scroll));
+  }
+
+  onDrag(screen, ground, dx) {
+    if (screen.x < 0.03 || screen.x > 0.97 || screen.y < 0.03 || screen.y > 0.97) return;
+    this.foliage.gust(ground.x + 0.5, ground.z + 0.5 - this.scroll, dx, this.elapsed);
+  }
+
+  onTap(screen, ground) {
+    if (screen.x < 0.02 || screen.x > 0.98 || screen.y < 0.02 || screen.y > 0.98) return;
+    if (this.clouds.hit(screen)) {
+      this.clouds.disperse(screen, this.elapsed);
+      return;
+    }
+    const x = ground.x + 0.5;
+    const y = wrap(ground.z + 0.5 - this.scroll, PERIOD);
+    for (const b of this.boats) {
+      if (b.root.visible && Math.hypot(ground.x - b.root.position.x, ground.z - b.root.position.z) < 0.055) {
+        b.boost = 1.0;
+        this.ripples[this.nextRipple].set(x, y, this.elapsed);
+        this.nextRipple = (this.nextRipple + 1) % this.ripples.length;
+        return;
+      }
+    }
+    if (riverDistance(x, y) < 0.004) {
+      this.ripples[this.nextRipple].set(x, y, this.elapsed);
+      this.nextRipple = (this.nextRipple + 1) % this.ripples.length;
     }
   }
 }

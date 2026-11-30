@@ -18,8 +18,8 @@ body, h1, h2, p, figure { margin: 0; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(12px, 2.1svh, 23px);
-  padding: clamp(18px, 3.2svh, 38px) clamp(12px, 4vw, 32px);
+  gap: clamp(10px, 1.8svh, 20px);
+  padding: clamp(16px, 2.8svh, 32px) clamp(12px, 4vw, 32px) clamp(26px, 4.2svh, 46px);
 }
 
 .gallery-header {
@@ -88,7 +88,7 @@ body, h1, h2, p, figure { margin: 0; }
 
 .stage {
   position: relative;
-  width: min(100%, max(280px, calc(100svh - 235px)), 760px);
+  width: min(100%, max(280px, calc(100svh - 265px)), 740px);
   aspect-ratio: 1;
   background: #ffffff;
   isolation: isolate;

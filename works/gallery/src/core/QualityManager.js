@@ -9,7 +9,9 @@ export class QualityManager {
     const driver = context.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? context.RENDERER);
     this.snapshotTransitions = smallGPU || /swiftshader|llvmpipe|software/i.test(driver);
     this.detail = this.tier === 'high' ? 1 : this.tier === 'medium' ? 0.78 : 0.60;
-    this.dprCap = this.mobile ? 1.5 : 2;
+    this.cloudSteps = this.tier === 'high' ? 7 : this.tier === 'medium' ? 5 : 4;
+    this.cloudOctaves = this.tier === 'high' ? 3 : 2;
+    this.dprCap = this.mobile ? 1.35 : 2;
     this.scale = 1;
     this.fps = 0;
     this.frames = 0;

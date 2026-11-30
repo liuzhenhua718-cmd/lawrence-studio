@@ -1,193 +1,384 @@
-import { Shape, ShapeGeometry, Vector4 } from 'three';
-import { BaseWorld } from './BaseWorld.js';
-import { boatAt, paperPlane, skiff, spots, stampSpot } from './painting.js';
-import { mulberry32 } from '../utils/random.js';
+import {
+  BoxGeometry, Color, Float32BufferAttribute, Group, IcosahedronGeometry, Mesh,
+  MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, ShaderMaterial, Vector3
+} from 'three';
+import { CloudSystem } from '../systems/CloudSystem.js';
+import { FoliageSystem, ovalShadow } from '../systems/FoliageSystem.js';
+import { glslNoise } from '../utils/glslNoise.js';
+import { mulberry32, valueNoise2D, wrap } from '../utils/random.js';
+import { BaseWorld, groundZ, PERIOD, SCROLL_SPEED } from './BaseWorld.js';
+import { egret } from './painting.js';
 
-function breaker(scene, time) {
-  const crest = new Shape();
-  crest.moveTo(-.61,-.27);
-  crest.bezierCurveTo(-.45,-.21,-.49,.034,-.36,.138);
-  crest.bezierCurveTo(-.239,.239,-.080,.218,.017,.137);
-  crest.bezierCurveTo(.109,.062,.108,-.006,.034,-.071);
-  crest.bezierCurveTo(.050,.021,-.041,.075,-.107,.041);
-  crest.bezierCurveTo(-.208,-.008,-.131,-.128,.064,-.192);
-  crest.bezierCurveTo(-.058,-.317,-.34,-.373,-.61,-.44);
-  crest.closePath();
-  const blue = paperPlane(scene, { uTime: time }, /* glsl */`
-    uniform float uTime;
-    void main() {
-      vec2 q = (p-vec2(-.094,-.034))*vec2(1.01,1.29);
-      float r = length(q);
-      float angle = atan(q.y,q.x);
-      float inkLines = sin(r*144.+angle*3.0+fbm2(p*18.0,3)*2.0 + .42*sin(uTime*.51));
-      float arch = smoothstep(.42,.94,inkLines);
-      vec3 indigo = mix(vec3(.105,.227,.349),vec3(.176,.373,.541),smoothstep(.11,.52,r));
-      vec3 color = indigo + .15*arch + fbm2(p*17.,3)*.104 + grain(p);
-      color += .12*smoothstep(.93,.998,inkLines)*smoothstep(.46,.538,r);
-      gl_FragColor = vec4(pigmentToLinear(color),1.0);
-    }
-  `, { y: .002 });
-  blue.geometry.dispose();
-  blue.geometry = new ShapeGeometry(crest, 32);
+const TAU = Math.PI * 2;
+const UKIYOE_SPEED = SCROLL_SPEED * 0.95;
 
-  const foam = new Shape();
-  foam.moveTo(-.433,.025);
-  foam.bezierCurveTo(-.410,.115,-.342,.178,-.259,.190);
-  foam.bezierCurveTo(-.157,.211,-.060,.201,.017,.137);
-  foam.bezierCurveTo(.109,.062,.108,-.006,.034,-.071);
-  foam.bezierCurveTo(.039,-.032,.025,-.017,.013,-.030);
-  foam.bezierCurveTo(.034,.030,-.001,.045,-.021,.021);
-  foam.bezierCurveTo(-.011,.055,-.057,.067,-.079,.021);
-  foam.bezierCurveTo(-.095,.030,-.044,.079,-.082,.071);
-  foam.bezierCurveTo(-.133,.060,-.127,.032,-.161,.020);
-  foam.bezierCurveTo(-.126,.088,-.148,.109,-.195,.083);
-  foam.bezierCurveTo(-.207,.077,-.219,.051,-.252,.051);
-  foam.bezierCurveTo(-.216,.086,-.219,.121,-.260,.121);
-  foam.bezierCurveTo(-.294,.121,-.307,.083,-.333,.086);
-  foam.bezierCurveTo(-.316,.113,-.333,.124,-.351,.104);
-  foam.bezierCurveTo(-.378,.067,-.405,.070,-.433,.025);
-  const random = mulberry32(141);
-  const shapes = [foam];
-  for (let i = 0; i < 39; i++) {
-    const a = -.45 + random() * 3.09;
-    const spread = .015 + random() * .08;
-    const x = -.123 + (.203+spread)*Math.cos(a);
-    const y = .051 + (.139+spread*.70)*Math.sin(a);
-    const r = .0013 + random()**2 * .0041;
-    const dot = new Shape();
-    dot.absellipse(x,y,r,r*.61,0,Math.PI*2,false,a);
-    shapes.push(dot);
+const ISLETS = [
+  [0.21, 0.38, 0.078, 0.034, 0.058, 0.3],
+  [0.79, 0.96, 0.084, 0.038, 0.064, -0.4],
+  [0.24, 1.58, 0.074, 0.030, 0.056, 0.6],
+  [0.77, 2.12, 0.078, 0.032, 0.060, -0.2]
+];
+
+const TORII = [
+  [0.70, 0.44, -0.14],
+  [0.32, 1.62, 0.18]
+];
+
+const COASTAL_PINES = [
+  [0x22473e, 0x2d5a4e, 0x3b6c5c, 0x4b7e6b, 0x5c8d77],
+  [0x264b52, 0x325e64, 0x417176, 0x518385, 0x325742]
+].map((g) => g.map((c) => new Color(c)));
+
+function isletRock(seed, w, h, d) {
+  const geo = new IcosahedronGeometry(1, 3);
+  const pos = geo.attributes.position;
+  const cols = new Float32Array(pos.count * 3);
+  const dark = new Color(0x4c5259);
+  const warm = new Color(0x9a907d);
+  const moss = new Color(0x4f714c);
+  const tmp = new Color();
+
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const n1 = valueNoise2D(x * 2.4 + seed * 5.7, z * 2.4 + y * 2.1, 71) - 0.5;
+    const n2 = valueNoise2D(x * 5.8 - seed * 3.1, z * 5.8, 113) - 0.5;
+    const r = 1.0 + n1 * 0.32 + n2 * 0.14;
+    x *= w * r;
+    y = Math.max(-0.04, y) * h * r;
+    z *= d * r;
+    pos.setXYZ(i, x, y, z);
+
+    const up = Math.max(0, Math.min(1, y / (h * 0.85)));
+    tmp.copy(dark).lerp(warm, up * 0.72 + Math.max(0, n2) * 0.4).lerp(moss, Math.max(0, up - 0.42) * 0.85);
+    cols[i * 3] = tmp.r;
+    cols[i * 3 + 1] = tmp.g;
+    cols[i * 3 + 2] = tmp.b;
   }
-  const ivory = paperPlane(scene, {}, /* glsl */`
-    void main() {
-      vec3 color = vec3(.961,.941,.894) + grain(p) + .043*fbm2(p*22.0,3);
-      gl_FragColor = vec4(pigmentToLinear(color),1.0);
-    }
-  `, { y: .004 });
-  ivory.geometry.dispose();
-  ivory.geometry = new ShapeGeometry(shapes, 20);
-  return [blue, ivory];
+  geo.setAttribute('color', new Float32BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  return new Mesh(geo, new MeshStandardMaterial({ vertexColors: true, roughness: 0.90, flatShading: false }));
 }
 
-export class UkiyoeWorld extends BaseWorld {
-  constructor() {
-    super('ukiyoe');
-    this.ripples = spots(8);
-    this.reflections = [new Vector4(), new Vector4()];
-    const time = { value: 0 };
-    this.actionTime = 0;
-    this.surface = paperPlane(this.scene, {
-      uTime: time, uAction: { value: 0 }, uRipples: { value: this.ripples },
-      uSkiffs: { value: this.reflections }
-    }, /* glsl */`
-      uniform float uTime, uAction;
-      uniform vec4 uRipples[8], uSkiffs[2];
-      const vec3 BLUE = vec3(.106,.231,.353);
-      const vec3 INDIGO = vec3(.176,.373,.541);
-      const vec3 IVORY = vec3(.961,.941,.894);
-      const vec3 VERMILION = vec3(.831,.396,.290);
-      void main() {
-        float wash = fbm2(p*8.5, 3);
-        float tooth = grain(p)*1.20;
-        float horizon = -.148 + .006*fbm2(p*24.0,2);
-        vec3 sky = mix(IVORY,VERMILION, smoothstep(-.48,-.12,p.y)*.65);
-        sky += wash*.067;
-        vec2 disk = p-vec2(.263,-.286);
-        float sun = length(disk) + valueNoise(p*340.0)*.0013;
-        sky = mix(sky,mix(VERMILION,vec3(.916,.523,.313),smoothstep(-.07,.07,-disk.y)),
-          1.0-smoothstep(.077,.079,sun));
-        float cloud = fbm2(p*vec2(6.8,54.0)+4.0,3);
-        sky = mix(sky,IVORY,smoothstep(.18,.41,cloud)*.55*(1.-smoothstep(.064,.081,sun)*.23));
-        float shore = -.141-.022*gaussian((p.x+.25)*9.0)-.029*gaussian((p.x-.46)*14.0)
-          -.038*gaussian((p.x+.47)*11.0)-wash*.015;
-        sky = mix(sky,vec3(.456,.44,.432),smoothstep(-.0018,.0015,p.y-shore)*.61);
-        float depth = max(.0,p.y-horizon);
-        float tide = depth*49.0 + .17*sin(14.0*p.x+depth*9.0) + .37*sin(p.x*6.0+depth*6.0)
-          - uTime*.31 + wash*.56;
-        float row = floor(tide/6.283);
-        float phase = fract(tide/6.283);
-        float teeth = sin(p.x*(186.0-depth*102.0)+row*1.73)*(.017+.05*depth)
-          + .023*sin(p.x*67.0+row*.99) + .038*wash;
-        float crest = .225 + teeth;
-        float edge = max(fwidth(phase),.007)*.55;
-        float stripe = smoothstep(crest-.074,crest-.051,phase)*(1.-smoothstep(crest+.063,crest+.13,phase));
-        float cap = smoothstep(crest-.010-edge,crest+.006+edge,phase)*
-          (1.0-smoothstep(crest+.021-edge,crest+.063+edge,phase));
-        float broken = smoothstep(-.44,.05,fbm2(vec2(p.x*31.0+row*1.4,phase*1.8),3));
-        float foam = cap * (.20 + .69*broken);
-        float line = sin(p.y*1040.0 + wash*4.0 + p.x*row);
-        vec3 sea = mix(BLUE,INDIGO,.32+.32*wash+.19*cos(tide)) + stripe*.055;
-        sea = mix(sea,vec3(.439,.516,.553), (1.0-smoothstep(.0,.17,depth))*.69);
-        sea += smoothstep(.84,.99,line)*.034;
-        sea = mix(sea, IVORY, foam);
-        float sunPath = gaussian((p.x-.26-.031*sin(p.y*72.0)) / (.026+.12*depth));
-        sea = mix(sea,vec3(.891,.651,.349),sunPath * cap * exp(-depth*5.2)*.64);
-        for (int i=0; i<8; i++) {
-          vec4 mark = uRipples[i];
-          float age = uAction-mark.z;
-          if (age < 2.0) {
-            vec2 q = (p-mark.xy)*vec2(1.,1.8);
-            float r = length(q);
-            float scallops = .0022*sin(atan(q.y,q.x)*19.0+age*1.5);
-            float stamp = gaussian((r-age*.108+scallops)/.0033)
-              + .48*gaussian((r-age*.076+scallops)/.0025);
-            sea = mix(sea,IVORY,clamp(stamp*(1.-smoothstep(.25,2.,age)),0.,1.));
-          }
-        }
-        for (int i=0; i<2; i++) {
-          vec4 lantern = uSkiffs[i];
-          vec2 q = p-lantern.xy;
-          float shimmer = gaussian((q.x-.006*sin(q.y*415.0+uTime*3.0))/(.007+.105*max(0.,q.y)));
-          float bands = smoothstep(-.20,.69,sin(q.y*646.0-uTime*1.9));
-          float tail = shimmer*bands*exp(-max(q.y,0.)*29.0)*smoothstep(-.004,.009,q.y);
-          sea += vec3(.77,.49,.11)*tail*(.48+lantern.z*.67);
-          float halo = exp(-length(q*vec2(1.,1.65))* (80.0-24.0*lantern.z));
-          sea = mix(sea,vec3(.99,.73,.38),halo*(.31+.46*lantern.z));
-        }
-        vec3 color = mix(sky,sea,smoothstep(-.001,.003,p.y-horizon));
-        gl_FragColor = vec4(pigmentToLinear(color+tooth),1.0);
+const surfaceVertex = /* glsl */`
+  varying vec2 vGround;
+  void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vGround = world.xz + 0.5;
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+
+const surfaceFragment = /* glsl */`
+  varying vec2 vGround;
+  uniform float uTime, uScroll;
+  uniform vec3 uRipples[6];
+  uniform vec3 uBoats[2];
+  ${glslNoise}
+
+  const float P = ${PERIOD.toFixed(2)};
+  const float TAU = 6.283185307;
+
+  float swellHeight(vec2 p) {
+    float w1 = sin(p.y * TAU / P * 5.0 + sin(p.x * 7.8) * 1.25 - uTime * 0.9);
+    float w2 = sin(p.y * TAU / P * 10.0 - p.x * 10.5 + uTime * 0.65) * 0.40;
+    float w3 = fbm2(vec2(p.x * 6.0, p.y * 4.0 - uTime * 0.12), 3) * 0.72;
+    return w1 * 0.55 + w2 * 0.28 + w3 * 0.36;
+  }
+
+  vec3 woodblockSea(vec2 p, float grain, float mottle) {
+    float h = swellHeight(p);
+    float hNext = swellHeight(p + vec2(0.0, 0.012));
+    float slope = clamp((h - hNext) * 6.0, -1.0, 1.0);
+
+    vec3 prussian = vec3(0.112, 0.238, 0.392);
+    vec3 indigo = vec3(0.185, 0.365, 0.528);
+    vec3 celadonWave = vec3(0.358, 0.585, 0.675);
+    vec3 ivoryFoam = vec3(0.962, 0.935, 0.865);
+    vec3 sunsetGold = vec3(0.935, 0.695, 0.465);
+
+    // Crisp woodblock stepped tonal bands
+    vec3 col = mix(prussian, indigo, smoothstep(-0.45, 0.12, h));
+    col = mix(col, celadonWave, smoothstep(0.18, 0.56, h));
+
+    // Sharp Hokusai carved wave striations
+    float carve = sin(p.y * 78.0 + sin(p.x * 12.0) * 2.1 + h * 4.2);
+    float darkLine = smoothstep(0.72, 0.92, carve) * (0.40 + 0.60 * smoothstep(-0.2, 0.75, h));
+    float lightLine = smoothstep(0.74, 0.94, -carve) * smoothstep(0.08, 0.72, h);
+    col = mix(col, prussian * 0.76, darkLine * 0.52);
+    col = mix(col, ivoryFoam, lightLine * 0.22);
+
+    // Crisp scalloped woodblock foam crests (not blurry fog bands)
+    float scallop = valueNoise(vec2(p.x * 42.0, p.y * 32.0 - uTime * 0.45));
+    float crestField = h + scallop * 0.34 + slope * 0.22;
+    float crestEdge = smoothstep(0.68, 0.76, crestField);
+    float outline = (smoothstep(0.62, 0.68, crestField) - crestEdge) * 0.55;
+    col = mix(col, prussian * 0.68, outline);
+    col = mix(col, ivoryFoam, crestEdge * 0.92);
+
+    // Warm Edo sunset reflection along wave shoulders
+    float sunBand = exp(-pow((p.x - 0.50) / 0.28, 2.0)) * smoothstep(0.18, 0.72, slope + 0.32);
+    col = mix(col, sunsetGold, sunBand * 0.20 * (1.0 - crestEdge));
+
+    // Soft natural boat wakes strictly trailing BEHIND the stern
+    for (int i = 0; i < 2; i++) {
+      float dy = mod(p.y - uBoats[i].y + P * 0.5, P) - P * 0.5;
+      float dx = p.x - uBoats[i].x;
+      // Boat travels along +dir in y; stern is at -dir
+      float behind = -dy * uBoats[i].z;
+      if (behind > 0.022 && behind < 0.14) {
+        float wiggle = sin(behind * 95.0 - uTime * 4.0) * 0.003;
+        float spread = abs(dx + wiggle) - behind * 0.28;
+        float wake = gaussian(spread / (0.0045 + behind * 0.055)) * exp(-behind * 16.0);
+        col = mix(col, ivoryFoam, wake * 0.36);
       }
-    `);
-    this.breaker = breaker(this.scene,time);
-    this.boats = [skiff(this.scene,false),skiff(this.scene,false)];
-    this.boats[0].root.scale.setScalar(.70);
-    this.boats[1].root.scale.setScalar(.83);
-    this.update(0);
+    }
+
+    // Interactive click ripples
+    for (int i = 0; i < 6; i++) {
+      float age = uTime - uRipples[i].z;
+      if (age < 0.0 || age > 2.4) continue;
+      float dy = mod(p.y - uRipples[i].y + P * 0.5, P) - P * 0.5;
+      float r = length(vec2(p.x - uRipples[i].x, dy)) - 0.056 * age;
+      float ring = cos(r * 920.0) * gaussian(r / 0.009);
+      col += ring * vec3(0.28, 0.30, 0.28) * smoothstep(0.0, 0.14, age) * (1.0 - smoothstep(0.20, 2.4, age)) * 0.70;
+    }
+
+    return col + vec3(0.038, 0.036, 0.030) * mottle + grain * 0.030;
   }
 
-  update(dt, camera, interactionDt = dt) {
+  void main() {
+    vec2 p = vec2(vGround.x, mod(vGround.y - uScroll + 0.20, P) - 0.20);
+    vec2 q = p;
+    q.y += P;
+    float join = 1.0 - smoothstep(-0.20, -0.10, p.y);
+    float grain = hash21(floor(p * 1610.0)) - 0.5;
+    float mottle = fbm2(p * 11.0 + vec2(3.7, 9.2), 3);
+
+    vec3 col = woodblockSea(p, grain, mottle);
+    if (join > 0.0) {
+      float g2 = hash21(floor(q * 1610.0)) - 0.5;
+      float m2 = fbm2(q * 11.0 + vec2(3.7, 9.2), 3);
+      col = mix(col, woodblockSea(q, g2, m2), join);
+    }
+    gl_FragColor = vec4(pigmentToLinear(col), 1.0);
+  }
+`;
+
+export class UkiyoeWorld extends BaseWorld {
+  constructor(quality) {
+    super('ukiyoe');
+    this.light(0xffe9c7, 0xf2e4d8, 0x3b4d63);
+    this.box = new BoxGeometry(1, 1, 1);
+    this.materials = new Map();
+    this.ripples = Array.from({ length: 6 }, () => new Vector3(-5, -5, -10));
+    this.nextRipple = 0;
+    this.boatUniforms = [new Vector3(0.46, 0.62, 1), new Vector3(0.56, 1.55, -1)];
+
+    this.surface = new Mesh(new PlaneGeometry(2.6, 2.6), new ShaderMaterial({
+      vertexShader: surfaceVertex,
+      fragmentShader: surfaceFragment,
+      uniforms: {
+        uTime: { value: 0 },
+        uScroll: { value: 0 },
+        uRipples: { value: this.ripples },
+        uBoats: { value: this.boatUniforms }
+      }
+    }));
+    this.surface.rotation.x = -Math.PI / 2;
+    this.scene.add(this.surface);
+
+    this.islets = ISLETS.map(([x, y, w, h, d, yaw], i) => this.buildIslet(x, y, w, h, d, yaw, i + 1));
+    this.toriis = TORII.map(([x, y, yaw]) => this.buildTorii(x, y, yaw));
+    this.boats = [
+      this.buildFishingSkiff(0.46, 0.58, 1, 0.022),
+      this.buildFishingSkiff(0.56, 1.58, -1, 0.019)
+    ];
+
+    this.foliage = new FoliageSystem(this.scene, this.generateIsletPines(quality.detail), {
+      seed: 147,
+      flatten: 0.90,
+      warmLift: [0.048, 0.038, 0.026],
+      shadowTint: [0.05, 0.07, 0.11],
+      shadowOpacity: 0.40
+    });
+
+    this.egrets = [
+      { draw: egret(this.scene, 0.82), phase: 0.7, r: 0.25, cx: 0.04, cz: -0.04, speed: 0.26 },
+      { draw: egret(this.scene, 0.68), phase: 3.4, r: 0.20, cx: -0.05, cz: 0.06, speed: 0.30 }
+    ];
+    this.clouds = new CloudSystem(this.scene, quality, 'ukiyoe', { drift: 0.050 });
+  }
+
+  get scroll() { return this.elapsed * UKIYOE_SPEED; }
+
+  mat(hex) {
+    if (!this.materials.has(hex)) {
+      this.materials.set(hex, new MeshStandardMaterial({ color: hex, roughness: 0.84 }));
+    }
+    return this.materials.get(hex);
+  }
+
+  piece(root, hex, x, y, z, w, h, l) {
+    const m = new Mesh(this.box, this.mat(hex));
+    m.position.set(x, y, z);
+    m.scale.set(w, h, l);
+    root.add(m);
+    return m;
+  }
+
+  buildIslet(x, y, w, h, d, yaw, seed) {
+    const anchor = new Group();
+    // Crisp layered breaking surf rings around islet
+    const outerSurf = ovalShadow(w * 2.85, d * 2.85, 0.38, [0.95, 0.93, 0.87]);
+    outerSurf.position.set(0, 0.0010, 0);
+    outerSurf.renderOrder = 1;
+    const innerSurf = ovalShadow(w * 2.38, d * 2.38, 0.65, [0.97, 0.95, 0.89]);
+    innerSurf.position.set(0, 0.0012, 0);
+    innerSurf.renderOrder = 2;
+    const shade = ovalShadow(w * 2.15, d * 2.15, 0.38, [0.06, 0.11, 0.20]);
+    shade.position.set(w * 0.20, 0.0014, d * 0.22);
+    const rock = isletRock(seed, w, h, d);
+    rock.rotation.y = yaw;
+    anchor.add(outerSurf, innerSurf, shade, rock);
+    this.scene.add(anchor);
+    return { anchor, x, y };
+  }
+
+  buildTorii(x, y, yaw) {
+    const anchor = new Group();
+    // Vermilion water reflection & ripple base
+    const reflect = ovalShadow(0.080, 0.054, 0.34, [0.68, 0.22, 0.16]);
+    reflect.position.set(0.010, 0.0014, 0.015);
+    const foam = ovalShadow(0.068, 0.036, 0.42, [0.94, 0.92, 0.86]);
+    foam.position.set(0, 0.0012, 0);
+    foam.renderOrder = 1;
+
+    const root = new Group();
+    root.rotation.y = yaw;
+    const vermilion = 0xd63c29;
+    const brightVermilion = 0xe85038;
+    const darkWood = 0x612018;
+    for (const sx of [-0.020, 0.020]) {
+      this.piece(root, vermilion, sx, 0.018, 0, 0.0062, 0.036, 0.0062);
+      this.piece(root, darkWood, sx, 0.0025, 0, 0.0086, 0.005, 0.0086);
+    }
+    this.piece(root, vermilion, 0, 0.028, 0, 0.056, 0.0046, 0.0052);
+    this.piece(root, brightVermilion, 0, 0.036, 0, 0.066, 0.0054, 0.0076);
+    this.piece(root, darkWood, 0, 0.0392, 0, 0.068, 0.0020, 0.0050);
+    this.piece(root, brightVermilion, 0, 0.032, 0, 0.0072, 0.0056, 0.0056);
+    anchor.add(foam, reflect, root);
+    this.scene.add(anchor);
+    return { anchor, x, y };
+  }
+
+  buildFishingSkiff(x0, y0, dir, speed) {
+    const root = new Group();
+    const shade = ovalShadow(0.024, 0.068, 0.36, [0.05, 0.08, 0.15]);
+    shade.position.set(0.005, 0.0014, 0.006);
+    root.add(shade);
+
+    const boat = new Group();
+    this.piece(boat, 0x5c3e2a, 0, 0.0036, 0, 0.014, 0.0048, 0.054);
+    this.piece(boat, 0xba8d5b, 0, 0.0062, 0, 0.011, 0.0016, 0.046);
+    this.piece(boat, 0x7b563a, 0, 0.0085, -0.004, 0.010, 0.0032, 0.016);
+    // Bow lantern placed at +z (forward travel direction in local boat space)
+    const lanternMat = new MeshBasicMaterial({ color: 0xffbf5e });
+    const lantern = new Mesh(this.box, lanternMat);
+    lantern.position.set(0, 0.010, 0.020);
+    lantern.scale.set(0.0042, 0.0052, 0.0042);
+    boat.add(lantern);
+    root.add(boat);
+    this.scene.add(root);
+    return { root, boat, lanternMat, x0, y: y0, dir, speed, boost: 0 };
+  }
+
+  generateIsletPines(detail) {
+    const rng = mulberry32(8831);
+    const trees = [];
+    for (const [ix, iy, w, h, d] of ISLETS) {
+      const count = Math.round(18 * detail);
+      for (let i = 0; i < count; i++) {
+        const a = rng() * TAU;
+        const r = Math.sqrt(rng()) * 0.66;
+        const x = ix + Math.cos(a) * w * r;
+        const y = iy + Math.sin(a) * d * r;
+        const group = COASTAL_PINES[rng() < 0.7 ? 0 : 1];
+        trees.push({
+          x, y,
+          yBase: h * 0.45,
+          color: group[Math.floor(rng() * group.length)],
+          size: 0.52 + rng() * 0.50,
+          spin: rng() * TAU
+        });
+      }
+    }
+    return trees;
+  }
+
+  update(dt) {
     super.update(dt);
-    this.actionTime += interactionDt;
-    const t = this.elapsed;
-    const { uTime, uAction } = this.surface.material.uniforms;
-    uTime.value = t;
-    uAction.value = this.actionTime;
-    this.breaker.forEach((layer) => {
-      layer.position.z = .006*Math.sin(t*.63);
-      layer.rotation.z = .008*Math.sin(t*.41);
+    const s = this.scroll;
+    this.surface.material.uniforms.uTime.value = this.elapsed;
+    this.surface.material.uniforms.uScroll.value = s;
+
+    for (const isle of this.islets) {
+      const z = groundZ(isle.y, s);
+      isle.anchor.visible = Math.abs(z) < 0.60;
+      isle.anchor.position.set(isle.x - 0.5, 0, z);
+    }
+    for (const t of this.toriis) {
+      const z = groundZ(t.y, s);
+      t.anchor.visible = Math.abs(z) < 0.58;
+      t.anchor.position.set(t.x - 0.5, 0, z);
+    }
+
+    this.boats.forEach((b, idx) => {
+      b.boost = Math.max(0, b.boost - dt * 1.2);
+      b.y = wrap(b.y + b.dir * (b.speed + b.boost * 0.05) * dt, PERIOD);
+      const x = b.x0 + Math.sin(this.elapsed * 0.5 + idx * 2.1) * 0.04;
+      const z = groundZ(b.y, s);
+      b.root.visible = Math.abs(z) < 0.58;
+      b.root.position.set(x - 0.5, 0.002 + Math.sin(this.elapsed * 2.2 + idx) * 0.0015, z);
+      b.root.rotation.y = (b.dir < 0 ? Math.PI : 0) + Math.cos(this.elapsed * 0.5 + idx * 2.1) * 0.14;
+      b.boat.rotation.z = Math.sin(this.elapsed * 2.5 + idx * 1.9) * 0.08;
+      b.boat.rotation.x = Math.cos(this.elapsed * 1.9 + idx) * 0.05;
+      b.lanternMat.color.setHex(b.boost > 0.15 ? 0xffe89e : 0xffbf5e);
+      this.boatUniforms[idx].set(x, b.y, b.dir);
     });
-    this.boats.forEach((boat,i) => {
-      const x = i ? .38 : .205;
-      const z = i ? .302 : .100;
-      const bob = t * 1.2 + i * .73;
-      const age = this.actionTime - boat.tapped;
-      const glow = Math.exp(-age*1.55) * (.8+.2*Math.cos(age*8));
-      boat.root.position.set(x+.011*Math.sin(bob*.56),.012+.0028*Math.sin(bob),z+.006*Math.cos(bob*.71));
-      boat.root.rotation.y = -.98 + i*.44 + .10*Math.cos(bob);
-      boat.deck.rotation.z = .11 * Math.sin(bob);
-      boat.light.scale.setScalar(1 + glow*.45);
-      boat.lantern.color.setRGB(1,.63+.30*glow,.28+.58*glow);
-      boat.root.updateMatrixWorld();
-      boat.light.getWorldPosition(this.lightPosition ??= boat.root.position.clone());
-      this.reflections[i].set(this.lightPosition.x,this.lightPosition.z,glow,0);
-    });
+
+    this.foliage.update(this.elapsed, s);
+    for (const e of this.egrets) {
+      const a = this.elapsed * e.speed + e.phase;
+      const x = e.cx + Math.cos(a) * e.r;
+      const z = e.cz + Math.sin(a * 1.15) * e.r * 0.72;
+      const vx = -Math.sin(a) * e.r * e.speed;
+      const vz = Math.cos(a * 1.15) * e.r * 0.72 * 1.15 * e.speed;
+      e.draw(x, z, Math.atan2(vx, -vz), this.elapsed + e.phase, 0.088);
+    }
+    this.clouds.update(this.elapsed);
   }
 
-  onHover(p, ray) { return boatAt(this.boats, ray) || p.z > -.148; }
+  onHover(screen) {
+    return this.clouds.hit(screen);
+  }
 
-  onTap(p, ray) {
-    const boat = boatAt(this.boats, ray);
-    if (boat) boat.tapped = this.actionTime;
-    else if (p.z > -.148) stampSpot(this.ripples,p.x,p.z,this.actionTime);
+  onTap(screen, ground) {
+    if (screen.x < 0.02 || screen.x > 0.98 || screen.y < 0.02 || screen.y > 0.98) return;
+    if (this.clouds.hit(screen)) {
+      this.clouds.disperse(screen, this.elapsed);
+      return;
+    }
+    const x = ground.x + 0.5;
+    const y = wrap(ground.z + 0.5 - this.scroll, PERIOD);
+    for (const b of this.boats) {
+      if (b.root.visible && Math.hypot(ground.x - b.root.position.x, ground.z - b.root.position.z) < 0.055) {
+        b.boost = 1.0;
+        this.ripples[this.nextRipple].set(x, y, this.elapsed);
+        this.nextRipple = (this.nextRipple + 1) % this.ripples.length;
+        return;
+      }
+    }
+    this.ripples[this.nextRipple].set(x, y, this.elapsed);
+    this.nextRipple = (this.nextRipple + 1) % this.ripples.length;
   }
 }
