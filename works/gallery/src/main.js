@@ -1,19 +1,46 @@
 import { WorldEngine } from './core/WorldEngine.js';
 import { JiangnanWorld } from './worlds/JiangnanWorld.js';
-import { ZenGardenWorld } from './worlds/ZenGardenWorld.js';
+import { GardenWorld } from './worlds/GardenWorld.js';
 import { ShanlanWorld } from './worlds/ShanlanWorld.js';
 import { UkiyoeWorld } from './worlds/UkiyoeWorld.js';
 
 const WORLDS = {
-  jiangnan: { World: JiangnanWorld, title: '烟雨江南', subtitle: 'MISTY JIANGNAN',
-    description: '细雨轻舟过，水墨入画来。', hint: '轻点水面起涟漪，轻点乌篷船摇桨影' },
-  zen: { World: ZenGardenWorld, title: '枯山水禅庭', subtitle: 'ZEN ROCK GARDEN',
-    description: '一沙一世界，心静纹自生。', hint: '拖动白砂实时耙出禅纹，双击复原，轻点苔石或枫叶唤风' },
-  shanlan: { World: ShanlanWorld, title: '青绿山岚', subtitle: 'VERDANT PEAKS',
-    description: '千里青绿染，云岚自往来。', hint: '轻点或拖动云岚，拨开雾气见青山' },
-  ukiyoe: { World: UkiyoeWorld, title: '浮世绘海潮', subtitle: 'UKIYO-E TIDES',
-    description: '靛蓝千层浪，渔火照孤舟。', hint: '轻点浪花印出水纹，轻点渔舟点亮灯火' }
+  jiangnan: {
+    World: JiangnanWorld,
+    title: '烟雨江南',
+    seal: '雨',
+    subtitle: 'MISTY JIANGNAN',
+    description: '一鹭入烟雨，轻舟过江南。',
+    hint: '轻点水面起涟漪，轻点白鹭散复聚，轻点乌篷船转航向，拖动垂柳拂烟雨'
+  },
+  garden: {
+    World: GardenWorld,
+    title: '曲水兰亭',
+    seal: '亭',
+    subtitle: 'THE SCHOLAR\'S GARDEN',
+    description: '曲水流觞，双燕过庭轩。',
+    hint: '轻点池水惊锦鲤，拖动竹林拂翠叶，轻点双燕轻盈回转'
+  },
+  shanlan: {
+    World: ShanlanWorld,
+    title: '千里青绿',
+    seal: '青',
+    subtitle: 'VERDANT MOUNTAINS',
+    description: '千里青山染，仙鹤自云来。',
+    hint: '拖动拨开山间烟岚，轻点仙鹤换编队，轻点飞瀑起水雾、古亭亮暖灯'
+  },
+  ukiyoe: {
+    World: UkiyoeWorld,
+    title: '浮世绘海潮',
+    seal: '浪',
+    subtitle: 'UKIYO-E TIDES',
+    description: '靛蓝千重浪，海鸥逐沧海。',
+    hint: '轻点海面印木刻水纹，轻点海鸥与渔船转向，拖动浪峰激起飞沫'
+  }
 };
+
+// 兼容旧链接 #zen 自动映射至曲水兰亭
+const ALIASES = { zen: 'garden' };
 
 const stage = document.querySelector('#stage');
 const status = document.querySelector('#stage-status');
@@ -29,7 +56,7 @@ function showStatus(message) {
 }
 
 function updateCaption({ id }, animate = false) {
-  const { title, subtitle, description, hint } = WORLDS[id];
+  const { title, seal, subtitle, description, hint } = WORLDS[id];
   stage.dataset.world = id;
   stage.querySelector('canvas')?.setAttribute('aria-label', title);
   clearTimeout(captionTimer);
@@ -39,6 +66,7 @@ function updateCaption({ id }, animate = false) {
   }
   const updateText = () => {
     caption.querySelector('#world-title').textContent = title;
+    caption.querySelector('.seal').textContent = seal;
     caption.querySelector('.subtitle').textContent = subtitle;
     caption.querySelector('.description').textContent = description;
     caption.querySelector('.hint').textContent = hint;
@@ -50,7 +78,8 @@ function updateCaption({ id }, animate = false) {
   } else updateText();
 }
 
-function select(id, updateURL = false) {
+function select(rawId, updateURL = false) {
+  let id = ALIASES[rawId] ?? rawId;
   if (!Object.hasOwn(WORLDS, id)) id = DEFAULT_WORLD;
   if (engine) engine.scenes.switchTo(id);
   else updateCaption({ id });

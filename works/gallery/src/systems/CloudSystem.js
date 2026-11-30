@@ -2,272 +2,290 @@ import { Color, Mesh, MultiplyBlending, PlaneGeometry, ShaderMaterial, Vector2, 
 import { glslNoise } from '../utils/glslNoise.js';
 import { wrap } from '../utils/random.js';
 
-const DRIFT = 0.048;
+const DRIFT = 0.028;
 
+/**
+ * 东方烟岚与浮世绘云带系统
+ * - 中国风三卷（jiangnan / garden / shanlan）：取消西式棉花团，改为水平舒展的淡墨烟岚、山谷薄雾与宣纸留白云带
+ * - 浮世绘卷（ukiyoe）：带木版套色色阶与靛蓝细勾边的传统浮世绘云带
+ */
 const PRESETS = {
   jiangnan: [
-    { x: 0.13, y: 0.14, width: 0.25, seed: 3.4, strength: 0.92, height: 0.70 },
-    { x: 0.87, y: 0.48, width: 0.23, seed: 9.2, strength: 0.90, height: 0.74 },
-    { x: 0.49, y: 0.84, width: 0.21, seed: 13.7, strength: 0.78, height: 0.72 },
-    { x: 0.11, y: 0.70, width: 0.14, seed: 6.1, strength: 0.84, height: 0.86 }
+    { x: 0.22, y: 0.20, w: 0.54, h: 0.24, seed: 3.1, strength: 0.66, drift: 0.022, tilt: 0.22 },
+    { x: 0.78, y: 0.54, w: 0.52, h: 0.23, seed: 8.7, strength: 0.62, drift: 0.019, tilt: -0.20 },
+    { x: 0.34, y: 0.85, w: 0.48, h: 0.22, seed: 13.4, strength: 0.56, drift: 0.024, tilt: 0.16 }
   ],
-  zen: [
-    { x: 0.10, y: 0.12, width: 0.20, seed: 2.8, strength: 0.72, height: 0.74 },
-    { x: 0.90, y: 0.82, width: 0.21, seed: 11.4, strength: 0.70, height: 0.72 }
+  garden: [
+    { x: 0.16, y: 0.16, w: 0.44, h: 0.20, seed: 2.4, strength: 0.42, drift: 0.015, tilt: 0.18 },
+    { x: 0.84, y: 0.82, w: 0.46, h: 0.20, seed: 11.2, strength: 0.40, drift: 0.017, tilt: -0.18 }
   ],
   shanlan: [
-    { x: 0.12, y: 0.18, width: 0.29, seed: 4.1, strength: 0.98, height: 0.68 },
-    { x: 0.86, y: 0.36, width: 0.27, seed: 8.6, strength: 0.96, height: 0.72 },
-    { x: 0.48, y: 0.56, width: 0.25, seed: 12.3, strength: 0.86, height: 0.68 },
-    { x: 0.18, y: 0.84, width: 0.24, seed: 15.9, strength: 0.90, height: 0.74 },
-    { x: 0.82, y: 0.88, width: 0.22, seed: 6.7, strength: 0.88, height: 0.76 }
+    { x: 0.22, y: 0.22, w: 0.58, h: 0.28, seed: 4.3, strength: 0.72, drift: 0.020, tilt: 0.24 },
+    { x: 0.76, y: 0.48, w: 0.56, h: 0.27, seed: 9.1, strength: 0.68, drift: 0.018, tilt: -0.22 },
+    { x: 0.42, y: 0.74, w: 0.58, h: 0.26, seed: 14.6, strength: 0.62, drift: 0.022, tilt: 0.18 }
   ],
   ukiyoe: [
-    { x: 0.12, y: 0.14, width: 0.24, seed: 5.2, strength: 0.88, height: 0.70 },
-    { x: 0.88, y: 0.54, width: 0.23, seed: 10.7, strength: 0.90, height: 0.72 },
-    { x: 0.44, y: 0.88, width: 0.20, seed: 14.2, strength: 0.80, height: 0.74 }
+    { x: 0.20, y: 0.13, w: 0.46, h: 0.15, seed: 5.2, strength: 0.86, drift: 0.020, tilt: 0.06 },
+    { x: 0.82, y: 0.48, w: 0.42, h: 0.14, seed: 10.7, strength: 0.82, drift: 0.018, tilt: -0.05 },
+    { x: 0.36, y: 0.89, w: 0.44, h: 0.14, seed: 14.2, strength: 0.78, drift: 0.022, tilt: 0.04 }
   ]
 };
 
 const STYLES = {
-  jiangnan: { lit: 0xfbf8f1, shade: 0xd1dbd7, rim: 0xfffaf0, shadow: [0.76, 0.80, 0.81], opacity: 0.88, edge: 0.026 },
-  zen: { lit: 0xfaf6ee, shade: 0xdfd7ca, rim: 0xfffaf2, shadow: [0.84, 0.82, 0.78], opacity: 0.52, edge: 0.032 },
-  shanlan: { lit: 0xfdfaf3, shade: 0xc9d8d5, rim: 0xfff6e3, shadow: [0.70, 0.77, 0.78], opacity: 0.94, edge: 0.024 },
-  ukiyoe: { lit: 0xfcebd4, shade: 0xd3ad9a, rim: 0xffe2b8, shadow: [0.72, 0.69, 0.74], opacity: 0.78, edge: 0.026 }
+  jiangnan: {
+    mode: 'ink',
+    lit: 0xf4f1e6,
+    shade: 0xd4dad5,
+    shadow: [0.88, 0.90, 0.90],
+    opacity: 0.62
+  },
+  garden: {
+    mode: 'ink',
+    lit: 0xf5f0e2,
+    shade: 0xe2dac8,
+    shadow: [0.91, 0.89, 0.86],
+    opacity: 0.46
+  },
+  shanlan: {
+    mode: 'ink',
+    lit: 0xf5efe0,
+    shade: 0xd8d6c6,
+    shadow: [0.85, 0.88, 0.86],
+    opacity: 0.64
+  },
+  ukiyoe: {
+    mode: 'ukiyoe',
+    lit: 0xf2ebd7,
+    shade: 0xdcc291,
+    outline: 0x2c4b66,
+    shadow: [0.80, 0.80, 0.82],
+    opacity: 0.86
+  }
 };
-
-const LOBES = [
-  [[-0.017, -0.025, 0.01], [0.36, 0.31, 0.41]],
-  [[-0.247, 0.006, -0.045], [0.244, 0.234, 0.266]],
-  [[-0.105, -0.223, 0.038], [0.255, 0.230, 0.325]],
-  [[0.174, -0.135, 0.092], [0.292, 0.282, 0.366]],
-  [[0.291, 0.055, -0.025], [0.231, 0.224, 0.286]],
-  [[0.102, 0.206, -0.077], [0.295, 0.231, 0.271]],
-  [[-0.204, 0.199, -0.11], [0.247, 0.218, 0.224]]
-];
 
 const vertexShader = /* glsl */`
   uniform vec2 uCenter;
-  uniform float uWidth;
+  uniform vec2 uSize;
   varying vec2 vP, vScreen;
   void main() {
     vP = position.xy * vec2(1.0, -1.0);
-    vScreen = uCenter + vP * uWidth;
+    vScreen = uCenter + vP * uSize;
     gl_Position = vec4(vScreen * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
   }
 `;
 
-const volumeGLSL = /* glsl */`
-  uniform float uTime, uSeed, uHeight;
-  uniform int uOctaves;
-
-  float lobe(vec3 q, vec3 center, vec3 axes) {
-    vec3 p = (q - center) / axes;
-    return 1.0 - dot(p, p);
-  }
-
-  float cloudShape(vec3 p) {
-    float f = -20.0;
-    ${LOBES.map(([center, axes]) => `f = max(f, lobe(p, vec3(${center}), vec3(${axes})));`).join(' ')}
-    return f;
-  }
-
-  vec2 cloudCoordinates(vec2 p) {
-    float a = 0.28 * sin(uSeed);
-    vec2 q = mat2(cos(a), sin(a), -sin(a), cos(a)) * p;
-    q.x += sin(uSeed + q.y * 7.2) * 0.034 + q.y * 0.13;
-    return q / vec2(1.14, uHeight);
-  }
-`;
-
-const cloudFragment = /* glsl */`
+const inkMistFragment = /* glsl */`
   varying vec2 vP, vScreen;
-  uniform float uStrength, uOpacity, uEdge;
-  uniform vec3 uLit, uShade, uRim;
-  uniform int uSteps;
+  uniform float uTime, uSeed, uStrength, uOpacity, uDrift, uTilt;
+  uniform vec3 uLit, uShade;
   uniform vec4 uImpulses[4];
   ${glslNoise}
-  ${volumeGLSL}
 
   void main() {
-    if (dot(vP, vP) > 0.47) discard;
-    vec2 p = cloudCoordinates(vP);
-    if (dot(p, p) > 0.40) discard;
+    vec2 p = vP * 2.0;
+    if (abs(p.x) > 1.0 || abs(p.y) > 1.0) discard;
 
-    float impulseCut = 0.0;
+    // 缓慢柔和的拨云散雾脉冲（持续 3.8 秒）
+    float cut = 0.0;
     for (int i = 0; i < 4; i++) {
-      vec4 impulse = uImpulses[i];
-      float age = uTime - impulse.z;
-      if (age < 0.0 || age > 2.2) continue;
-      float d = length(vScreen - impulse.xy - vec2(0.0, ${DRIFT} * age));
-      float radius = 0.012 + 0.068 * age;
-      float pulse = 1.0 - smoothstep(0.004, 0.026, abs(d - radius));
-      float center = (1.0 - smoothstep(0.0, radius + 0.02, d)) * 0.85;
-      impulseCut = max(impulseCut, max(center, pulse * 0.62) * (1.0 - smoothstep(0.25, 2.2, age)));
+      vec4 imp = uImpulses[i];
+      float age = uTime - imp.z;
+      if (age < 0.0 || age > 3.8) continue;
+      float d = length(vScreen - imp.xy - vec2(0.0, uDrift * age));
+      float r = 0.032 + 0.088 * smoothstep(0.0, 1.2, age);
+      float hold = 1.0 - smoothstep(1.1, 3.8, age);
+      float clear = (1.0 - smoothstep(r * 0.20, r * 1.50, d)) * hold;
+      cut = max(cut, clear * 1.18);
     }
-    float cut = impulseCut * 1.25;
 
-    float dt = 0.99 / float(uSteps);
-    float alpha = 0.0;
-    vec3 color = vec3(0.0);
-    for (int i = 0; i < 8; i++) {
-      if (i >= uSteps) break;
-      float z = 0.50 - (float(i) + 0.5) * dt;
-      vec3 q = vec3(p, z);
-      float shape = cloudShape(q);
-      if (shape < -0.36) continue;
-      vec3 seed = vec3(uSeed * 7.6, 1.1, uTime * 0.13);
-      float turbulence = fbm3(q * 8.5 + seed, uOctaves);
-      float density = smoothstep(-0.38, 0.22, shape + turbulence * 0.74 - cut);
-      if (density < 0.001) continue;
-      float litNeighbor = cloudShape(q + vec3(-0.091, -0.093, 0.11));
-      float shade = clamp(0.54 + 1.05 * (shape - litNeighbor) + z * 0.46 - dot(p, vec2(0.50, 0.53)) + turbulence * 0.50, 0.0, 1.0);
-      vec3 pigment = mix(uShade, uLit, shade);
-      float silver = (1.0 - smoothstep(0.15, 0.82, density)) * smoothstep(0.30, 0.86, shade);
-      pigment = mix(pigment, uRim, clamp(silver * 0.58, 0.0, 1.0));
-      float amount = (1.0 - exp(-density * dt * 7.5 * uStrength)) * (1.0 - alpha);
-      color += pigment * amount;
-      alpha += amount;
-      if (alpha > 0.979) break;
-    }
+    // 斜向轻柔飘绕的山谷氤氲薄雾（低频柔和 FBM，彻底消除电子扫描拉丝）
+    float c = cos(uTilt), s = sin(uTilt);
+    vec2 rp = mat2(c, -s, s, c) * p;
+    vec2 flow = vec2(rp.x * 1.35 + uTime * 0.035 + uSeed, rp.y * 1.95 - uTime * 0.012);
+    float n1 = fbm2(flow * 1.15, 2);
+    float n2 = fbm2(flow * 2.05 + vec2(3.4, -1.9), 2);
+    float softCloud = n1 * 0.68 + n2 * 0.32;
+
+    // 极大边缘羽化椭圆包络
+    float radial = length(vec2(rp.x * 0.92, (rp.y + sin(rp.x * 2.2 + uSeed) * 0.16) * 1.18));
+    float env = pow(clamp(1.0 - smoothstep(0.10, 0.96, radial), 0.0, 1.0), 1.45);
+
+    float mist = smoothstep(-0.28, 0.68, softCloud * 0.55 + env * 0.82 - 0.24 - cut * 0.85);
+    float alpha = clamp(mist * env * uStrength * uOpacity, 0.0, 0.72);
 
     float border = min(min(vScreen.x, 1.0 - vScreen.x), min(vScreen.y, 1.0 - vScreen.y));
-    float fringe = smoothstep(uEdge * 0.27, uEdge, border) * (1.0 - smoothstep(0.288, 0.347, dot(p, p)));
-    if (alpha * fringe < 0.001) discard;
-    vec3 pigment = color / max(alpha, 0.001);
-    gl_FragColor = vec4(pigment, min(1.0, alpha) * fringe * uOpacity);
+    alpha *= smoothstep(0.010, 0.055, border);
+    if (alpha < 0.004) discard;
+
+    float inkGrad = smoothstep(-0.55, 0.60, rp.y - softCloud * 0.25);
+    vec3 col = mix(uLit, uShade, inkGrad * 0.45);
+    gl_FragColor = vec4(col, alpha);
   }
 `;
 
-const shadowFragment = /* glsl */`
+const ukiyoeCloudFragment = /* glsl */`
   varying vec2 vP, vScreen;
+  uniform float uTime, uSeed, uStrength, uOpacity, uDrift;
+  uniform vec3 uLit, uShade, uOutline;
+  uniform vec4 uImpulses[4];
+  ${glslNoise}
+
+  void main() {
+    vec2 p = vP * 2.0;
+    if (abs(p.x) > 1.0 || abs(p.y) > 1.0) discard;
+
+    float cut = 0.0;
+    for (int i = 0; i < 4; i++) {
+      vec4 imp = uImpulses[i];
+      float age = uTime - imp.z;
+      if (age < 0.0 || age > 3.2) continue;
+      float d = length(vScreen - imp.xy - vec2(0.0, uDrift * age));
+      float r = 0.022 + 0.07 * age;
+      cut = max(cut, (1.0 - smoothstep(0.0, r, d)) * (1.0 - smoothstep(0.8, 3.2, age)));
+    }
+
+    // 浮世绘层云：收紧径向包络确保云体 100% 闭合在 Plane 内，彻底消除矩形直角裁切边
+    float lobe = sin(p.x * 5.8 + uSeed) * 0.11 + sin(p.x * 11.5 - uSeed * 1.7) * 0.05;
+    float radial = length(vec2(p.x * 1.38, (p.y + lobe) * 1.72));
+    float shape = 1.0 - radial + fbm2(p * 3.4 + uSeed, 2) * 0.14 - cut * 0.85;
+    // 在接近 Plane 边界前强制平滑归零，绝不碰边
+    float safeBox = (1.0 - smoothstep(0.76, 0.96, abs(p.x))) * (1.0 - smoothstep(0.74, 0.95, abs(p.y)));
+    shape = mix(-0.25, shape, safeBox);
+    if (shape < 0.02) discard;
+
+    float border = min(min(vScreen.x, 1.0 - vScreen.x), min(vScreen.y, 1.0 - vScreen.y));
+    float mask = smoothstep(0.02, 0.06, shape) * smoothstep(0.008, 0.036, border);
+
+    // 木版两阶套色
+    float band = smoothstep(0.24, 0.30, shape - p.y * 0.22);
+    vec3 col = mix(uShade, uLit, band);
+    // 细木刻描边
+    float edgeLine = smoothstep(0.02, 0.055, shape) * (1.0 - smoothstep(0.055, 0.095, shape));
+    col = mix(col, uOutline, edgeLine * 0.55);
+    col += (hash21(floor(vScreen * 900.0)) - 0.5) * 0.035;
+
+    gl_FragColor = vec4(col, mask * uStrength * uOpacity);
+  }
+`;
+
+const mistShadowFragment = /* glsl */`
+  varying vec2 vP, vScreen;
+  uniform float uTime, uSeed, uDrift;
   uniform vec3 uShadowTint;
   uniform vec4 uImpulses[4];
   ${glslNoise}
-  ${volumeGLSL}
 
   void main() {
-    vec2 p = cloudCoordinates(vP * 0.90);
-    if (dot(p, p) > 0.43) discard;
-    float form = cloudShape(vec3(p, -0.05));
+    vec2 p = vP * 2.0;
+    if (abs(p.x) > 1.0 || abs(p.y) > 1.0) discard;
     float cut = 0.0;
     for (int i = 0; i < 4; i++) {
-      vec4 impulse = uImpulses[i];
-      float age = uTime - impulse.z;
-      if (age < 0.0 || age > 2.2) continue;
-      float d = length(vScreen - vec2(0.045, 0.060) - impulse.xy - vec2(0.0, ${DRIFT} * age));
-      float radius = 0.02 + 0.065 * age;
-      cut = max(cut, (1.0 - smoothstep(0.0, radius, d)) * (1.0 - smoothstep(0.25, 2.2, age)));
+      vec4 imp = uImpulses[i];
+      float age = uTime - imp.z;
+      if (age < 0.0 || age > 3.8) continue;
+      float d = length(vScreen - vec2(0.03, 0.04) - imp.xy - vec2(0.0, uDrift * age));
+      float r = 0.03 + 0.075 * smoothstep(0.0, 1.2, age);
+      cut = max(cut, (1.0 - smoothstep(0.0, r * 1.4, d)) * (1.0 - smoothstep(1.1, 3.8, age)));
     }
-    float feather = smoothstep(-0.48, 0.52, form) * (0.86 + 0.14 * valueNoise(p * 9.0 + uSeed)) * (1.0 - cut * 0.8);
-    vec3 tint = mix(vec3(1.0), uShadowTint, feather);
-    gl_FragColor = vec4(tint, 1.0);
+    float env = (1.0 - smoothstep(0.25, 0.96, abs(p.x))) * (1.0 - smoothstep(0.15, 0.94, abs(p.y)));
+    float n = 0.65 + 0.35 * fbm2(vec2(p.x * 2.0 + uSeed, p.y * 3.8), 2);
+    float feather = clamp(env * n * (1.0 - cut * 0.9), 0.0, 1.0);
+    gl_FragColor = vec4(mix(vec3(1.0), uShadowTint, feather * 0.58), 1.0);
   }
 `;
 
 export class CloudSystem {
   constructor(scene, quality, world = 'jiangnan', options = {}) {
     const style = { ...(STYLES[world] ?? STYLES.jiangnan), ...options };
-    this.tint = new Color(style.lit);
-    this.opacity = style.opacity ?? 0.88;
-    this.drift = options.drift ?? DRIFT;
     this.impulses = Array.from({ length: 4 }, () => new Vector4(-4, -4, -30, 0));
     this.impulseWrite = 0;
-    this.geometry = new PlaneGeometry(1.46, 1.46);
+    this.geometry = new PlaneGeometry(1.0, 1.0);
     const list = options.clouds ?? PRESETS[world] ?? PRESETS.jiangnan;
+    const isUkiyoe = style.mode === 'ukiyoe';
 
     this.clouds = list.map((entry) => {
       const center = new Vector2();
       const shadowCenter = new Vector2();
+      const drift = entry.drift ?? options.drift ?? DRIFT;
       const common = {
         uTime: { value: 0 },
         uSeed: { value: entry.seed },
-        uOctaves: { value: quality.cloudOctaves ?? 3 },
-        uHeight: { value: entry.height ?? 0.74 }
+        uDrift: { value: drift },
+        uTilt: { value: entry.tilt ?? 0 }
       };
       const material = new ShaderMaterial({
         uniforms: {
           ...common,
           uCenter: { value: center },
-          uWidth: { value: entry.width },
+          uSize: { value: new Vector2(entry.w, entry.h) },
           uStrength: { value: entry.strength },
-          uSteps: { value: quality.cloudSteps ?? 6 },
+          uOpacity: { value: style.opacity },
           uImpulses: { value: this.impulses },
-          uLit: { value: this.tint },
+          uLit: { value: new Color(style.lit) },
           uShade: { value: new Color(style.shade) },
-          uRim: { value: new Color(style.rim) },
-          uOpacity: { value: this.opacity },
-          uEdge: { value: style.edge ?? 0.026 }
+          uOutline: { value: new Color(style.outline ?? 0x2c4b66) }
         },
         vertexShader,
-        fragmentShader: cloudFragment,
+        fragmentShader: isUkiyoe ? ukiyoeCloudFragment : inkMistFragment,
         transparent: true,
         depthTest: false,
         depthWrite: false
       });
+
       const shadowMaterial = new ShaderMaterial({
         uniforms: {
           ...common,
           uCenter: { value: shadowCenter },
-          uWidth: { value: entry.width * 1.13 },
+          uSize: { value: new Vector2(entry.w * 1.06, entry.h * 1.08) },
           uImpulses: { value: this.impulses },
           uShadowTint: { value: new Vector3(...style.shadow) }
         },
         vertexShader,
-        fragmentShader: shadowFragment,
+        fragmentShader: mistShadowFragment,
         transparent: true,
         depthTest: false,
         depthWrite: false,
         blending: MultiplyBlending,
         premultipliedAlpha: true
       });
+
       const cloud = new Mesh(this.geometry, material);
       const shadow = new Mesh(this.geometry, shadowMaterial);
       cloud.frustumCulled = shadow.frustumCulled = false;
       cloud.renderOrder = 30;
-      shadow.renderOrder = 12;
+      shadow.renderOrder = 10;
       scene.add(shadow, cloud);
-      return { ...entry, center, shadowCenter, common };
+      return { ...entry, drift, center, shadowCenter, common };
     });
   }
 
   update(time) {
     for (const cloud of this.clouds) {
-      const gutter = cloud.width * 0.81 + 0.07;
-      const y = wrap(cloud.y + time * this.drift + gutter, 1 + 2 * gutter) - gutter;
-      const x = cloud.x + 0.022 * Math.sin(time * 0.22 + cloud.seed) - 0.022 * Math.sin(cloud.seed);
+      const gutter = cloud.h * 0.65 + 0.08;
+      const y = wrap(cloud.y + time * cloud.drift + gutter, 1 + 2 * gutter) - gutter;
+      const x = cloud.x + 0.032 * Math.sin(time * 0.16 + cloud.seed) - 0.032 * Math.sin(cloud.seed);
       cloud.center.set(x, y);
-      cloud.shadowCenter.set(x + 0.045, y + 0.060);
+      cloud.shadowCenter.set(x + 0.028, y + 0.038);
       cloud.common.uTime.value = time;
     }
   }
 
   sampleDensity(screen) {
-    let transmission = 1;
-    for (const { center, width, seed, strength, height = 0.74 } of this.clouds) {
-      const x = (screen.x - center.x) / width;
-      const y = (screen.y - center.y) / width;
-      if (x * x + y * y > 0.44) continue;
-      const angle = 0.28 * Math.sin(seed);
-      const v = Math.cos(angle) * y + Math.sin(angle) * x;
-      const qy = v / height;
-      const qx = (Math.cos(angle) * x - Math.sin(angle) * y + 0.034 * Math.sin(seed + v * 7.2) + v * 0.13) / 1.14;
-      let form = -1;
-      for (const [[lx, ly, lz], [rx, ry, rz]] of LOBES) {
-        form = Math.max(form, 1 - ((qx - lx) / rx) ** 2 - ((qy - ly) / ry) ** 2 - ((-0.025 - lz) / rz) ** 2);
+    let hit = 0;
+    for (const { center, w, h, strength } of this.clouds) {
+      const dx = (screen.x - center.x) / (w * 0.5);
+      const dy = (screen.y - center.y) / (h * 0.5);
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) {
+        hit = Math.max(hit, (1 - dx * dx) * (1 - dy * dy) * strength);
       }
-      const t = Math.max(0, Math.min(1, (form + 0.18) / 0.96));
-      transmission *= 1 - t * t * (3 - 2 * t) * Math.min(1, strength) * this.opacity;
     }
-    return 1 - transmission;
+    return hit;
   }
 
-  hit(screen) {
-    return this.sampleDensity(screen) > 0.30 * this.opacity;
-  }
-
-  disperse(screen, time) {
+  pulse(screen, time) {
+    if (this.sampleDensity(screen) <= 0.06) return false;
     this.impulses[this.impulseWrite].set(screen.x, screen.y, time, 1);
     this.impulseWrite = (this.impulseWrite + 1) % this.impulses.length;
+    return true;
   }
 }
