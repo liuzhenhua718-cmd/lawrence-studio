@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>极光圣诞雪境 · MICROCOSM</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <main class="gallery" id="gallery" data-world="aurora">
+    <nav class="world-nav" aria-label="选择微观世界">
+      <a href="#aurora" data-world="aurora" aria-current="page">极光雪境</a>
+      <a href="#manhattan" data-world="manhattan">午夜之城</a>
+      <a href="#autumn" data-world="autumn">深秋秘境</a>
+      <a href="#ocean" data-world="ocean">瑰粉海境</a>
+    </nav>
+
+    <div class="stage" id="stage">
+      <div class="status" id="stage-status" role="status" hidden></div>
+    </div>
+
+    <div class="caption" id="caption" aria-live="polite">
+      <h1 id="world-title">极光圣诞雪境</h1>
+      <p class="subtitle" lang="en">CHRISTMAS AURORA WONDERLAND</p>
+      <p class="description">在世界安静的另一端，极光与暖灯仍在流动。</p>
+    </div>
+
+    <footer lang="en">LAWRENCE — MICROCOSM</footer>
+  </main>
+</body>
+</html>

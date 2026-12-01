@@ -3,11 +3,34 @@ import {
 } from 'three';
 import { screenVertex } from '../utils/glslNoise.js';
 
-const FADE_SECONDS = 0.45;
-const ease = (progress) => progress ** 2 * (3 - 2 * progress);
+const FADE_SECONDS = 0.85;
+const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
-function tiltCamera(camera, amount) {
-  camera.position.set(-.18 * amount, 2.6, .64 * amount);
+const urlParams = new URLSearchParams(globalThis.location?.search);
+function numberParam(key) {
+  const value = urlParams.get(key);
+  const number = Number(value);
+  return value?.trim() && Number.isFinite(number) ? number : undefined;
+}
+const urlElev = numberParam('elev');
+const urlAzim = numberParam('azim');
+const frozen = urlParams.get('freeze') === '1';
+const frozenScroll = frozen ? numberParam('scroll') : undefined;
+
+function tiltCamera(camera, world) {
+  if (world?.cameraConfig || urlElev !== undefined) {
+    const cfg = world?.cameraConfig ?? {};
+    const elev = (urlElev ?? cfg.elevationDeg ?? 60) * Math.PI / 180;
+    const azim = (urlAzim ?? cfg.azimuthDeg ?? 24) * Math.PI / 180;
+    const radius = cfg.radius ?? 2.8;
+    const horiz = radius * Math.cos(elev);
+    camera.up.set(0, 1, 0);
+    camera.position.set(-horiz * Math.sin(azim), radius * Math.sin(elev), horiz * Math.cos(azim));
+  } else {
+    const amount = world?.cameraTilt ?? 0;
+    camera.up.set(0, 0, -1);
+    camera.position.set(-0.18 * amount, 2.6, 0.64 * amount);
+  }
   camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld();
 }
@@ -18,6 +41,8 @@ export class SceneManager {
     this.quality = quality;
     this.onChange = onChange;
     this.registry = new Map();
+    this.instances = new Map();
+    this.warmTimers = [];
     this.current = null;
     this.previous = null;
     this.queued = null;
@@ -47,11 +72,40 @@ export class SceneManager {
         varying vec2 vScreen;
         uniform sampler2D uOld, uNew;
         uniform float uMix;
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+        float vnoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+            mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+            f.y
+          );
+        }
         void main() {
-          vec2 uv = vec2(vScreen.x,1.0-vScreen.y);
-          vec3 color = texture2D(uNew,uv).rgb;
-          if (uMix < 1.0) color = mix(texture2D(uOld,uv).rgb,color,uMix);
-          gl_FragColor = vec4(color,1.0);
+          vec2 uv = vec2(vScreen.x, 1.0 - vScreen.y);
+          vec3 nextCol = texture2D(uNew, uv).rgb;
+          vec3 color = nextCol;
+          if (uMix < 1.0) {
+            vec3 prevCol = texture2D(uOld, uv).rgb;
+            // Organic Xuan-paper ink-wash dissolve: gentle diagonal scroll drift + paper grain bloom
+            float grain = vnoise(uv * 5.5) * 0.65 + vnoise(uv * 13.0) * 0.35;
+            float sweep = uv.y * 0.24 + uv.x * 0.10 + grain * 0.34;
+            float spread = 0.42;
+            float threshold = mix(-spread, 1.0 + spread, uMix);
+            float mask = smoothstep(sweep - spread, sweep + spread, threshold);
+            vec3 blended = mix(prevCol, nextCol, mask);
+            // Soft warm Xuan-paper mist veil at mid-dissolve for poetic cross-world continuity
+            float veil = sin(uMix * 3.14159265);
+            vec3 paperMist = vec3(0.905, 0.878, 0.815);
+            color = mix(blended, paperMist, veil * veil * 0.16);
+          }
+          gl_FragColor = vec4(color, 1.0);
           #include <colorspace_fragment>
         }
       `
@@ -63,31 +117,64 @@ export class SceneManager {
   register(id, makeWorld) { this.registry.set(id, makeWorld); }
   get id() { return this.current?.id ?? null; }
 
+  getOrCreate(id) {
+    let world = this.instances.get(id);
+    if (!world) {
+      world = this.registry.get(id)();
+      if (frozenScroll !== undefined) world.scroll = frozenScroll;
+      this.instances.set(id, world);
+    }
+    return world;
+  }
+
+  prewarm(camera) {
+    if (frozen) return;
+    this.cancelPrewarm();
+    let delay = 320;
+    for (const id of this.registry.keys()) {
+      if (this.instances.has(id)) continue;
+      const timer = setTimeout(() => {
+        if (this.instances.has(id) || !this.registry.has(id)) return;
+        const world = this.getOrCreate(id);
+        tiltCamera(camera, world);
+        world.update(0, camera, 0);
+        this.renderer.compile(world.scene, camera);
+        tiltCamera(camera, this.current);
+      }, delay);
+      this.warmTimers.push(timer);
+      delay += 260;
+    }
+  }
+
+  cancelPrewarm() {
+    for (const timer of this.warmTimers) clearTimeout(timer);
+    this.warmTimers.length = 0;
+  }
+
   switchTo(id, immediate = false) {
     if (!this.registry.has(id)) return false;
-    if (this.previous && !immediate) {
-      this.queued = id === this.id ? null : id;
+    if (id === this.id) {
+      this.queued = null;
       return true;
     }
-    if (id === this.id) return true;
 
-    const next = this.registry.get(id)();
+    const next = this.getOrCreate(id);
     const animate = !immediate && !this.quality.motion.matches && this.current;
     if (animate) {
       this.previous = this.current;
       this.progress = 0;
+      this.queued = null;
       this.resetFade();
     } else {
       this.invalidateTargets();
-      this.previous?.dispose();
-      this.current?.dispose();
       this.previous = null;
       this.queued = null;
       this.progress = 1;
     }
     this.current = next;
-    this.changePending = Boolean(animate);
-    if (!animate) this.onChange(next, false);
+    this.changePending = false;
+    // Update nav state & start caption transition immediately for crisp button response.
+    this.onChange(next, Boolean(animate));
     return true;
   }
 
@@ -113,7 +200,8 @@ export class SceneManager {
   }
 
   update(dt, camera) {
-    let fadeDt = dt;
+    // Clamp transition delta so synchronous world construction never jumps past half the fade on frame 1.
+    let fadeDt = Math.min(dt, 0.035);
     if (this.fadeFence) {
       const gl = this.renderer.getContext();
       if (gl.clientWaitSync(this.fadeFence, 0, 0) !== gl.TIMEOUT_EXPIRED) this.releaseFadeFence();
@@ -127,16 +215,15 @@ export class SceneManager {
       this.progress = this.quality.motion.matches ? 1 : Math.min(1, this.progress + fadeDt / FADE_SECONDS);
       if (this.progress === 1) {
         this.releaseFadeFence();
-        this.previous.dispose();
         this.previous = null;
         const queued = this.queued;
         this.queued = null;
         if (queued) this.switchTo(queued);
       }
     }
-    tiltCamera(camera, this.current?.cameraTilt ?? 0);
+    tiltCamera(camera, this.current);
     // A snapshot transition holds its painted frames until the dissolve finishes.
-    const motionDt = this.previous && this.quality.snapshotTransitions ? 0 : Math.min(dt, .1);
+    const motionDt = frozen || (this.previous && this.quality.snapshotTransitions) ? 0 : Math.min(dt, .05);
     const worldDt = this.quality.motion.matches ? 0 : motionDt;
     this.current?.update(worldDt, camera, motionDt);
     this.previous?.update(worldDt, camera, motionDt);
@@ -157,11 +244,11 @@ export class SceneManager {
       }
       const worlds = this.previous && !reuse ? [this.current, this.previous] : [this.current];
       for (const [i, world] of worlds.entries()) {
-        tiltCamera(camera, world.cameraTilt);
+        tiltCamera(camera, world);
         renderer.setRenderTarget(this.targets[i]);
         renderer.render(world.scene, camera);
       }
-      tiltCamera(camera, this.current.cameraTilt);
+      tiltCamera(camera, this.current);
       this.cachedWorld = this.current;
     }
     renderer.setRenderTarget(null);
@@ -178,9 +265,10 @@ export class SceneManager {
   }
 
   dispose() {
+    this.cancelPrewarm();
     this.invalidateTargets();
-    this.current?.dispose();
-    this.previous?.dispose();
+    for (const world of this.instances.values()) world.dispose();
+    this.instances.clear();
     this.current = null;
     this.previous = null;
     this.queued = null;

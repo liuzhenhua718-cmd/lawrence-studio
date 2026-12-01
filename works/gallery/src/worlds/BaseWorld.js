@@ -15,6 +15,7 @@ export class BaseWorld {
   constructor(id, cameraTilt = 1.0, paperColor = PAPER) {
     this.id = id;
     this.cameraTilt = cameraTilt;
+    this.cameraConfig = null;
     this.scene = new Scene();
     this.scene.background = new Color(paperColor);
     this.edgeMask = new EdgeMaskSystem(paperColor);

@@ -165,15 +165,26 @@ export const works = [
     imageAlt: { zh: '夜幕下的曼哈顿，从私人飞机舷窗俯瞰', en: 'Midnight Manhattan seen through a private-jet cabin window' },
   },
   {
+    title: { zh: 'MICROCOSM · 纯白画廊版', en: 'MICROCOSM · White Gallery Edition' },
+    description: {
+      zh: '把四个世界展成 1:1 的水彩画幅。用程序化笔触和自然毛边，保留纸面质感。',
+      en: 'Presents the four procedural worlds inside a 1:1 minimalist gallery canvas with organic watercolor deckle-edge dissolve into pure white.',
+    },
+    tags: ['Three.js', 'Procedural Design'],
+    previewUrl: './works/microcosm-gallery/',
+    image: './assets/microcosm-gallery.webp',
+    imageAlt: { zh: '纯白画廊版深秋秘境，飞机正穿过云层', en: 'White Gallery Autumn Reverie with the miniature plane piercing a cloud' },
+  },
+  {
     title: { zh: 'ORIENTAL SCROLL · 东方纸上画卷', en: 'ORIENTAL SCROLL · 东方纸上画卷' },
     description: {
-      zh: '四幅完全由代码绘成的东方风景，在白底方幅中缓缓展开。轻点江南春水，耙出枯山水砂纹，拨开青绿山岚，或让浮世绘海面亮起渔火。',
-      en: 'Four fully procedural paintings on paper. Ripple a Jiangnan canal, rake a Zen garden, part the mist over mineral-green peaks, or light a fishing lantern among woodblock waves.',
+      zh: '四幅完全由代码绘成的东方动态长卷，在宣纸方幅中缓缓展开。听江南春雨点亮轩窗暖灯，看曲水兰亭双燕穿梭，拨开千里青绿山岚，或在浮世绘靛蓝海潮间轻点木刻水纹。',
+      en: 'Four fully procedural Eastern paintings on Xuan paper. Listen to spring rain in Misty Jiangnan, watch swallows glide through The Scholar\'s Garden, part mist over Verdant Mountains, or ripple woodblock waves in Ukiyo-e Tides.',
     },
-    tags: ['Three.js', 'WebGL2 / GLSL', 'Procedural Ink', 'Interactive Art'],
+    tags: ['Three.js', 'WebGL2 / GLSL', 'Procedural Ink', 'Web Audio'],
     previewUrl: './works/gallery/',
     image: './assets/oriental-scroll.webp',
-    imageAlt: { zh: '烟雨江南画幅，白墙黛瓦沿青瓷色水道排开', en: 'Misty Jiangnan, with white-walled houses along a celadon canal' },
+    imageAlt: { zh: '烟雨江南画幅，白墙黛瓦、石拱桥与油纸伞行人沿青瓷色水道排开', en: 'Misty Jiangnan with white-walled houses, stone arch bridge, and oiled-paper umbrellas along a celadon canal' },
   },
 ];
 
@@ -243,6 +254,46 @@ export const skills = [
 ];
 
 export const prompts = [
+  {
+    id: 'prompt-oriental-scroll',
+    title: {
+      zh: 'ORIENTAL SCROLL · 东方纸上画卷提示词',
+      en: 'ORIENTAL SCROLL · Eastern Ink-Wash Scroll Prompt',
+    },
+    subtitle: {
+      zh: '纯代码生成 2.5D 东方动态画卷（烟雨江南 / 曲水兰亭 / 千里青绿 / 浮世绘海潮）+ 宣纸飞白边缘与程序化听雨声景',
+      en: 'Zero-asset Three.js + GLSL 2.5D painterly scroll featuring 4 Eastern worlds, Xuan-paper deckle masking, and Web Audio rain soundscape',
+    },
+    tags: ['Three.js', 'Painterly NPR', 'GLSL', 'Web Audio'],
+    prompt: {
+      zh: `用纯 Three.js + WebGL2 + GLSL + Canvas2D + Web Audio API（严格 Zero External Visual/Audio Assets，零外部图片、模型、音频文件）构建一个名为「东方纸上画卷 · ORIENTAL SCROLL」的离线可运行 2.5D 动态东方艺术画廊网页：
+1. 版式与空间形式：
+   - 宣纸暖白底色（#F3F0E6），极简居中三段式布局：顶部横排四卷切换导航（带朱砂红激活下划线）、中央严格 1:1 正方形 WebGL 画幅、底部居中宋刻衬线体中文标题 + 朱砂印章 + 英文副标题 + 诗意注解。
+   - 正交高位斜俯瞰视角（仰角 44°–46°），连续无缝循环地形推进（PERIOD = 2.4）；使用 EdgeMaskSystem 程序化生成干笔飞白与宣纸渗透毛边，使画幅四边无缝融入网页宣纸背景，无矩形画布色差。
+2. 四幅完全程序化的东方动态长卷：
+   - 01 烟雨江南（Misty Jiangnan）：青瓷绿河道（#82B4AC）与宽窄支流变化、粉墙黛瓦（#293B40）马头墙古镇、石拱桥与近似圆形的水面倒影、桥头垂柳、杏花/墨竹/芭蕉、乌篷船摇橹与人字形尾波、参数化油纸伞行人、临水轩窗暖灯与碎金倒影、淡墨炊烟、三层烟雨与白鹭盘旋。
+   - 02 曲水兰亭（The Scholar's Garden）：宋明江南私家园林、云墙月洞门、太湖石、红枫与荷塘锦鲤、双燕掠水穿梭。
+   - 03 千里青绿（Verdant Mountains）：北宋青绿山水矿物石青/石绿设色层峦、古亭飞瀑、翡翠江面与仙鹤编队。
+   - 04 浮世绘海潮（Ukiyo-e Tides）：葛饰北斋风格三层木版套色直立 C 形巨浪爪沫、靛蓝渐变（ぼかし）海面、礁石鸟居古松、渔船与海鸥。
+3. 隐藏式诗意微交互与程序化声景：
+   - 烟雨江南支持：轻点水面起墨韵涟漪、轻点临水轩窗缓亮暖灯并映出水面碎金倒影、轻点屋檐触发局部滴雨、轻点古桥唤出撑伞行人、轻点乌篷船转向、拖动垂柳联动风场（柳枝/雨丝/花瓣/炊烟/伞面）；右下角提供克制的「听雨 / 静音」按钮，用 Web Audio API 实时合成柔和春雨、微风、水声与摇橹声（默认静音）。
+4. 工程与性能标准：
+   - 单一 WebGLRenderer 复用上下文、场景实例缓存池与后台预编译（prewarm）、0.85s 宣纸水墨晕染丝滑转场（支持随时打断切换）、稳定 60 FPS、零控制台报错与零 WebGL 警告。`,
+      en: `Build an offline-ready 2.5D interactive Eastern art gallery named "ORIENTAL SCROLL" using pure Three.js + WebGL2 + GLSL + procedural CanvasTexture + Web Audio API with strictly Zero External Visual/Audio Assets:
+1. Layout & Composition:
+   - Warm Xuan-paper backdrop (#F3F0E6) with a centered 3-tier museum layout: minimal horizontal 4-scroll nav with vermilion active underline, strict 1:1 square WebGL stage in the center, and serif title + red seal stamp + uppercase subtitle + poetic caption below.
+   - 44°–46° oblique orthographic camera with continuous seamless terrain scrolling (PERIOD = 2.4), framed by a procedural feibai dry-brush deckle-edge mask (EdgeMaskSystem) that dissolves seamlessly into the page paper with zero rectangular seam.
+2. Four Procedural Eastern Worlds:
+   - 01 Misty Jiangnan: Celadon-jade canal (#82B4AC) with natural bends/inlets, white-plaster & charcoal Dai-tile (#293B40) horse-head gable town, stone arch bridge with circular water reflection, weeping willows, apricot blossoms, ink bamboo & plantains, sculling wupeng boats with V-shaped Kelvin wakes, parametric oil-paper umbrella walkers, warm tea-lamp windows with shattered-gold reflections, curling cooking smoke, stratified mist, and circling egrets.
+   - 02 The Scholar's Garden: Classical Jiangnan courtyard with wave-coping cloud walls, moon gates, Taihu rocks, red maples, lotus koi pond, and darting swallows.
+   - 03 Verdant Mountains: Song mineral malachite & azurite layered peaks, cliffside pavilion waterfall, jade river, and crane formations.
+   - 04 Ukiyo-e Tides: Hokusai-style 3-pass woodblock C-shaped claw waves, Prussian-blue bokashi horizon, torii pine islets, fishing skiffs, and gulls.
+3. Poetic Micro-Interactions & Procedural Soundscape:
+   - In Jiangnan: tap water for ink ripples, tap waterside lattice windows to glow warm tea lamps + shattered-gold river reflections, tap eaves for local rain-drip bursts, tap bridges to summon an umbrella walker, tap boats to turn, and drag willows to shift the local wind field (swaying willows, rain slant, falling petals, smoke & umbrellas). Include a discreet "Listen to Rain / Mute" toggle (off by default) powered by Web Audio API synthesizing spring rain, wind swells, canal murmur, and wooden oar strokes.
+4. Engineering Quality:
+   - Single shared WebGLRenderer, cached world instances with background prewarming & shader compilation, interruptible 0.85s Xuan-paper ink-wash dissolve transitions, 60 FPS, zero console or WebGL errors.`,
+    },
+  },
   {
     id: 'prompt-microcosm-cabin',
     title: {

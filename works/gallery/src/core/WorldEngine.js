@@ -63,6 +63,7 @@ export class WorldEngine {
     this.running = true;
     this.resize();
     this.sync();
+    this.scenes.prewarm(this.camera);
   }
 
   sync() {

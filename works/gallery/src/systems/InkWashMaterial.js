@@ -1,4 +1,4 @@
-import { Color, DoubleSide, ShaderMaterial, Vector3 } from 'three';
+import { Color, DoubleSide, FrontSide, ShaderMaterial } from 'three';
 import { glslNoise } from '../utils/glslNoise.js';
 import { SUN } from '../worlds/BaseWorld.js';
 
@@ -9,10 +9,10 @@ import { SUN } from '../worlds/BaseWorld.js';
 export const inkWashGLSL = /* glsl */`
 // 宣纸 / 古绢纤维纹理
 float xuanPaper(vec2 p) {
-  float tooth = hash21(floor(p * 1450.0)) - 0.5;
-  float longFiber = valueNoise(p * vec2(280.0, 1680.0)) - 0.5;
-  float crossFiber = valueNoise(p * vec2(1520.0, 310.0)) - 0.5;
-  return tooth * 0.036 + longFiber * 0.032 + crossFiber * 0.022;
+  float longFiber = valueNoise(p * vec2(24.0, 170.0)) - 0.5;
+  float crossFiber = valueNoise(p * vec2(125.0, 32.0)) - 0.5;
+  float wash = valueNoise(p * 9.0) - 0.5;
+  return longFiber * 0.017 + crossFiber * 0.007 + wash * 0.013;
 }
 
 // 矿物颜料微颗粒（石青、石绿、赭石沉积）
@@ -70,23 +70,35 @@ export function createInkMaterial(hex, {
   paperStrength = 0.09,
   roofTiles = 0,
   doubleSide = false,
-  opacity = 1
+  map = null,
+  opacity = 1,
+  bandedLight = 1.0,
+  contourScale = 1.0,
+  fadeStrength = 0.0,
+  paperHex = null
 } = {}) {
   const base = new Color(hex);
   const inkCol = new Color(inkHex);
-  const hi = highlightHex ? new Color(highlightHex) : base.clone().lerp(new Color(0xf6f1e4), 0.24);
+  const paper = new Color(paperHex ?? 0xf6f1e4);
+  const hi = highlightHex !== null ? new Color(highlightHex) : base.clone().lerp(new Color(0xf6f1e4), 0.20);
   return new ShaderMaterial({
+    defines: map ? { USE_INK_MAP: 1 } : {},
     transparent: opacity < 1,
-    side: doubleSide ? DoubleSide : undefined,
+    side: doubleSide ? DoubleSide : FrontSide,
     uniforms: {
+      uMap: { value: map },
       uBase: { value: base },
       uInk: { value: inkCol },
       uHi: { value: hi },
+      uPaper: { value: paper },
       uSun: { value: SUN.clone() },
       uInkStrength: { value: inkStrength },
       uPaperStrength: { value: paperStrength },
       uRoofTiles: { value: roofTiles },
-      uOpacity: { value: opacity }
+      uOpacity: { value: opacity },
+      uBandedLight: { value: bandedLight },
+      uContourScale: { value: contourScale },
+      uFadeStrength: { value: fadeStrength }
     },
     vertexShader: /* glsl */`
       varying vec3 vNormalW;
@@ -98,7 +110,7 @@ export function createInkMaterial(hex, {
         vLocal = position;
         vec4 wp = modelMatrix * vec4(position, 1.0);
         vPosW = wp.xyz;
-        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vNormalW = (normalMatrix * normal) * mat3(viewMatrix);
         gl_Position = projectionMatrix * viewMatrix * wp;
       }
     `,
@@ -107,19 +119,30 @@ export function createInkMaterial(hex, {
       varying vec3 vPosW;
       varying vec3 vLocal;
       varying vec2 vUv;
-      uniform vec3 uBase, uInk, uHi, uSun;
+      #ifdef USE_INK_MAP
+      uniform sampler2D uMap;
+      #endif
+      uniform vec3 uBase, uInk, uHi, uSun, uPaper;
       uniform float uInkStrength, uPaperStrength, uRoofTiles, uOpacity;
+      uniform float uBandedLight, uContourScale, uFadeStrength;
       ${glslNoise}
       ${inkWashGLSL}
 
       void main() {
         vec3 n = normalize(vNormalW);
+        if (!gl_FrontFacing) n = -n;
         float ndl = dot(n, normalize(uSun));
-        // 水墨明暗：偏柔和的二阶半调，避免现代 PBR 塑料感
-        float wash = fbm2(vPosW.xz * 42.0 + vPosW.y * 19.0, 2) * 0.14;
-        float lit = smoothstep(-0.35, 0.85, ndl + wash);
-        vec3 col = mix(mix(uBase * 0.68, uInk, 0.28), uBase, smoothstep(0.0, 0.58, lit));
-        col = mix(col, uHi, smoothstep(0.62, 1.0, lit) * 0.36);
+        vec2 brushPos = vLocal.xz + vLocal.y * vec2(0.61, 0.83);
+        float wash = (valueNoise(brushPos * 24.0) - 0.5) * 0.15
+                   + (valueNoise(brushPos * 67.0) - 0.5) * 0.05;
+        float tone = ndl + wash;
+        // 笔触扰动随物体移动，套色锐度提高时仍保留像素级过渡。
+        float bandWidth = max(0.002, min(fwidth(tone) * 0.5, 0.13));
+        bandWidth = max(bandWidth, 0.085 / max(uBandedLight, 0.25));
+        float midtone = smoothstep(-0.14 - bandWidth, -0.14 + bandWidth, tone);
+        float sunlight = smoothstep(0.56 - bandWidth, 0.56 + bandWidth, tone);
+        vec3 shadow = mix(uBase * 0.67, uInk, 0.34);
+        vec3 col = mix(mix(shadow, uBase, midtone), uHi, sunlight * 0.65);
 
         // 精细中式瓦垄与椽线（仅在屋顶材质启用）
         if (uRoofTiles > 0.5) {
@@ -129,15 +152,31 @@ export function createInkMaterial(hex, {
           col = mix(col, uInk, (rib * 0.24 + row * 0.18) * uInkStrength);
         }
 
-        // 墨线轮廓（基于视角法线夹角 + UV 边缘微勾）
-        vec3 viewDir = normalize(vec3(0.06, 0.96, 0.26));
+        #ifdef USE_INK_MAP
+        col *= texture2D(uMap, vUv).rgb;
+        #endif
+
+        // 阴面湿墨沿折线聚集，受光边缘露出断续的飞白。
+        vec3 viewDir = isOrthographic ? vec3(0.0, 0.0, 1.0) * mat3(viewMatrix)
+                                      : normalize(cameraPosition - vPosW);
         float rim = 1.0 - abs(dot(n, viewDir));
-        float outline = smoothstep(0.56, 0.84, rim) * uInkStrength;
+        float wet = 1.0 - smoothstep(-0.28, 0.55, tone);
+        float skip = dryBrush(brushPos, vec2(0.8, 0.6), 240.0, 0.67);
+        float edge = smoothstep(mix(0.77, 0.57, wet) + wash, 0.94, rim);
+        float pooling = inkPooling(-0.14 - tone, 0.19) * (0.55 + 0.45 * skip);
+        float stroke = edge * mix(0.08 + 0.42 * (1.0 - skip), 1.0, wet) + 0.23 * pooling;
+        float outline = clamp(stroke * uInkStrength * uContourScale, 0.0, 1.0);
         col = mix(col, uInk, outline);
 
-        // 宣纸纹理与水墨颗粒
-        float grain = xuanPaper(vPosW.xz * 1.6 + vLocal.xy * 0.4);
-        col += grain * uPaperStrength;
+        col += xuanPaper(brushPos * 1.6) * uPaperStrength;
+
+        if (uFadeStrength > 0.0) {
+          float edgeDistance = length(vPosW.xz * vec2(1.0, 0.88));
+          float distanceWash = smoothstep(0.24, 0.84, edgeDistance + wash * 0.16);
+          float lowHaze = 1.0 - smoothstep(0.01, 0.35, vPosW.y);
+          float fade = distanceWash * mix(0.55, 1.0, lowHaze) * uFadeStrength;
+          col = mix(col, uPaper, clamp(fade, 0.0, 1.0));
+        }
 
         gl_FragColor = vec4(col, uOpacity);
       }

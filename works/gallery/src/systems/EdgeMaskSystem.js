@@ -12,6 +12,7 @@ export class EdgeMaskSystem extends Mesh {
       transparent: true,
       depthTest: false,
       depthWrite: false,
+      defines: paperHex === 0xf3f0e6 ? { JIANGNAN_SILK: 1 } : {},
       uniforms: {
         uPaper: { value: paper }
       },
@@ -34,7 +35,7 @@ export class EdgeMaskSystem extends Mesh {
 
         void main() {
           float d = min(min(vScreen.x, 1.0 - vScreen.x), min(vScreen.y, 1.0 - vScreen.y));
-          if (d > 0.075) discard;
+          if (d > 0.115) discard;
 
           float eL = brushEdge(vScreen.x, vScreen, vec2(0.0, 1.0), 2.1);
           float eR = brushEdge(1.0 - vScreen.x, vScreen, vec2(0.0, 1.0), 9.4);
@@ -42,17 +43,25 @@ export class EdgeMaskSystem extends Mesh {
           float eB = brushEdge(1.0 - vScreen.y, vScreen, vec2(1.0, 0.0), 12.3);
           float edge = min(min(eL, eR), min(eT, eB));
 
-          // 干笔飞白：靠外缘出现细碎宣纸透白
-          float dryStreak = valueNoise(vScreen * vec2(110.0, 28.0) + 4.2)
-                          * valueNoise(vScreen * vec2(26.0, 120.0) + 1.7);
-          float feibai = smoothstep(0.018, 0.048, edge) - (1.0 - smoothstep(0.022, 0.056, edge)) * dryStreak * 0.42;
-          float keep = clamp(feibai, 0.0, 1.0) * smoothstep(0.008, 0.022, d);
+          // Delicate Xuan-paper feibai deckle dissolving seamlessly into page paper
+          float dryStreak = valueNoise(vScreen * vec2(140.0, 34.0) + 4.2)
+                          * valueNoise(vScreen * vec2(32.0, 145.0) + 1.7);
+          float feibai = smoothstep(0.022, 0.068, edge) - (1.0 - smoothstep(0.026, 0.072, edge)) * dryStreak * 0.24;
+          float keep = clamp(feibai, 0.0, 1.0) * smoothstep(0.012, 0.032, d);
 
-          // 颜料边缘微弱沉积水痕
-          float rimStain = smoothstep(0.010, 0.028, edge) * (1.0 - smoothstep(0.026, 0.048, edge));
-          vec3 paperTint = mix(uPaper, uPaper * vec3(0.955, 0.95, 0.935), rimStain * 0.65);
+          float rimStain = smoothstep(0.022, 0.044, edge) * (1.0 - smoothstep(0.042, 0.068, edge));
+          #ifdef JIANGNAN_SILK
+            float silkMargin = smoothstep(0.018, 0.064, d);
+            float softEdge = smoothstep(0.026, 0.088, edge) - (1.0 - smoothstep(0.032, 0.092, edge)) * dryStreak * 0.18;
+            keep = clamp(softEdge, 0.0, 1.0) * silkMargin;
+            rimStain = 0.0;
+          #endif
+          vec3 paperTint = mix(uPaper, uPaper * vec3(0.986, 0.982, 0.974), rimStain * 0.22);
 
           gl_FragColor = vec4(paperTint, 1.0 - keep);
+          #ifdef JIANGNAN_SILK
+            #include <colorspace_fragment>
+          #endif
         }
       `
     }));

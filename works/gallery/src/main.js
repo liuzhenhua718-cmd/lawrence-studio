@@ -1,4 +1,5 @@
 import { WorldEngine } from './core/WorldEngine.js';
+import { RainAudioSystem } from './systems/RainAudioSystem.js';
 import { JiangnanWorld } from './worlds/JiangnanWorld.js';
 import { GardenWorld } from './worlds/GardenWorld.js';
 import { ShanlanWorld } from './worlds/ShanlanWorld.js';
@@ -10,8 +11,8 @@ const WORLDS = {
     title: '烟雨江南',
     seal: '雨',
     subtitle: 'MISTY JIANGNAN',
-    description: '一鹭入烟雨，轻舟过江南。',
-    hint: '轻点水面起涟漪，轻点白鹭散复聚，轻点乌篷船转航向，拖动垂柳拂烟雨'
+    description: '小楼一夜听春雨，轻舟过江南。',
+    hint: '轻点水面起涟漪，轻点轩窗亮暖灯，轻点古桥唤伞客，拖动垂柳拂烟雨'
   },
   garden: {
     World: GardenWorld,
@@ -45,8 +46,10 @@ const ALIASES = { zen: 'garden' };
 const stage = document.querySelector('#stage');
 const status = document.querySelector('#stage-status');
 const caption = document.querySelector('#caption');
+const audioBtn = document.querySelector('#audio-toggle');
 const links = [...document.querySelectorAll('.world-nav a[data-world]')];
 const DEFAULT_WORLD = 'jiangnan';
+const rainAudio = new RainAudioSystem();
 let engine;
 let captionTimer;
 
@@ -58,6 +61,7 @@ function showStatus(message) {
 function updateCaption({ id }, animate = false) {
   const { title, seal, subtitle, description, hint } = WORLDS[id];
   stage.dataset.world = id;
+  rainAudio.setWorldActive(id === 'jiangnan');
   stage.querySelector('canvas')?.setAttribute('aria-label', title);
   clearTimeout(captionTimer);
   for (const link of links) {
@@ -74,7 +78,7 @@ function updateCaption({ id }, animate = false) {
   };
   if (animate) {
     caption.setAttribute('data-fading', '');
-    captionTimer = setTimeout(updateText, 220);
+    captionTimer = setTimeout(updateText, 360);
   } else updateText();
 }
 
@@ -94,7 +98,11 @@ try {
       showStatus(lost ? '正在恢复画面…' : '');
     }, { canvas, context });
     for (const [id, { World }] of Object.entries(WORLDS)) {
-      engine.scenes.register(id, () => new World(engine.quality));
+      engine.scenes.register(id, () => {
+        const w = new World(engine.quality);
+        if (id === 'jiangnan') w.audio = rainAudio;
+        return w;
+      });
     }
     select(location.hash.slice(1));
     engine.start();
@@ -117,10 +125,19 @@ for (const link of links) {
   });
 }
 
+if (audioBtn) {
+  audioBtn.addEventListener('click', () => {
+    const on = rainAudio.toggle();
+    audioBtn.setAttribute('aria-pressed', String(on));
+    audioBtn.textContent = on ? '静音' : '听雨';
+  });
+}
+
 window.addEventListener('hashchange', () => select(location.hash.slice(1)));
 window.addEventListener('pagehide', (event) => {
   if (!event.persisted) {
     clearTimeout(captionTimer);
+    rainAudio.dispose();
     engine?.dispose();
     engine = undefined;
   }
