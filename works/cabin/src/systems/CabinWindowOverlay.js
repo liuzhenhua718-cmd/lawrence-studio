@@ -202,11 +202,11 @@ void main() {
     float projShadeY = shadeBottomY * (1.798 / 1.735);
     float lipShadow = (1.0 - smoothstep(projShadeY - 0.012, projShadeY + 0.028, gp.y))
                     * exp(-max(0.0, projShadeY - gp.y) * 18.0) * 0.26;
-    float edgeVignette = smoothstep(-0.068, 0.004, dGlass) * mix(0.28, 0.16, uDayMode);
+    float edgeVignette = smoothstep(-0.068, 0.004, dGlass) * mix(0.24, 0.12, uDayMode);
 
     // Restrained Fresnel curved acrylic reflection + subtle double-pane rim glint (never obscures world)
-    float fresnel = pow(smoothstep(-0.12, 0.0, dGlass), 2.2) * 0.11;
-    float diagSheen = (1.0 - smoothstep(-0.34, 0.24, gp.x * 0.80 - gp.y * 0.48)) * mix(0.032, 0.055, uDayMode);
+    float fresnel = pow(smoothstep(-0.12, 0.0, dGlass), 2.2) * 0.09;
+    float diagSheen = (1.0 - smoothstep(-0.34, 0.24, gp.x * 0.80 - gp.y * 0.48)) * mix(0.020, 0.028, uDayMode);
     float rimGlint = smoothstep(-0.016, -0.001, dGlass) * 0.15;
 
     // Tiny aircraft double-pane pressurization bleed hole near bottom center
@@ -514,7 +514,7 @@ export class CabinWindowOverlay {
 
   resize() {
     if (!this.gl) return;
-    const dprCap = this.mobileViewport.matches ? 1.25 : this.embedWindow ? 1.5 : 2;
+    const dprCap = this.mobileViewport.matches ? 1.35 : 2;
     const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     const w = Math.max(1, Math.round(window.innerWidth * dpr));
     const h = Math.max(1, Math.round(window.innerHeight * dpr));
@@ -584,7 +584,7 @@ export class CabinWindowOverlay {
     gl.uniform1f(this.u.flowMode, c.flow);
     gl.uniform1f(this.u.embedMask, this.embedWindow ? 1.0 : 0.0);
     const mobile = this.mobileViewport.matches;
-    gl.uniform1i(this.u.raySteps, mobile ? 28 : this.embedWindow ? 48 : 96);
+    gl.uniform1i(this.u.raySteps, mobile ? 36 : this.embedWindow ? 72 : 96);
     gl.uniform1i(this.u.approximateAO, mobile ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }

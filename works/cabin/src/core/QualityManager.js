@@ -65,8 +65,8 @@ export class QualityManager {
   }
 
   get pixelRatio() {
-    const dprCap = this.mobile || this.embedded ? 1.25 : 2;
-    return Math.max(0.85, Math.min(devicePixelRatio || 1, dprCap) * this.scale);
+    const dprCap = this.mobile ? 1.35 : 2;
+    return Math.max(0.95, Math.min(devicePixelRatio || 1, dprCap) * this.scale);
   }
 
   sample(seconds) {
