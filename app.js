@@ -1,4 +1,4 @@
-import { contacts, experiments, i18n, prompts, showcase, skills, works } from './data/works.js';
+import { contacts, experiments, i18n, prompts, showcases, skills, works } from './data/works.js';
 
 let currentLang = 'zh';
 try {
@@ -28,9 +28,10 @@ if (heroLiveFrame) {
   const syncHeroVisibility = () => {
     heroLiveFrame.contentWindow?.postMessage({
       type: 'microcosm-visibility',
-      visible: heroVisible && !document.hidden
+      visible: heroVisible && !document.hidden && !dialog?.open
     }, frameOrigin === 'null' ? '*' : frameOrigin);
   };
+  window.__syncHeroVisibility = syncHeroVisibility;
 
   heroLiveFrame.addEventListener('load', () => {
     syncHeroFrameScheme(document.documentElement.dataset.theme);
@@ -152,6 +153,7 @@ function openPreview(work, trigger) {
     ? copy.hintLocal(url.host)
     : copy.hintRemote;
   dialog.showModal();
+  window.__syncHeroVisibility?.();
   loadPreview();
 }
 
@@ -179,6 +181,7 @@ dialog.addEventListener('close', () => {
   previewRequest = null;
   previewFrame.replaceChildren();
   previewPoster.removeAttribute('src');
+  window.__syncHeroVisibility?.();
   previewTrigger?.focus({ preventScroll: true });
 });
 
@@ -207,13 +210,23 @@ function renderWorks() {
   }
 }
 
+let activeShowcaseIndex = 0;
+let showcaseVideoObserver;
+
 function renderExperiments() {
   const showcaseArticle = document.querySelector('#showcase');
   const copy = i18n[currentLang].experiments;
+  const activeShowcase = showcases[activeShowcaseIndex] ?? showcases[0];
+  showcaseVideoObserver?.disconnect();
   showcaseArticle.innerHTML = `
-    <div class="showcase-media">
+    <div class="showcase-tabs" role="tablist" aria-label="${copy.title}">
+      ${showcases.map((item, idx) => `
+        <button class="showcase-tab" type="button" role="tab" aria-selected="${idx === activeShowcaseIndex}" data-index="${idx}"></button>
+      `).join('')}
+    </div>
+    <div class="showcase-media" data-aspect="${activeShowcase.portrait ? 'portrait' : 'landscape'}">
       <video playsinline preload="none" aria-labelledby="showcase-title" hidden></video>
-      <button class="play-cover" type="button" aria-label="${copy.playLabel}">
+      <button class="play-cover" type="button" aria-label="${t(activeShowcase.playLabel) || copy.playLabel}">
         <img width="1000" height="625" loading="lazy" alt="">
         <span class="play-icon" aria-hidden="true"></span>
       </button>
@@ -224,18 +237,37 @@ function renderExperiments() {
       <p class="video-status" role="status" hidden></p>
     </div>
   `;
+  const tabBtns = showcaseArticle.querySelectorAll('.showcase-tab');
   const player = showcaseArticle.querySelector('video');
   const playCover = showcaseArticle.querySelector('.play-cover');
   const videoStatus = showcaseArticle.querySelector('.video-status');
-  player.poster = showcase.poster;
-  playCover.querySelector('img').src = showcase.poster;
-  showcaseArticle.querySelector('h3').textContent = t(showcase.title);
-  showcaseArticle.querySelector('.showcase-copy > p').textContent = t(showcase.description);
+  tabBtns.forEach((btn, idx) => {
+    btn.textContent = t(showcases[idx].tabLabel);
+    btn.addEventListener('click', () => {
+      if (idx === activeShowcaseIndex) return;
+      player.pause();
+      activeShowcaseIndex = idx;
+      renderExperiments();
+    });
+  });
+
+  if ('IntersectionObserver' in window) {
+    showcaseVideoObserver = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (!entry.isIntersecting && !player.paused) player.pause();
+    }, { threshold: 0.05 });
+    showcaseVideoObserver.observe(showcaseArticle);
+  }
+  player.poster = activeShowcase.poster;
+  playCover.querySelector('img').src = activeShowcase.poster;
+  playCover.querySelector('img').alt = t(activeShowcase.title);
+  showcaseArticle.querySelector('h3').textContent = t(activeShowcase.title);
+  showcaseArticle.querySelector('.showcase-copy > p').textContent = t(activeShowcase.description);
 
   playCover.addEventListener('click', () => {
     videoStatus.hidden = true;
     player.replaceChildren();
-    const sources = [showcase.videoUrl, showcase.fallbackVideoUrl].filter(Boolean);
+    const sources = [activeShowcase.videoUrl, activeShowcase.fallbackVideoUrl].filter(Boolean);
     for (const [index, url] of sources.entries()) {
       const source = document.createElement('source');
       source.src = url;

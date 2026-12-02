@@ -7,8 +7,10 @@
 - `index.html` / `styles.css` / `app.js`：主站页面与交互逻辑
 - `data/works.js`：作品、实验、技能资产、双语提示词与个人社交链接配置
 - `works/cabin/`：`MICROCOSM · 私人飞机舷窗版` 独立静态副本
-- `works/gallery/`：`MICROCOSM · 纯白画廊版` 独立静态副本
-- `assets/`：封面图与 30s 实录视频（`microcosm-showcase-30s.mp4`）
+- `works/microcosm-gallery/`：`MICROCOSM · 纯白画廊版` 独立静态副本
+- `works/gallery/`：`ORIENTAL SCROLL · 东方纸上画卷` 独立静态副本
+- `works/lamp-of-stars/`：`A LAMP FULL OF STARS · 一盏装着宇宙的灯` 单文件交互艺术装置
+- `assets/`：封面图与实录视频（`microcosm-showcase-30s.mp4`、`lamp-of-stars-showcase.mp4`、`oriental-scroll-showcase.mp4`）
 
 ## 本地预览
 

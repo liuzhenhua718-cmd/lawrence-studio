@@ -186,18 +186,65 @@ export const works = [
     image: './assets/oriental-scroll.webp',
     imageAlt: { zh: '烟雨江南画幅，白墙黛瓦、石拱桥与油纸伞行人沿青瓷色水道排开', en: 'Misty Jiangnan with white-walled houses, stone arch bridge, and oiled-paper umbrellas along a celadon canal' },
   },
+  {
+    title: { zh: 'A LAMP FULL OF STARS · 一盏装着宇宙的灯', en: 'A LAMP FULL OF STARS · 一盏装着宇宙的灯' },
+    description: {
+      zh: '深靛蓝丹宁星盘上的 3D 褶皱铃兰灯。拉动弹性丝线点亮星雨，诗句逐行淡出；轻点夜空切换交织螺旋星流，伴随程序化玻璃风铃声景。',
+      en: 'A 3D hollow pleated bell lamp on indigo denim astrolabe cloth. Pull the elastic silk cord to spill stars into still water, watch the verse dissolve line-by-line, and tap the sky to weave a double-helix shower.',
+    },
+    tags: ['Canvas 2D', '3D Geometry', 'Web Audio', 'Single-File'],
+    previewUrl: './works/lamp-of-stars/',
+    image: './assets/lamp-of-stars-card.webp',
+    imageAlt: { zh: '一盏装着宇宙的灯点亮后，繁星从 3D 褶皱灯罩倾泻落入靛蓝水面', en: 'A Lamp Full of Stars lit with cascading stars pouring from the pleated bell shade into indigo water' },
+  },
 ];
 
-export const showcase = {
-  title: { zh: 'Project Microcosm 30s 实录展示', en: 'Project Microcosm 30s Showcase' },
-  description: {
-    zh: '从极光雪境，经午夜之城，飞到深秋秘境与瑰粉海境。',
-    en: 'A 60fps Retina capture flying from Aurora Wonderland through Midnight City, Autumn Reverie, and Rose Whispers.',
+export const showcases = [
+  {
+    id: 'microcosm',
+    tabLabel: { zh: '01 · Project Microcosm', en: '01 · Project Microcosm' },
+    title: { zh: 'Project Microcosm 30s 实录展示', en: 'Project Microcosm 30s Showcase' },
+    description: {
+      zh: '从极光雪境，经午夜之城，飞到深秋秘境与瑰粉海境。',
+      en: 'A 60fps Retina capture flying from Aurora Wonderland through Midnight City, Autumn Reverie, and Rose Whispers.',
+    },
+    videoUrl: './assets/microcosm-showcase-30s.mp4',
+    fallbackVideoUrl: './assets/microcosm-showcase-30s.mp4',
+    poster: './assets/microcosm-video.webp',
+    playLabel: { zh: '播放 30 秒实录', en: 'Play 30s Showcase' },
+    portrait: false,
   },
-  videoUrl: './assets/microcosm-showcase-30s.mp4',
-  fallbackVideoUrl: './assets/microcosm-showcase-30s.mp4',
-  poster: './assets/microcosm-video.webp',
-};
+  {
+    id: 'lamp-of-stars',
+    tabLabel: { zh: '02 · 一盏装着宇宙的灯', en: '02 · A Lamp Full of Stars' },
+    title: { zh: '一盏装着宇宙的灯 · 竖屏交互实录', en: 'A Lamp Full of Stars · Interactive Capture' },
+    description: {
+      zh: '拉动丝线展开 3D 褶皱星灯，诗句逐行隐去，点击夜空切换交织螺旋星雨，伴随程序化风铃与入水声景。',
+      en: 'Pull the silk cord to unfold the 3D pleated bell lamp, watch the letterpress verse dissolve line-by-line, and tap the sky to weave a double-helix star shower with procedural wind-chimes.',
+    },
+    videoUrl: './assets/lamp-of-stars-showcase.mp4',
+    fallbackVideoUrl: './assets/lamp-of-stars-showcase.mp4',
+    poster: './assets/lamp-of-stars-video.webp',
+    playLabel: { zh: '播放 31 秒实录', en: 'Play 31s Capture' },
+    portrait: true,
+  },
+  {
+    id: 'oriental-scroll',
+    tabLabel: { zh: '03 · 东方纸上画卷', en: '03 · Oriental Scroll' },
+    title: { zh: '东方纸上画卷 · 四卷交互实录', en: 'Oriental Scroll · 4 Worlds Capture' },
+    description: {
+      zh: '一镜浏览烟雨江南、曲水兰亭、千里青绿与浮世绘海潮，体验宣纸飞白边缘与程序化水墨光影。',
+      en: 'A 24s capture across Misty Jiangnan, The Scholar\'s Garden, Verdant Mountains, and Ukiyo-e Tides with procedural Xuan-paper deckle masking.',
+    },
+    videoUrl: './assets/oriental-scroll-showcase.mp4',
+    fallbackVideoUrl: './assets/oriental-scroll-showcase.mp4',
+    poster: './assets/oriental-scroll-video.webp',
+    playLabel: { zh: '播放 24 秒实录', en: 'Play 24s Showcase' },
+    portrait: false,
+  },
+];
+
+export const showcase = showcases[0];
 
 export const experiments = [
   {
@@ -254,6 +301,44 @@ export const skills = [
 ];
 
 export const prompts = [
+  {
+    id: 'prompt-lamp-of-stars',
+    title: {
+      zh: '一盏装着宇宙的灯 · A Lamp Full of Stars 提示词',
+      en: 'A Lamp Full of Stars · Celestial Denim Lamp Prompt',
+    },
+    subtitle: {
+      zh: '单文件 Canvas 2D + Web Audio 竖屏交互艺术装置：3D 褶皱星灯、逐行隐现诗文、螺旋星雨切换与神秘夜空风铃',
+      en: 'Single-file Canvas 2D + Web Audio vertical artwork with 3D hollow bell lamp, line-by-line verse fade, spiral meteor toggle & nocturnal wind-chimes',
+    },
+    tags: ['Canvas 2D', '3D Geometry', 'Web Audio', 'Single-File'],
+    prompt: {
+      zh: `用纯 HTML + CSS + Canvas 2D + Web Audio API（离线单文件可直接运行，零外部 CDN 依赖）构建一个名为「一盏装着宇宙的灯 · A Lamp Full of Stars」的竖屏交互艺术网页：
+1. 画幅与星盘构图：
+   - 严格锁定 849:1024 竖屏天体星盘画幅（宽屏桌面居中呈微圆角深蓝画框，移动端全屏贴合并适配安全区），深靛蓝斜纹丹宁布底衬托四向星芒与四角金色星座，无多余外框与冗余文字。
+   - 诗句 "Pull the quiet thread, / and watch the pleated dusk unfold — / a small universe spilling softly / into still indigo water. / — A Lamp Full of Stars" 以复古凸版印刷质感置于灯下星环上方：开灯后自上而下逐行慢散淡出，关灯且水面平息后自上而下逐行浮现。
+2. 真 3D 中空褶皱铃兰灯与弹性拉绳：
+   - 48 条透视褶皱肋线构成 S 形曲面灯罩与螺旋焰形顶饰；严格分层遮挡（深蓝中空内壁与反向旋转隐藏星穹 → 泪滴玻璃暖光灯泡 → 前层外褶裙边），并对所有落星施加前缘波浪边物理裁剪，杜绝穿帮。
+   - 右侧弹性丝线与菱形坠采用双曲正切（Math.tanh）阻尼拉伸、单调向下悬链线与速度惯性摆尾；支持向下拖拽或点击开关，以及 Space / Enter 快捷控制。
+3. 双态星雨与水镜涟漪：
+   - 默认态：3 股 120° 交织天文螺旋星带自中空灯腔内部 C1 连续滑出（上大下小渐收、八芒金银主星 + 细碎星尘 + 平滑二次样条尾迹），落入靛蓝水池激起同心波纹与抛物飞沫；鼠标轻拂可扰动星雨风场。
+   - 螺旋态：开灯后点击画面空白处（或按 S 键），星雨平滑收束并舒展为双股 3D 交织螺旋慢落流（保留全部金银青星色与微星细节），点击处绽开轻星纹涟漪；再点一次平滑散回自然星雨。
+4. 神秘夜空声景（Web Audio API 实时合成）：
+   - 采用 D# 小九和声星夜音阶与 3.2s 玻璃堂混响：拉动开伞瞬间叠合伞骨滑升摩擦、布穹撑开气声与双声卡扣，随即渐起空灵风铃与微颤玻璃夜息；主星出灯触发柔铃、入水触发贴水微滴与低八度水底铃韵；关灯同步触发收褶与落扣声，右下角提供克制静音开关（M 键）。`,
+      en: `Build an offline single-file vertical interactive artwork named "A Lamp Full of Stars" using pure HTML + CSS + Canvas 2D + Web Audio API (zero external CDN dependencies):
+1. Aspect-Locked Celestial Stage & Letterpress Verse:
+   - Lock stage strictly to 849:1024 portrait ratio (gallery-framed on desktop, safe-area fitted on mobile) over a deep indigo denim astrolabe chart with 4 cardinal cross-stars and corner gold constellations.
+   - Render the distressed letterpress verse ("Pull the quiet thread, / and watch the pleated dusk unfold — / a small universe spilling softly / into still indigo water. / — A Lamp Full of Stars") between the pull fob and inner star ring; dissolve line-by-line top-down when lit, and re-emerge line-by-line once closed and settled.
+2. True 3D Hollow Pleated Bell Lamp & Elastic Silk Pull-Cord:
+   - Construct a 48-rib S-curve pleated bell shade with twisted finial and strict 3D depth sorting (counter-rotating dark hollow vault & hidden interior stars → teardrop glass bulb → scalloped front rim clip mask so falling stars never clip the front skirt).
+   - Implement a supple elastic pull-cord using smooth Math.tanh stretch, monotonic downward catenary curves, and velocity-driven sway lag; support drag-to-pull, click, and Space/Enter keys.
+3. Dual-Mode Star Shower & Indigo Water Pool:
+   - Default Shower: 3 braided 120° spiral ribbons emerge C1-smoothly from inside the hollow cavity (tapering top-to-bottom with gold/silver compass jewels, stardust, and midpoint spline trails), splashing into concentric ripples on the indigo pool; pointer movement adds local wind waft.
+   - Spiral Mode: Click/tap the open sky (or press S) while lit to smoothly morph into a slow, airy, intertwined 3D double-helix star current preserving all original colors and micro-star details, with a subtle star-ripple at the click point.
+4. Mysterious Nocturnal Web Audio Soundscape:
+   - Synthesize a unified D# minor-9th celestial voice with 3.2s glass-hall reverb: tactile pleated canopy unfurl/fold foley and latch clicks synced to geometry, eerie singing-glass night breath, wind-chime gusts, synchronized star-release chimes, and whisper-soft tuned water-kiss droplets, plus a discreet mute toggle (M key).`,
+    },
+  },
   {
     id: 'prompt-oriental-scroll',
     title: {
