@@ -24,7 +24,8 @@ export const i18n = {
     works: {
       title: '交互作品',
       subtitle: '从私人舷窗俯瞰微观世界，在宣纸上触碰东方风景。',
-      previewBtn: '在线体验',
+      previewBtn: '站内交互体验',
+      mediaBadge: '点击直接交互',
     },
     experiments: {
       title: '视频与创意实验',
@@ -98,7 +99,8 @@ export const i18n = {
     works: {
       title: 'Interactive Works',
       subtitle: 'Peer into miniature worlds through a cabin window and explore living landscapes on paper.',
-      previewBtn: 'Launch Live',
+      previewBtn: 'Interact Live',
+      mediaBadge: 'Click to Interact',
     },
     experiments: {
       title: 'Video & Experiments',

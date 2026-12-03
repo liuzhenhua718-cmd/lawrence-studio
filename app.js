@@ -94,7 +94,7 @@ function previewState(state, message = '') {
   previewStill.hidden = state !== 'loaded';
 }
 
-async function loadPreview() {
+function loadPreview() {
   previewRequest?.abort();
   const request = new AbortController();
   previewRequest = request;
@@ -102,38 +102,43 @@ async function loadPreview() {
   const copy = i18n[currentLang].modal;
   previewState('loading', copy.loading);
 
-  const timeout = setTimeout(() => request.abort(), 6500);
-  try {
-    const response = await fetch(activeWork.previewUrl, {
-      mode: 'no-cors',
-      credentials: 'omit',
-      signal: request.signal,
-    });
-    if (!response.ok && response.type !== 'opaque') throw new Error('Preview unavailable');
-    if (request !== previewRequest || !dialog.open) return;
+  // Mount iframe directly without blocking pre-fetch() so slow/remote clients stream immediately
+  // and never get aborted/destroyed mid-load.
+  const frame = document.createElement('iframe');
+  frame.title = t(activeWork.title);
+  frame.allow = 'fullscreen; autoplay';
 
-    const frame = document.createElement('iframe');
-    frame.title = t(activeWork.title);
-    frame.allow = 'fullscreen';
-    frame.referrerPolicy = 'no-referrer';
-    frame.addEventListener('load', () => {
-      if (request !== previewRequest || !dialog.open) return;
-      clearTimeout(timeout);
-      previewState('loaded');
-    }, { once: true });
-    request.signal.addEventListener('abort', () => {
-      if (request !== previewRequest || !dialog.open) return;
-      frame.remove();
-      previewState('fallback', copy.timeout);
-    }, { once: true });
-    frame.src = activeWork.previewUrl;
-    previewFrame.append(frame);
-  } catch {
-    clearTimeout(timeout);
-    if (request === previewRequest && dialog.open) {
-      previewState('fallback', copy.unavailable);
-    }
-  }
+  let settled = false;
+  const finishLoad = () => {
+    if (settled || request !== previewRequest || !dialog.open) return;
+    settled = true;
+    clearTimeout(slowTimer);
+    previewState('loaded');
+    try { frame.focus({ preventScroll: true }); } catch {}
+  };
+
+  const slowTimer = setTimeout(() => {
+    if (settled || request !== previewRequest || !dialog.open) return;
+    // Keep the iframe mounted & loading underneath, just show gentle notice with retry/open-new option
+    previewStatus.textContent = copy.timeout;
+    previewRetry.hidden = false;
+  }, 18000);
+
+  frame.addEventListener('load', finishLoad, { once: true });
+  frame.addEventListener('error', () => {
+    if (settled || request !== previewRequest || !dialog.open) return;
+    settled = true;
+    clearTimeout(slowTimer);
+    frame.remove();
+    previewState('fallback', copy.unavailable);
+  }, { once: true });
+  request.signal.addEventListener('abort', () => {
+    clearTimeout(slowTimer);
+    frame.remove();
+  }, { once: true });
+
+  frame.src = activeWork.previewUrl;
+  previewFrame.append(frame);
 }
 
 function openPreview(work, trigger) {
@@ -191,7 +196,9 @@ function renderWorks() {
   worksGrid.replaceChildren();
   for (const work of works) {
     const card = workTemplate.content.cloneNode(true);
+    const media = card.querySelector('.work-media');
     const image = card.querySelector('img');
+    const badge = card.querySelector('.work-media-badge');
     const button = card.querySelector('.work-preview');
     image.src = work.image;
     image.alt = t(work.imageAlt);
@@ -203,9 +210,22 @@ function renderWorks() {
       card.querySelector('.tags').append(item);
     }
     const label = i18n[currentLang].works.previewBtn;
+    if (badge) badge.textContent = i18n[currentLang].works.mediaBadge || label;
     card.querySelector('.work-preview-label').textContent = label;
     button.setAttribute('aria-label', `${label} ${t(work.title)}`);
     button.addEventListener('click', () => openPreview(work, button));
+    if (media) {
+      media.setAttribute('role', 'button');
+      media.setAttribute('tabindex', '0');
+      media.setAttribute('aria-label', `${label} ${t(work.title)}`);
+      media.addEventListener('click', () => openPreview(work, media));
+      media.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openPreview(work, media);
+        }
+      });
+    }
     worksGrid.append(card);
   }
 }
