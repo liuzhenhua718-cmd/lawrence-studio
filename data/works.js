@@ -197,6 +197,17 @@ export const works = [
     image: './assets/lamp-of-stars-card.webp',
     imageAlt: { zh: '一盏装着宇宙的灯点亮后，繁星从 3D 褶皱灯罩倾泻落入靛蓝水面', en: 'A Lamp Full of Stars lit with cascading stars pouring from the pleated bell shade into indigo water' },
   },
+  {
+    title: { zh: 'A RECORD OF TIDES · 潮汐唱片', en: 'A RECORD OF TIDES · 潮汐唱片' },
+    description: {
+      zh: '古籍星图铜版画上的 3D 浮世绘潮汐黑胶。落针唤起立体涌浪与孔雀绿透光，支持 360° 裸眼 3D 视差、四源水波干涉、正反搓碟、定潮巡航与外圈月相寻潮，潮落星图重现并以最后一滴水收束。',
+      en: 'A 3D sculpted ocean vinyl set inside an antique celestial sea chart. Drop the tonearm to raise layered Ukiyo-e waves with 3D gaze parallax, 4-source ripple interference, bidirectional platter scratching, locked-groove tide cruise, outer lunar-phase seeking, and a pure-fluid Web Audio surf soundscape.',
+    },
+    tags: ['WebGL2 / GLSL', 'Canvas 2D', 'Web Audio', 'Single-File'],
+    previewUrl: './works/record-of-tides/',
+    image: './assets/record-of-tides-card.webp',
+    imageAlt: { zh: '潮汐唱片满潮瞬间，立体浮世绘巨浪与白沫从古籍星图黑胶中涌起', en: 'A Record of Tides at peak tide with 3D sculpted waves and breaking foam rising from an engraved celestial vinyl' },
+  },
 ];
 
 export const showcases = [
@@ -240,6 +251,20 @@ export const showcases = [
     fallbackVideoUrl: './assets/oriental-scroll-showcase.mp4',
     poster: './assets/oriental-scroll-video.webp',
     playLabel: { zh: '播放 24 秒实录', en: 'Play 24s Showcase' },
+    portrait: false,
+  },
+  {
+    id: 'record-of-tides',
+    tabLabel: { zh: '04 · 潮汐唱片', en: '04 · A Record of Tides' },
+    title: { zh: '潮汐唱片 · 60fps 全特效交互实录', en: 'A Record of Tides · 60fps Full Showcase' },
+    description: {
+      zh: '一镜展现落针起巨浪、定潮巡航、360° 裸眼 3D 视差、四源涟漪干涉、正反搓碟、外圈月相寻潮，以及退潮星图与最后一滴水收尾。',
+      en: 'A 33s 60fps capture showcasing tonearm peak-tide surge, locked-groove cruise, 360° 3D parallax, 4-source ripple interference, bidirectional scratching, astrolabe lunar-phase seeking, and the seabed star-chart finale.',
+    },
+    videoUrl: './assets/record-of-tides-showcase.mp4',
+    fallbackVideoUrl: './assets/record-of-tides-showcase.mp4',
+    poster: './assets/record-of-tides-video.webp',
+    playLabel: { zh: '播放 33 秒实录', en: 'Play 33s Showcase' },
     portrait: false,
   },
 ];
@@ -301,6 +326,42 @@ export const skills = [
 ];
 
 export const prompts = [
+  {
+    id: 'prompt-record-of-tides',
+    title: {
+      zh: '潮汐唱片 · A Record of Tides 提示词',
+      en: 'A Record of Tides · 3D Engraved Ocean Vinyl Prompt',
+    },
+    subtitle: {
+      zh: '单文件 WebGL2 + Canvas 2D + Web Audio 交互黑胶艺术装置：真透视 3D 涌浪、四源涟漪干涉、正反搓碟、月相星盘寻潮与纯流体海浪声景',
+      en: 'Single-file WebGL2 + Canvas 2D + Web Audio interactive vinyl featuring 3D perspective waves, 4-source ripples, bidirectional scratching, lunar-phase seeking & pure-fluid surf audio',
+    },
+    tags: ['WebGL2 / GLSL', 'Canvas 2D', 'Web Audio', 'Single-File'],
+    prompt: {
+      zh: `用纯 HTML + CSS + WebGL2 / GLSL + Canvas 2D + Web Audio API（离线单文件可直接运行，零外部 CDN 依赖）构建一个名为「潮汐唱片 · A Record of Tides」的交互式宇宙志艺术黑胶网页：
+1. 古典海图版画与响应式构图：
+   - 深普鲁士蓝铜版海图底板（四边巴洛克海洋纹饰框、日月星轨、远景礁石海岸线），横屏桌面与平板横屏采用左文右盘（左侧《Cosmographia | 宇宙志》主标题《潮汐唱片 / A Record of Tides》与极简底栏，右侧大尺度黑胶与精密黄铜唱臂）；手机与平板竖屏自动切换上盘下文，主标题始终单行且不遮挡唱片。
+   - 外圈配置做旧黄铜盘缘（带随视角与转速流动的各向异性旋转高光）以及 7 阶月相星盘刻度（点击任意月相可直接驱动唱臂寻潮至对应潮位）。
+2. WebGL2 真透视 3D 涌浪与无穿帮边缘：
+   - 高密极坐标网格（420×76+5）驱动高度场浮雕与真透视投影，集成 5-tap 定向自阴影、浪背孔雀绿次表面透光、浮世绘云母光泽（kirazuri mica sheen）与溢出盘缘的悬挑投影 pass。
+   - 在退潮前平滑回收破浪裙边并令非破浪区边缘高度渐归于零，杜绝退潮时的边缘缝隙或悬空碎片；退潮后无缝显现盘底深蓝星图、星座连线与中心金点。
+3. 多维触控物理交互：
+   - 支持点击/沿唱臂弧线拖拽唱针调节潮位、点击「定潮巡航」锁定满潮永恒涌浪、全画幅 3D 视差（gaze）、水面四源多波干涉涟漪（pulses[4]）、正反双向拨动搓碟（离心流体剪切扭转 fluidTwist 与惯性滑行 coast），以及片尾唱针复位时针尖凝结「最后一滴」落水泛起金色圆环涟漪。
+4. 纯流体 Web Audio 海洋声景：
+   - 实时合成无嗡鸣、无干沙嘶声、无合成水珠感的真实近海声景（82Hz 高通去低频闷响、215Hz 去箱音、1550Hz 柔滑上限）：包含双波列远海呼吸涌浪、随潮峰与搓碟速度联动的重拍岸浪、近景纯流体水花泼溅回流、机械落针咔哒声与片尾清冽落水余韵，支持一键静音与键盘快捷键。`,
+      en: `Build an offline single-file interactive vinyl artwork named "A Record of Tides" using pure HTML + CSS + WebGL2 / GLSL + Canvas 2D + Web Audio API (zero external CDN dependencies):
+1. Antique Celestial Folio & Responsive Composition:
+   - Frame a deep Prussian-blue copperplate sea chart with botanical marine borders, sun/moon arcs, and coastal rocks. Use editorial left-copy / right-platter layout on desktop & tablet landscape, switching to upper-platter / lower-copy on phones & tablet portrait so the single-line title never overlaps the record.
+   - Surround the vinyl with an antiqued machined brass bezel featuring rotating anisotropic glint and 7 clickable outer lunar-phase astrolabe marks that smoothly seek the tonearm to the matching tide stage.
+2. WebGL2 Perspective 3D Waves & Seamless Rim Physics:
+   - Render a dense polar mesh (420×76+5) with true perspective projection, 5-tap directional self-shadowing, subsurface peacock-malachite translucency, kirazuri mica sheen, and an overhang cast-shadow pass.
+   - Retract breaking crests smoothly before ebb and taper non-breaking rim elevation to zero at r -> 1.0 to eliminate rim seams; reveal an engraved seabed star chart with constellations as waves subside.
+3. Rich Tactile Physics & Interactions:
+   - Support tonearm arc dragging, locked-groove endless peak-tide cruise, full-folio 3D gaze parallax, 4-source simultaneous water ripple interference (pulses[4]), clockwise/counter-clockwise vinyl scratching with fluid shear twist & coast momentum, and a final droplet falling from the lifted needle onto the center star chart.
+4. Pure-Fluid Web Audio Ocean Soundscape:
+   - Synthesize a clean, realistic coastal soundscape (82Hz HP, 215Hz anti-mud dip, 1550Hz silk LP—zero drone hum, zero static hiss, zero tonal blips): dual-train rolling ocean swell, dynamic shore-break crashes, close-up pure-fluid shore splashing, tactile mechanical needle clicks, and a crystalline final droplet chime.`,
+    },
+  },
   {
     id: 'prompt-lamp-of-stars',
     title: {
