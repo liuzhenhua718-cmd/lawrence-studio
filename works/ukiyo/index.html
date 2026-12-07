@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2d251d">
+  <meta name="description" content="一窗浮世 · UKIYO — BEYOND THE WINDOW。一扇日式原木圆窗，窗外四个由代码创造的浮世绘 2.5D 微观世界。">
+  <title>一窗浮世 · UKIYO — BEYOND THE WINDOW</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body data-state="window" data-world="kyoto">
+  <main class="exhibition" id="exhibition">
+    <!-- Live 2.5D Procedural Woodblock World Stage (continuous across 观窗 / 开窗 / 入画) -->
+    <div class="world-backdrop" id="world-backdrop">
+      <div class="stage" id="stage" data-world="kyoto"></div>
+    </div>
+
+    <!-- Full-Viewport Procedural WebGL2 Japanese Sand Wall, Hinoki Round Window & Sliding Shoji -->
+    <canvas class="window-canvas" id="window-canvas" aria-hidden="true"></canvas>
+
+    <!-- Invisible interactive hit-zones aligned precisely to Left & Right Sliding Shoji Panels -->
+    <div class="shoji-hit" id="shoji-left" role="slider" tabindex="0"
+         aria-label="向左或向右拖动左侧和纸木格开关圆窗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    <div class="shoji-hit" id="shoji-right" role="slider" tabindex="0"
+         aria-label="向右或向左拖动右侧和纸木格开关圆窗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+
+    <!-- Restrained Secondary Interior Accents: Ikenobo Seasonal Botanicals (bottom-left) & Hand-Blown Glass Furin (upper-right) -->
+    <div class="interior-accents" id="interior-accents" aria-hidden="true">
+      <div class="corner-still-life">
+        <canvas class="botanical-canvas" id="botanical-canvas" width="960" height="720" aria-hidden="true"></canvas>
+      </div>
+      <canvas class="furin-canvas" id="furin-canvas" width="320" height="520" aria-hidden="true"></canvas>
+    </div>
+
+    <!-- Left Wing: Brand Mark + Vertical Calligraphic Title + Carved Seal -->
+    <aside class="left-wing" id="left-wing">
+      <div class="brand-top" lang="en">
+        <span>LAWRENCE</span>
+        <span>STUDIO</span>
+        <i class="brand-dash" aria-hidden="true"></i>
+      </div>
+
+      <div class="title-stack">
+        <h1 class="vertical-title">一窗浮世</h1>
+        <span class="seal" id="world-seal" aria-hidden="true">雪</span>
+        <p class="en-subtitle" lang="en">
+          <span>UKIYO —</span>
+          <span>BEYOND</span>
+          <span>THE WINDOW</span>
+        </p>
+      </div>
+    </aside>
+
+    <!-- Right Wing: Top Utility Icons + Four Worlds Navigation + Collection Signature -->
+    <aside class="right-wing" id="right-wing">
+      <div class="top-tools">
+        <button class="icon-btn" id="audio-toggle" type="button" aria-pressed="false" title="环境声开关（默认静音）" aria-label="环境声开关">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+            <path class="sound-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.2 5.8a8.8 8.8 0 0 1 0 12.4"/>
+            <line class="sound-mute" x1="15.5" y1="9.5" x2="20.5" y2="14.5"/>
+            <line class="sound-mute" x1="20.5" y1="9.5" x2="15.5" y2="14.5"/>
+          </svg>
+        </button>
+        <span class="tool-dot" aria-hidden="true">·</span>
+        <button class="icon-btn" id="enter-toggle" type="button" title="入画 / 返回和室" aria-label="入画观看完整画卷">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="1.5"/>
+            <path d="M9 9h6v6H9z" opacity="0.55"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="world-nav" aria-label="选择浮世画卷">
+        <button type="button" class="nav-item" data-world="kyoto" aria-current="page">
+          <svg class="brush-mark" viewBox="0 0 24 28" width="18" height="22" aria-hidden="true">
+            <path d="M16 3 C6 6 4 21 15 25 C9 21 9 8 16 3 Z" fill="currentColor"/>
+          </svg>
+          <span class="nav-num">01</span>
+          <span class="nav-name">雪落京都</span>
+        </button>
+        <button type="button" class="nav-item" data-world="sakura">
+          <svg class="brush-mark" viewBox="0 0 24 28" width="18" height="22" aria-hidden="true">
+            <path d="M16 3 C6 6 4 21 15 25 C9 21 9 8 16 3 Z" fill="currentColor"/>
+          </svg>
+          <span class="nav-num">02</span>
+          <span class="nav-name">樱吹雪</span>
+        </button>
+        <button type="button" class="nav-item" data-world="autumn">
+          <svg class="brush-mark" viewBox="0 0 24 28" width="18" height="22" aria-hidden="true">
+            <path d="M16 3 C6 6 4 21 15 25 C9 21 9 8 16 3 Z" fill="currentColor"/>
+          </svg>
+          <span class="nav-num">03</span>
+          <span class="nav-name">枫月物语</span>
+        </button>
+        <button type="button" class="nav-item" data-world="wave">
+          <svg class="brush-mark" viewBox="0 0 24 28" width="18" height="22" aria-hidden="true">
+            <path d="M16 3 C6 6 4 21 15 25 C9 21 9 8 16 3 Z" fill="currentColor"/>
+          </svg>
+          <span class="nav-num">04</span>
+          <span class="nav-name">神奈川潮生</span>
+        </button>
+      </nav>
+
+      <footer class="collection-sig" lang="en">
+        <span class="sig-line">THE LIVING ART COLLECTION</span>
+        <span class="sig-vol"><i aria-hidden="true"></i>VOL. 02<i aria-hidden="true"></i></span>
+      </footer>
+    </aside>
+
+    <!-- Discreet Bottom Viewing-State Switcher (观窗 / 开窗 / 入画) -->
+    <div class="state-bar" id="state-bar" role="group" aria-label="观看方式">
+      <button type="button" class="state-pill" data-state-btn="window" aria-pressed="true">观窗</button>
+      <span class="state-sep" aria-hidden="true">·</span>
+      <button type="button" class="state-pill" data-state-btn="open" aria-pressed="false">开窗</button>
+      <span class="state-sep" aria-hidden="true">·</span>
+      <button type="button" class="state-pill" data-state-btn="enter" aria-pressed="false">入画</button>
+    </div>
+
+    <!-- Floating Return Plaque, Diorama Controls & Poetic Caption shown cleanly only in STATE 03 (入画) -->
+    <div class="immersion-hud" id="immersion-hud" aria-hidden="true">
+      <button type="button" class="return-btn" id="return-btn">← 返回和室</button>
+      <div class="immersion-tools" role="group" aria-label="画卷操作">
+        <button type="button" class="immersion-tool-btn" id="scroll-toggle" aria-pressed="false" title="空格键：暂停或继续画卷移动">驻足</button>
+        <span class="state-sep" aria-hidden="true">·</span>
+        <button type="button" class="immersion-tool-btn" id="gust-btn" title="唤起当季风物动效">唤风</button>
+        <span class="state-sep" aria-hidden="true">·</span>
+        <button type="button" class="immersion-tool-btn" id="reset-cam-btn" title="复位缩放与视角">复位</button>
+      </div>
+      <div class="immersion-bottom">
+        <div class="immersion-caption">
+          <span class="ic-title" id="ic-title">雪落京都</span>
+          <span class="ic-sep" aria-hidden="true">·</span>
+          <span class="ic-poetic" id="ic-poetic">雪落无声，灯火有人。</span>
+        </div>
+        <p class="immersion-hint" id="immersion-hint">轻点风物与水面 · 长按蓄风 · 滚轮细赏 · 右键微倾</p>
+      </div>
+    </div>
+
+    <!-- Ephemeral subtle toast for upcoming worlds or WebGL status -->
+    <div class="status-toast" id="status-toast" role="status" hidden></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,742 @@
+:root {
+  --ink-cream: #f2e5c9;
+  --ink-cream-soft: rgba(242, 229, 201, 0.86);
+  --ink-cream-faint: rgba(242, 229, 201, 0.74);
+  --vermilion: #c63d28;
+  --wall-bg: #2b2017;
+  --washi-enter-bg: #f1e8d4;
+  --serif-zh: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "Hiragino Mincho ProN", Georgia, serif;
+  --serif-en: "Cormorant Garamond", "Baskerville", "Times New Roman", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--wall-bg);
+  color: var(--ink-cream);
+  font-family: var(--serif-zh);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  touch-action: none;
+}
+
+body {
+  transition: background-color 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.is-instant,
+body.is-instant * {
+  transition: none !important;
+}
+
+body[data-state="enter"] {
+  background: var(--washi-enter-bg);
+}
+
+.exhibition {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  transition: background-color 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Live 2.5D WebGL World Stage positioned behind the round window aperture (pure GPU transform -> ZERO flash!) */
+.world-backdrop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  overflow: hidden;
+  transform-origin: center center;
+  will-change: transform, border-radius;
+  transition: box-shadow 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+
+body[data-state="enter"] .world-backdrop {
+  box-shadow:
+    0 0 0 1px rgba(214, 180, 118, 0.38),
+    0 0 0 5px rgba(24, 18, 13, 0.88),
+    0 0 0 6px rgba(214, 180, 118, 0.22),
+    0 24px 64px rgba(0, 0, 0, 0.52);
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+/* Full-viewport WebGL2 Sand Wall + Hinoki Round Window + Sliding Shoji Overlay */
+.window-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Interactive Shoji Drag Hit-Zones */
+.shoji-hit {
+  position: absolute;
+  z-index: 4;
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.shoji-hit:focus-visible {
+  box-shadow: inset 0 0 0 1px rgba(239, 225, 196, 0.55);
+}
+
+body[data-state="enter"] .shoji-hit {
+  pointer-events: none;
+}
+
+/* Secondary Interior Accents (Furin Wind Chime + Bottom-Left Winter Twig & Steaming Teacup) */
+.interior-accents {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-state="enter"] .interior-accents {
+  opacity: 0;
+  transform: scale(1.09);
+  pointer-events: none;
+}
+
+.furin-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 160px;
+  height: 260px;
+  pointer-events: none;
+}
+
+@media (max-width: 980px) {
+  .furin-canvas {
+    display: none;
+  }
+}
+
+.corner-still-life {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: clamp(340px, 34vw, 520px);
+  height: clamp(260px, 36vh, 390px);
+  pointer-events: none;
+}
+
+.botanical-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.teacup {
+  position: absolute;
+  left: 162px;
+  bottom: 14px;
+  opacity: 0.84;
+}
+
+.tea-steam {
+  animation: steamRise 5.2s ease-in-out infinite;
+}
+
+@keyframes steamRise {
+  0%, 100% { transform: translateY(0px) scaleX(1); opacity: 0.38; }
+  50% { transform: translateY(-5px) scaleX(1.08); opacity: 0.72; }
+}
+
+/* === Left Wing: Brand Mark + Vertical Title + Carved Vermilion Seal === */
+.left-wing {
+  position: absolute;
+  left: clamp(22px, 3.6vw, 56px);
+  top: clamp(22px, 4.2vh, 46px);
+  bottom: clamp(24px, 4.2vh, 46px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+  transition: opacity 0.55s ease, transform 0.65s ease;
+}
+
+body[data-state="enter"] .left-wing {
+  opacity: 0;
+  transform: translateX(-34px) scale(1.04);
+  pointer-events: none;
+}
+
+.brand-top {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--serif-en);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  line-height: 1.55;
+  color: var(--ink-cream-soft);
+}
+
+.brand-dash {
+  display: block;
+  width: 16px;
+  height: 1px;
+  margin-top: 12px;
+  background: rgba(239, 225, 196, 0.42);
+}
+
+.title-stack {
+  margin-top: clamp(18px, 4vh, 38px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.vertical-title {
+  writing-mode: vertical-rl;
+  font-family: "Kaiti SC", "STKaiti", "BiauKai", "Songti SC", "STSong", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(34px, 4.7vh, 48px);
+  letter-spacing: 0.24em;
+  line-height: 1;
+  color: var(--ink-cream);
+  text-shadow: 0 4px 20px rgba(10, 6, 4, 0.58);
+}
+
+.seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  margin-left: 6px;
+  font-size: 13px;
+  line-height: 1;
+  color: #f4ead6;
+  background:
+    radial-gradient(circle at 28% 24%, rgba(214, 76, 56, 0.94), rgba(146, 38, 28, 0.92) 72%, rgba(118, 28, 20, 0.95)),
+    rgba(158, 44, 32, 0.9);
+  border: 1px solid rgba(242, 198, 172, 0.38);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(92, 18, 12, 0.45),
+    inset -2px -2px 4px rgba(246, 222, 196, 0.14),
+    0 2px 9px rgba(12, 6, 4, 0.46);
+}
+
+.en-subtitle {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  font-family: var(--serif-en);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  line-height: 1.7;
+  color: var(--ink-cream-faint);
+}
+
+/* === Right Wing: Tools + 4-World Navigation + Collection Signature === */
+.right-wing {
+  position: absolute;
+  right: clamp(22px, 3.6vw, 56px);
+  top: clamp(22px, 4.2vh, 46px);
+  bottom: clamp(24px, 4.2vh, 46px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  transition: opacity 0.55s ease, transform 0.65s ease;
+}
+
+body[data-state="enter"] .right-wing {
+  opacity: 0;
+  transform: translateX(34px) scale(1.04);
+  pointer-events: none;
+}
+
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tool-dot {
+  color: var(--ink-cream-faint);
+  font-size: 12px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  color: var(--ink-cream-soft);
+  cursor: pointer;
+  border-radius: 50%;
+  transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.icon-btn:hover {
+  color: var(--ink-cream);
+  background: rgba(239, 225, 196, 0.08);
+}
+
+.icon-btn[aria-pressed="true"] .sound-mute {
+  display: none;
+}
+
+.icon-btn[aria-pressed="false"] .sound-waves {
+  display: none;
+}
+
+.world-nav {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 3.2vh, 30px);
+  align-items: flex-start;
+  min-width: 148px;
+}
+
+.nav-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 6px 24px;
+  background: transparent;
+  border: none;
+  color: var(--ink-cream-faint);
+  font-family: var(--serif-zh);
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.nav-item:hover {
+  color: var(--ink-cream-soft);
+}
+
+.nav-item[aria-current="page"] {
+  color: var(--ink-cream);
+}
+
+.nav-item .brush-mark {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-54%);
+  color: var(--vermilion);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.nav-item[aria-current="page"] .brush-mark {
+  opacity: 0.94;
+}
+
+.nav-num {
+  font-family: var(--serif-en);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+}
+
+.nav-name {
+  position: relative;
+  padding-bottom: 4px;
+}
+
+.nav-item[aria-current="page"] .nav-num {
+  color: #e6c688;
+  opacity: 0.98;
+}
+
+.nav-item[aria-current="page"] .nav-name::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(196, 62, 48, 0.88), rgba(226, 194, 132, 0.72));
+}
+
+.nav-item.is-upcoming {
+  opacity: 0.84;
+}
+
+.collection-sig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--serif-en);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: var(--ink-cream-faint);
+}
+
+.sig-vol {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sig-vol i {
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background: rgba(239, 225, 196, 0.28);
+}
+
+/* === Discreet Viewing State Switcher — Japanese Kuro-Urushi Wooden Plaque (黒漆木札) === */
+.state-bar {
+  position: absolute;
+  right: clamp(22px, 3.6vw, 56px);
+  bottom: clamp(78px, 11vh, 108px);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  background: linear-gradient(180deg, rgba(30, 22, 16, 0.80), rgba(18, 13, 9, 0.86));
+  border: 1px solid rgba(214, 180, 118, 0.34);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(214, 180, 118, 0.14),
+    inset 0 1px 0 rgba(246, 228, 190, 0.12),
+    0 6px 18px rgba(8, 5, 3, 0.44);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+body[data-state="enter"] .state-bar {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px);
+}
+
+.state-pill {
+  position: relative;
+  background: transparent;
+  border: none;
+  color: var(--ink-cream-faint);
+  font-family: var(--serif-zh);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  cursor: pointer;
+  padding: 2px 6px 4px;
+  transition: color 0.25s ease;
+}
+
+.state-pill:hover {
+  color: var(--ink-cream-soft);
+}
+
+.state-pill[aria-pressed="true"] {
+  color: #f6ead4;
+  text-shadow: 0 0 10px rgba(226, 188, 122, 0.34);
+}
+
+.state-pill[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4px;
+  height: 4px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #c84232;
+  box-shadow: 0 0 4px rgba(216, 86, 62, 0.55);
+}
+
+.state-sep {
+  color: rgba(214, 180, 118, 0.30);
+  font-size: 10px;
+}
+
+/* === STATE 03 (入画) Minimal HUD === */
+.immersion-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.42s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.42s;
+}
+
+body:not([data-state="enter"]) .immersion-hud * {
+  pointer-events: none !important;
+}
+
+body[data-state="enter"] .immersion-hud {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition: opacity 0.58s ease 0.36s, transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.32s, visibility 0s;
+}
+
+.return-btn {
+  position: absolute;
+  top: clamp(18px, 3.2vh, 32px);
+  left: clamp(18px, 3.2vw, 36px);
+  pointer-events: auto;
+  padding: 7px 15px;
+  background: rgba(244, 236, 218, 0.92);
+  border: 1px solid rgba(44, 36, 29, 0.34);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(176, 138, 76, 0.24), 0 4px 14px rgba(10, 7, 5, 0.24);
+  color: #2c241d;
+  font-family: var(--serif-zh);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+.return-btn:hover {
+  background: rgba(246, 239, 224, 0.96);
+  transform: translateX(-2px);
+}
+
+.immersion-tools {
+  position: absolute;
+  top: clamp(18px, 3.2vh, 32px);
+  right: clamp(18px, 3.2vw, 36px);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  background: linear-gradient(180deg, rgba(30, 22, 16, 0.86), rgba(18, 13, 9, 0.90));
+  border: 1px solid rgba(214, 180, 118, 0.34);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(214, 180, 118, 0.14), 0 6px 18px rgba(8, 5, 3, 0.42);
+  backdrop-filter: blur(8px);
+}
+
+.immersion-tool-btn {
+  position: relative;
+  background: transparent;
+  border: none;
+  color: rgba(244, 232, 206, 0.90);
+  font-family: var(--serif-zh);
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  padding: 2px 5px;
+  cursor: pointer;
+  transition: color 0.22s ease;
+}
+
+.immersion-tool-btn:hover {
+  color: #f8eed8;
+}
+
+.immersion-tool-btn[aria-pressed="true"] {
+  color: #e6c688;
+}
+
+.immersion-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(14px, 2.2vh, 22px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.immersion-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 18px;
+  background: linear-gradient(180deg, rgba(244, 236, 218, 0.95), rgba(235, 224, 200, 0.94));
+  border: 1px solid rgba(44, 36, 29, 0.30);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(176, 138, 76, 0.22), 0 4px 14px rgba(10, 7, 5, 0.22);
+  color: #2c241d;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  backdrop-filter: blur(6px);
+}
+
+.immersion-hint {
+  margin: 0;
+  padding: 3px 13px;
+  background: rgba(244, 236, 218, 0.88);
+  border: 1px solid rgba(44, 36, 29, 0.18);
+  border-radius: 2px;
+  font-family: var(--serif-zh);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  color: rgba(46, 37, 28, 0.84);
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(10, 7, 5, 0.14);
+  transition: opacity 0.8s ease;
+}
+
+.immersion-hint.is-faded {
+  opacity: 0;
+}
+
+.ic-sep {
+  opacity: 0.45;
+}
+
+/* Ephemeral Toast */
+.status-toast {
+  position: absolute;
+  left: 50%;
+  top: clamp(18px, 3.5vh, 30px);
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 7px 16px;
+  background: rgba(22, 16, 12, 0.82);
+  border: 1px solid rgba(239, 225, 196, 0.22);
+  border-radius: 999px;
+  color: var(--ink-cream);
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  backdrop-filter: blur(8px);
+}
+
+/* === Responsive Mobile Adaptation (keeps circular window huge & centered) === */
+@media (max-width: 820px) {
+  .left-wing {
+    left: 18px;
+    right: 18px;
+    top: 14px;
+    bottom: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand-top {
+    display: none;
+  }
+
+  .title-stack {
+    margin-top: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .vertical-title {
+    writing-mode: horizontal-tb;
+    font-size: 20px;
+    letter-spacing: 0.2em;
+  }
+
+  .seal {
+    margin-left: 0;
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+  }
+
+  .en-subtitle {
+    display: none;
+  }
+
+  .right-wing {
+    left: 14px;
+    right: 14px;
+    top: 14px;
+    bottom: 68px;
+    pointer-events: none;
+  }
+
+  .top-tools {
+    pointer-events: auto;
+  }
+
+  .world-nav {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-width: auto;
+    pointer-events: auto;
+  }
+
+  .nav-item {
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 4px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    gap: 3px;
+    white-space: nowrap;
+  }
+
+  .nav-item .brush-mark {
+    display: none;
+  }
+
+  .nav-num {
+    font-size: 10px;
+    line-height: 1;
+  }
+
+  .collection-sig,
+  .corner-still-life,
+  .furin {
+    display: none;
+  }
+
+  .state-bar {
+    left: 50%;
+    right: auto;
+    bottom: 16px;
+    transform: translateX(-50%);
+  }
+
+  body[data-state="enter"] .state-bar {
+    transform: translate(-50%, 14px);
+  }
+}

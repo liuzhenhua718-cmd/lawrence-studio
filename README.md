@@ -11,7 +11,8 @@
 - `works/gallery/`：`ORIENTAL SCROLL · 东方纸上画卷` 独立静态副本
 - `works/lamp-of-stars/`：`A LAMP FULL OF STARS · 一盏装着宇宙的灯` 单文件交互艺术装置
 - `works/record-of-tides/`：`A RECORD OF TIDES · 潮汐唱片` 单文件 WebGL2 3D 潮汐黑胶艺术装置
-- `assets/`：封面图与实录视频（`microcosm-showcase-30s.mp4`、`lamp-of-stars-showcase.mp4`、`oriental-scroll-showcase.mp4`、`record-of-tides-showcase.mp4`）
+- `works/ukiyo/`：`UKIYO · 一窗浮世` 黑漆和室圆窗与四个纯代码 2.5D 浮世绘交互世界
+- `assets/`：封面图与实录视频（`microcosm-showcase-30s.mp4`、`lamp-of-stars-showcase.mp4`、`oriental-scroll-showcase.mp4`、`record-of-tides-showcase.mp4`、`ukiyo-showcase.mp4`）
 
 ## 本地预览
 

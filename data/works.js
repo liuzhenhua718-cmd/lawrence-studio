@@ -210,6 +210,17 @@ export const works = [
     image: './assets/record-of-tides-card.webp',
     imageAlt: { zh: '潮汐唱片满潮瞬间，立体浮世绘巨浪与白沫从古籍星图黑胶中涌起', en: 'A Record of Tides at peak tide with 3D sculpted waves and breaking foam rising from an engraved celestial vinyl' },
   },
+  {
+    title: { zh: 'UKIYO · 一窗浮世', en: 'UKIYO · Beyond the Window' },
+    description: {
+      zh: '一扇黑漆和室原木圆窗，窗外四个 100% 纯代码绘成的浮世绘 2.5D 微观世界。推开透光和纸障子，一键从观窗丝滑入画，在雪落京都、樱吹雪、枫月物语与神奈川潮生之间拨云见景、放灯、召萤、唤风，并聆听程序化风铃与四季声景。',
+      en: 'A hinoki round window inside a Kuro-Urushi washitsu framing four 100% procedural 2.5D Ukiyo-e worlds. Slide open the washi shoji, glide seamlessly into Kyoto snow, Sakura valley, Autumn moon, and Kanagawa tides to part Rimpa clouds, float lanterns, summon fireflies, and stir waves with procedural Web Audio.',
+    },
+    tags: ['Three.js', 'WebGL2 / GLSL', 'Procedural Ukiyo-e', 'Web Audio'],
+    previewUrl: './works/ukiyo/',
+    image: './assets/ukiyo-card.webp',
+    imageAlt: { zh: '一窗浮世开窗瞬间，透过日式原木圆窗望见神奈川巨浪、夫婦岩与江户硝子风铃', en: 'UKIYO Beyond the Window with the shoji open onto Kanagawa waves, Meoto Iwa rocks, and a hand-blown glass furin chime' },
+  },
 ];
 
 export const showcases = [
@@ -267,6 +278,20 @@ export const showcases = [
     fallbackVideoUrl: './assets/record-of-tides-showcase.mp4',
     poster: './assets/record-of-tides-video.webp',
     playLabel: { zh: '播放 33 秒实录', en: 'Play 33s Showcase' },
+    portrait: false,
+  },
+  {
+    id: 'ukiyo',
+    tabLabel: { zh: '05 · 一窗浮世', en: '05 · UKIYO' },
+    title: { zh: '一窗浮世 · 60fps 丝滑交互实录', en: 'UKIYO · 60fps Silk-Smooth Showcase' },
+    description: {
+      zh: '100% 站点原生风铃与四季声景实录：推开和纸障子、观窗丝滑入画、拨开琳派金霞见五重塔、京都运河放水灯、秋庭驻足定格与怒涛一镜归室合障。',
+      en: 'A 57s 60fps capture with 100% procedural site audio: sliding shoji open, zero-flash Enter-Mode unfold, parting Rimpa clouds over Sakura Valley, floating Kyoto canal lanterns, Autumn freeze-frame, and a seamless return-to-window finale.',
+    },
+    videoUrl: './assets/ukiyo-showcase.mp4',
+    fallbackVideoUrl: './assets/ukiyo-showcase.mp4',
+    poster: './assets/ukiyo-video.webp',
+    playLabel: { zh: '播放 57 秒实录', en: 'Play 57s Showcase' },
     portrait: false,
   },
 ];
