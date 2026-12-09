@@ -61,7 +61,7 @@ export const i18n = {
     },
     footer: {
       title: '开源与联系',
-      license: '作品集网页与 Microcosm 均采用 MIT 开源许可。',
+      license: '© 2026 Lawrence · 保留所有权利，未经书面授权禁止复制、嵌入或商用。',
       pending: '待更新',
     },
     modal: {
@@ -136,7 +136,7 @@ export const i18n = {
     },
     footer: {
       title: 'Open Source & Contact',
-      license: 'Portfolio and Project Microcosm are open-sourced under the MIT License.',
+      license: '© 2026 Lawrence · All Rights Reserved. Unauthorized copying, framing, or commercial use is prohibited.',
       pending: 'Soon',
     },
     modal: {
