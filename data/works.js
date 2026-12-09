@@ -221,6 +221,17 @@ export const works = [
     image: './assets/ukiyo-card.webp',
     imageAlt: { zh: '一窗浮世开窗瞬间，透过日式原木圆窗望见神奈川巨浪、夫婦岩与江户硝子风铃', en: 'UKIYO Beyond the Window with the shoji open onto Kanagawa waves, Meoto Iwa rocks, and a hand-blown glass furin chime' },
   },
+  {
+    title: { zh: 'THE BORROWED LIGHT · 借光的月亮', en: 'THE BORROWED LIGHT · 借光的月亮' },
+    description: {
+      zh: '悬浮于银河深空的 4.6MB 单文件 3D 神话立体书。围绕底边物理阅读架轴实现 0°–65° 俯仰调节与四层模切纸景折展，完整演算从暗月渡脊、食既超新星爆发与震震余波、到生光钻戒与照岸归卷的日全食宇宙史诗。',
+      en: 'A 4.6MB single-file 3D mythological pop-up codex floating in deep space. Features a 0°–65° physical lectern pitch axis, 4-layer folding paper relief, interactive ocean ripples and observatory lantern, and a full solar-eclipse arc from supernova shockwaves and seismic aftershocks to the Diamond Ring finale.',
+    },
+    tags: ['Three.js', 'WebGL2 / GLSL', 'Single-File', '3D Pop-Up'],
+    previewUrl: './works/borrowed-light/',
+    image: './assets/borrowed-light-card.webp',
+    imageAlt: { zh: '借光的月亮生光瞬间，蓝金立体书上暗月绽放钻石环耀斑，照亮海龙巨浪与崖顶观测台', en: 'The Borrowed Light at Third Contact with a luminous Diamond Ring eclipse illuminating the 3D sea dragon and cliffside observatory' },
+  },
 ];
 
 export const showcases = [
@@ -294,6 +305,20 @@ export const showcases = [
     playLabel: { zh: '播放 57 秒实录', en: 'Play 57s Showcase' },
     portrait: false,
   },
+  {
+    id: 'borrowed-light',
+    tabLabel: { zh: '06 · 借光的月亮', en: '06 · The Borrowed Light' },
+    title: { zh: '借光的月亮 · 60fps 交互与宇宙纵深实录', en: 'The Borrowed Light · 60fps Interactive Capture' },
+    description: {
+      zh: '零文字叠加、零后期特效的 60fps 实录：360° 宇宙纵深拖拽缩放、食既超新星爆发与地震余波、微距海面涟漪与观测台暖灯、0°–65° 阅读架物理仰角滑块与纸景折展，搭配真实鼠标交互声与宇宙冲击波音效。',
+      en: 'A 54s 60fps live capture with tactile mouse & supernova shockwave audio: 360° deep-space zoom, totality supernova & seismic aftershocks, macro ocean ripples and lantern, 0°–65° lectern pitch slider, and pop-up paper folding.',
+    },
+    videoUrl: './assets/borrowed-light-showcase.mp4',
+    fallbackVideoUrl: './assets/borrowed-light-showcase.mp4',
+    poster: './assets/borrowed-light-video.webp',
+    playLabel: { zh: '播放 54 秒实录', en: 'Play 54s Showcase' },
+    portrait: false,
+  },
 ];
 
 export const showcase = showcases[0];
@@ -353,6 +378,42 @@ export const skills = [
 ];
 
 export const prompts = [
+  {
+    id: 'prompt-borrowed-light',
+    title: {
+      zh: '借光的月亮 · The Borrowed Light 提示词',
+      en: 'The Borrowed Light · 3D Mythological Eclipse Book Prompt',
+    },
+    subtitle: {
+      zh: '4.6MB 单文件 Three.js + 自定义 GLSL 3D 神话立体书：物理阅读架俯仰（0°–65°）、四层纸景折展、超新星爆发与地震余波及宇宙纵深变焦',
+      en: 'Single-file Three.js + GLSL 3D pop-up codex featuring physical lectern pitch (0°–65°), 4-layer paper relief, supernova shockwaves & seismic aftershocks, and deep-cosmos zoom',
+    },
+    tags: ['Three.js', 'WebGL2 / GLSL', 'Single-File', '3D Pop-Up'],
+    prompt: {
+      zh: `用纯 HTML + CSS + Three.js + 自定义 GLSL 着色器（单个独立 HTML 文件，零 Unity / 零 UE / 零外部模型贴图，双击浏览器即可离线运行）构建悬浮于深空的 3D 神话立体书《借光的月亮 · The Borrowed Light》：
+1. 美术基调与宇宙纵深：
+   - 中世纪手抄本《宇宙志》× 神圣教堂明暗对比，主色调为深靛蓝（Lapis）、做旧 24K 金箔与象牙星光。
+   - 程序化多层银河星云、视差星场、带光环行星与环绕书本的雕花黄铜浑天仪星环；滚轮支持从 0.7× 宇宙全景直潜至 1.6× 书页微距。
+   - 左页为 3D 浮雕海龙与蓝金浪涌，右页为悬崖圆顶观测台，书脊上方悬浮带小行星碎石环的暗月与烈日。
+2. 物理姿态与交互机制：
+   - 阅读架物理俯仰（Pitch）：以书本近端底边（X 轴）为物理旋转支点，提供 0°–65° 黄铜仰角滑块（默认 35°），锁定 0° Yaw/Roll 对称，确保书页与内部四层立体纸景刚体随动、零穿模。
+   - 支持「收纸景 / 展纸景」平滑折展、左键 360° 拖拽环看、滚轮无级变焦；点击海面触发发光同心波纹，点击崖顶观测台点亮暖金灯火。
+3. 核心日全食演出序列与超新星余波：
+   - 时间轴驱动完整天文叙事：静卷 → 暗月离槽渡脊 → 食既（自动触发超新星爆裂）→ 全食日冕 → 生光（钻石环耀斑）→ 复光与照岸 → 归卷复原。
+   - 自定义 GLSL 实现 54 束等离子光矛、双棱镜横向镜头耀斑、外扩冲击波扫过书页，并叠加 0.36s / 0.78s 两道延迟震颤余波与镜头微震，稳定 60fps 零控制台报错。`,
+      en: `Build a standalone offline single-file 3D mythological pop-up codex named "The Borrowed Light" using pure HTML + CSS + Three.js + custom GLSL shaders (zero Unity/UE, zero external models or textures):
+1. Sacred Aesthetic & Deep Cosmos:
+   - Medieval "Cosmographia" illuminated manuscript meets chiaroscuro sacred architecture in deep lapis indigo, burnished 24k gold leaf, and ivory starlight.
+   - Procedural multi-layer Milky Way nebula, parallax starfield, ringed planets, and engraved brass armillary rings encircling the floating book; wheel zoom spans smoothly from 0.7× deep cosmos to 1.6× page macro.
+   - Left page sculpts a 3D sea dragon and sapphire waves; right page holds a cliffside domed observatory; an asteroid-ringed dark moon and blazing sun hover above the spine.
+2. Physical Lectern Pitch & Tactile Interactions:
+   - Pivot the entire book around its near bottom edge (X-axis) via a 0°–65° brass pitch slider (default 35°) with locked 0° Yaw/Roll symmetry so all 4 pop-up relief layers stay rigid with zero clipping.
+   - Support smooth paper fold/unfold, 360° orbit drag, infinite zoom, clicking the ocean for glowing concentric ripples, and clicking the observatory to kindle its warm lantern.
+3. Solar Eclipse Timeline & Supernova Aftershocks:
+   - Animate the full celestial arc: Quiet Folio → Approach → Second Contact (automatic Supernova burst) → Totality Corona → Third Contact (Diamond Ring) → Shore Illuminated → Return to the Mold.
+   - Render 54 GLSL plasma spears, anamorphic dual-prism flares, page-sweeping shockwaves, and dual delayed seismic tremors (0.36s & 0.78s) at a clean 60fps with zero console errors.`,
+    },
+  },
   {
     id: 'prompt-record-of-tides',
     title: {
