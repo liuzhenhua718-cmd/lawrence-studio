@@ -7,8 +7,8 @@ import {
   createNoirPropMaterial,
   createRainMaterial,
   createLightningBoltMaterial,
-} from '../shaders.js?v=65';
-import { createSpatialRelightMaterial } from '../spatial_reconstruct.js?v=65';
+} from '../shaders.js?v=67';
+import { createSpatialRelightMaterial } from '../spatial_reconstruct.js?v=67';
 
 /**
  * ACT I — THE CITY ABOVE (1936 Penthouse Skyscraper Detective Office)

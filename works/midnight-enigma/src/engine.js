@@ -2,7 +2,7 @@ import * as THREE from '../vendor/three.module.js';
 import {
   loadSpatialActPack,
   createSpatialRelightMaterial,
-} from './spatial_reconstruct.js?v=65';
+} from './spatial_reconstruct.js?v=67';
 import {
   createCameraProjectionMaterial,
   createFeatheredPropMaterial,
@@ -18,7 +18,7 @@ import {
   createLightningBoltMaterial,
   RAIN_LENS_GLSL,
   updateRainLensDrops,
-} from './shaders.js?v=65';
+} from './shaders.js?v=67';
 import {
   createArtDecoBladeSign,
   createElevatedDecoBridge,
@@ -30,8 +30,8 @@ import {
 } from './clues.js';
 import { NoirAudioEngine } from './audio.js?v=65';
 import { DecoReticleCursor } from './cursor.js?v=65';
-import { buildAct1Scene } from './acts/act1_office.js?v=65';
-import { buildAct4Scene } from './acts/act4_club.js?v=65';
+import { buildAct1Scene } from './acts/act1_office.js?v=67';
+import { buildAct4Scene } from './acts/act4_club.js?v=67';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -637,16 +637,16 @@ export class MidnightEnigmaEngine {
           col += dot(outerGlow, LUMA) * vec3(1.0, 0.28, 0.095) * (0.022 * uHalationBoost);
           col += vec3(0.035, 0.056, 0.10) * uLightning;
 
-          // 4. Taper the midnight-navy toe to black and roll off bright channels together.
+          // 4. Gentle filmlike shadow-detail lift (keeps moody Dark Deco contrast while revealing curtains, moldings & masonry)
           col = max(col, vec3(0.0));
           float luma = dot(col, LUMA);
-          float toe = smoothstep(0.0, 0.13, luma);
-          col *= mix(0.74, 1.0, toe);
-          col = mix(col, luma * vec3(0.55, 0.82, 1.48), (1.0 - toe) * 0.23);
+          float shadowMask = 1.0 - smoothstep(0.0, 0.28, luma);
+          col = col * mix(1.0, 1.30, shadowMask) + vec3(0.013, 0.016, 0.023) * shadowMask * smoothstep(0.002, 0.04, luma);
+          col = mix(col, luma * vec3(0.72, 0.88, 1.24), shadowMask * 0.10);
           col = filmShoulder(col);
 
-          // 5. Theatrical anamorphic lens vignette & subtle 35mm film grain
-          float vig = 1.0 - smoothstep(0.26, 0.78, dist2 * 1.45) * 0.34;
+          // 5. Restrained anamorphic lens vignette & subtle 35mm film grain (preserves edge curtains & wall relief)
+          float vig = 1.0 - smoothstep(0.38, 0.92, dist2 * 1.32) * 0.16;
           col *= vig;
           float grain = hash21(gl_FragCoord.xy + fract(uTime * 14.0) * 19.0) - 0.5;
           col += grain * 0.012 * smoothstep(0.006, 0.12, luma);
@@ -2828,7 +2828,7 @@ export class MidnightEnigmaEngine {
     a1.moteMat.uniforms.uTime.value = t;
     if (a1.officeFrameMat) {
       a1.officeFrameMat.uniforms.uTime.value = t;
-      a1.officeFrameMat.uniforms.uLightLevel.value = this.deskLampOff ? 0.56 : 1.0;
+      a1.officeFrameMat.uniforms.uLightLevel.value = this.deskLampOff ? 0.62 : 1.16;
       a1.officeFrameMat.uniforms.uLightning.value = this.lightningFlash;
     }
     if (a1.lightningGlowMat) {

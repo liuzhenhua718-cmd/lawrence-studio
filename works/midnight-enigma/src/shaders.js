@@ -963,13 +963,13 @@ export function createVelvetCurtainMaterial() {
       varying float vFold;
       void main() {
         float ridge = clamp(vFold * 3.2 + 0.52, 0.0, 1.0);
-        vec3 deepCrimson = vec3(0.11, 0.025, 0.038);
-        vec3 midCrimson = vec3(0.44, 0.145, 0.18); // #70262E
-        vec3 litRim = vec3(0.68, 0.28, 0.24);
+        vec3 deepCrimson = vec3(0.16, 0.042, 0.058);
+        vec3 midCrimson = vec3(0.48, 0.165, 0.20); // #70262E
+        vec3 litRim = vec3(0.72, 0.31, 0.26);
         vec3 col = mix(deepCrimson, midCrimson, smoothstep(0.1, 0.85, ridge));
         col += litRim * pow(ridge, 3.0) * 0.25;
         // Vertical vignette (darker near ceiling & hem)
-        col *= smoothstep(0.0, 0.15, vUv.y) * smoothstep(1.0, 0.72, vUv.y) * 0.8 + 0.2;
+        col *= smoothstep(0.0, 0.15, vUv.y) * smoothstep(1.0, 0.72, vUv.y) * 0.70 + 0.30;
         // Respond to hall sconces & stage spotlight
         float centerSpot = exp(-pow((vUv.x - 0.5) * 2.8, 2.0)) * uStageSpot;
         col *= mix(0.16, 1.0, uHallLight) + centerSpot * 0.95;

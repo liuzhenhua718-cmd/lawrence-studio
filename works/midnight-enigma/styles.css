@@ -81,8 +81,8 @@ body {
   pointer-events: none;
   z-index: 4;
   background:
-    radial-gradient(ellipse 78% 72% at 50% 48%, transparent 50%, rgba(6, 10, 18, 0.54) 100%),
-    linear-gradient(180deg, rgba(8, 13, 24, 0.42) 0%, transparent 18%, transparent 84%, rgba(6, 10, 18, 0.56) 100%);
+    radial-gradient(ellipse 84% 78% at 50% 48%, transparent 58%, rgba(6, 10, 18, 0.22) 100%),
+    linear-gradient(180deg, rgba(8, 13, 24, 0.16) 0%, transparent 15%, transparent 86%, rgba(6, 10, 18, 0.24) 100%);
 }
 
 .noir-grain {

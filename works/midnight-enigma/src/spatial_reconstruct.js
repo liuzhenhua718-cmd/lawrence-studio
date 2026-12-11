@@ -469,7 +469,7 @@ export function createSpatialRelightMaterial({
   isBackgroundFill = false,
   fogColor = new THREE.Color('#081020'),
   sceneMode = 0, // 0=Act3 Flashlight, 1=Act1 Skyline, 2=Act2 Avenue, 3=Act4 Club
-  ambientDarken = 0.34,
+  ambientDarken = 0.22,
 }) {
   const emptyTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
   emptyTex.needsUpdate = true;
