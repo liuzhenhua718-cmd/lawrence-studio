@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script data-ls-guard="1">(function(s){try{(0,eval)(decodeURIComponent(escape(atob(s))))}catch(e){throw e}})("KCgpID0+IHsKICBjb25zdCBhbGxvdyA9IFsibGl1emhlbmh1YTcxOC1jbWQuZ2l0aHViLmlvIiwgImxvY2FsaG9zdCIsICIxMjcuMC4wLjEiLCAiWzo6MV0iXTsKICBjb25zdCBwcm90b09rID0gbG9jYXRpb24ucHJvdG9jb2wgPT09ICJodHRwczoiIHx8IGxvY2F0aW9uLnByb3RvY29sID09PSAiaHR0cDoiOwogIGNvbnN0IGhvc3RPayA9IGFsbG93LmluY2x1ZGVzKGxvY2F0aW9uLmhvc3RuYW1lKTsKICBsZXQgZnJhbWVPayA9IHRydWU7CiAgaWYgKHdpbmRvdy50b3AgIT09IHdpbmRvdy5zZWxmKSB7CiAgICB0cnkgeyBmcmFtZU9rID0gd2luZG93LnRvcC5sb2NhdGlvbi5vcmlnaW4gPT09IGxvY2F0aW9uLm9yaWdpbjsgfSBjYXRjaCB7IGZyYW1lT2sgPSBmYWxzZTsgfQogIH0KICBpZiAoIXByb3RvT2sgfHwgIWhvc3RPayB8fCAhZnJhbWVPaykgewogICAgdHJ5IHsgd2luZG93LnN0b3AoKTsgfSBjYXRjaCB7fQogICAgY29uc3QgcmVuZGVyQmxvY2sgPSAoKSA9PiB7CiAgICAgIGRvY3VtZW50LmRvY3VtZW50RWxlbWVudC5pbm5lckhUTUwgPSAiPGhlYWQ+PG1ldGEgY2hhcnNldD11dGYtOD48dGl0bGU+VW5hdXRob3JpemVkIMK3IExhd3JlbmNlIFN0dWRpbzwvdGl0bGU+PHN0eWxlPmh0bWwsYm9keXttYXJnaW46MDtoZWlnaHQ6MTAwJTtkaXNwbGF5OmdyaWQhaW1wb3J0YW50O3BsYWNlLWl0ZW1zOmNlbnRlcjtiYWNrZ3JvdW5kOiMwNzBkMTg7Y29sb3I6I2U4ZDM5YTtmb250LWZhbWlseTpHZW9yZ2lhLHNlcmlmO3RleHQtYWxpZ246Y2VudGVyfXB7Y29sb3I6IzlmYjJjMjtmb250LXNpemU6MTRweDttYXJnaW4tdG9wOjhweH08L3N0eWxlPjwvaGVhZD48Ym9keT48ZGl2PjxoMj7CqSAyMDI2IExhd3JlbmNlIFN0dWRpbyDCtyDmnKrnu4/mjojmnYPnpoHmraLov5DooYzmiJbltYzlhaU8L2gyPjxwPlRoaXMgaW50ZXJhY3RpdmUgYXJ0d29yayBpcyBhdXRob3JpemVkIGV4Y2x1c2l2ZWx5IGZvciBMYXdyZW5jZSBTdHVkaW8uPC9wPjwvZGl2PjwvYm9keT4iOwogICAgfTsKICAgIHJlbmRlckJsb2NrKCk7CiAgICBkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCJET01Db250ZW50TG9hZGVkIiwgcmVuZGVyQmxvY2spOwogICAgdGhyb3cgbmV3IEVycm9yKCJMYXdyZW5jZSBTdHVkaW86IFVuYXV0aG9yaXplZCBvcmlnaW4iKTsKICB9CiAgY29uc3Qgc3QgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCJzdHlsZSIpOwogIHN0LnRleHRDb250ZW50ID0gImh0bWwsYm9keSxjYW52YXN7LXdlYmtpdC11c2VyLXNlbGVjdDpub25lIWltcG9ydGFudDt1c2VyLXNlbGVjdDpub25lIWltcG9ydGFudDstd2Via2l0LXRvdWNoLWNhbGxvdXQ6bm9uZSFpbXBvcnRhbnR9IjsKICBkb2N1bWVudC5oZWFkLmFwcGVuZENoaWxkKHN0KTsKICBbImNvbnRleHRtZW51IiwgImNvcHkiLCAiY3V0IiwgImRyYWdzdGFydCJdLmZvckVhY2goZXYgPT4gewogICAgZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcihldiwgZSA9PiBlLnByZXZlbnREZWZhdWx0KCksIHsgcGFzc2l2ZTogZmFsc2UgfSk7CiAgfSk7CiAgZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcigia2V5ZG93biIsIGUgPT4gewogICAgY29uc3QgayA9IChlLmtleSB8fCAiIikudG9VcHBlckNhc2UoKTsKICAgIGNvbnN0IG1vZCA9IGUuY3RybEtleSB8fCBlLm1ldGFLZXk7CiAgICBpZiAoayA9PT0gIkYxMiIgfHwgKG1vZCAmJiAoayA9PT0gIlUiIHx8IGsgPT09ICJTIiB8fCBrID09PSAiQyIgfHwgayA9PT0gIkEiKSkgfHwgKG1vZCAmJiBlLnNoaWZ0S2V5ICYmIFsiSSIsIkoiLCJDIl0uaW5jbHVkZXMoaykpKSB7CiAgICAgIGUucHJldmVudERlZmF1bHQoKTsKICAgIH0KICB9KTsKfSkoKTs=");</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MIDNIGHT ENIGMA · LAWRENCE STUDIO</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080F20'/%3E%3Cpolygon points='16,4 28,16 16,28 4,16' fill='none' stroke='%23C5A36C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2370262E'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Josefin+Sans:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=65" />
+  </head>
+  <body>
+    <div id="stage-loader" aria-hidden="true">
+      <div class="loader-mark">LAWRENCE STUDIO</div>
+      <div class="loader-bar"></div>
+    </div>
+
+    <div id="stage-shell">
+      <canvas id="cinema-stage" aria-label="Midnight Enigma interactive 1936 New York Dark Deco film"></canvas>
+    </div>
+
+    <div id="aperture-veil" aria-hidden="true"></div>
+    <div id="breath-fog-layer" aria-hidden="true">
+      <div class="morse-transmission">-- . .-. -.-. . .-. &nbsp;·&nbsp; 00:00</div>
+    </div>
+    <div class="noir-vignette" aria-hidden="true"></div>
+    <div class="noir-grain" aria-hidden="true"></div>
+
+    <div class="deco-frame" aria-hidden="true">
+      <span class="deco-corner tl"></span>
+      <span class="deco-corner tr"></span>
+      <span class="deco-corner bl"></span>
+      <span class="deco-corner br"></span>
+    </div>
+
+    <!-- Opening Cinema Title Card (Act I: Calm Midnight Sky Pocket) -->
+    <section id="opening-title" aria-label="Title">
+      <h1 class="cover-wordmark cover-title">MIDNIGHT ENIGMA</h1>
+      <div class="cover-rule" aria-hidden="true"></div>
+      <p class="cover-subtitle">New York, 1936 · Lawrence Studio</p>
+    </section>
+
+    <!-- Closing Cinema Title Card (Act IV: Revealed after Gramophone Blackout & Spotlight) -->
+    <section id="finale-title" aria-label="Closing Title">
+      <h2 class="finale-wordmark">MIDNIGHT ENIGMA</h2>
+      <div class="cover-rule" aria-hidden="true"></div>
+      <p class="finale-tagline">Every shadow hides a story.</p>
+      <p class="finale-studio">LAWRENCE STUDIO</p>
+      <div class="finale-actions">
+        <button id="inspect-dossier-btn" class="hud-btn hud-btn-primary" type="button">Inspect Dossier</button>
+        <button id="replay-btn" class="hud-btn" type="button">Return Above</button>
+      </div>
+    </section>
+
+    <!-- Bar-Free Corner Header (Hidden at p = 0, revealed gently once camera moves) -->
+    <header id="hud-header" inert>
+      <button id="brand-home" class="brand-anchor" type="button">LAWRENCE STUDIO</button>
+      <div class="hud-controls">
+        <a id="v4-qa-link" class="hud-btn" href="act3_v4.html?debug=1" hidden>
+          <span class="ctrl-label">V4 Spatial QA</span>
+        </a>
+        <button id="act-tool-btn" class="hud-btn hud-btn-tool" type="button" hidden>
+          <span id="act-tool-label" class="ctrl-label">Tool</span>
+        </button>
+        <div id="pocket-watch" class="hud-watch" aria-label="1936 Pocket Watch">
+          <span class="watch-dot" aria-hidden="true"></span>
+          <span id="pocket-watch-time">--:--</span>
+        </div>
+        <button id="sound-toggle" class="hud-btn" type="button" aria-pressed="false">
+          <span class="ctrl-label">Jazz Off</span>
+        </button>
+        <button id="reset-journey" class="hud-btn" type="button">
+          <span class="ctrl-label">Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Silent 4-Act Geometric Depth Rail -->
+    <nav id="act-rail" aria-label="Scene navigation">
+      <button class="rail-dot is-active" type="button" data-act="1" data-jump-p="0.00" data-title="I · THE CITY ABOVE" aria-label="The City Above"></button>
+      <button class="rail-dot" type="button" data-act="2" data-jump-p="0.28" data-title="II · RAIN AVENUE" aria-label="The Rain-Soaked City"></button>
+      <button class="rail-dot" type="button" data-act="3" data-jump-p="0.62" data-title="III · MERCER ALLEY" aria-label="The Red Door"></button>
+      <button class="rail-dot" type="button" data-act="4" data-jump-p="0.90" data-title="IV · MIDNIGHT CLUB" aria-label="The Midnight Club"></button>
+    </nav>
+
+    <div id="clue-status" role="status" aria-live="polite"></div>
+    <div id="diegetic-whisper" aria-live="polite"></div>
+    <div id="act-stinger" aria-live="polite" aria-hidden="true">
+      <span class="stinger-rule"></span>
+      <span id="act-stinger-title" class="stinger-title"></span>
+      <span id="act-stinger-sub" class="stinger-sub"></span>
+    </div>
+
+    <!-- Bottom Diegetic Kraft-Paper Case Folder & Red-String Evidence Board -->
+    <aside id="case-folder" aria-label="Detective Case File">
+      <button id="case-folder-tab" type="button">
+        <span>CASE FILE · 1936</span>
+        <span id="case-folder-count">0 / 5</span>
+      </button>
+      <div class="case-folder-body">
+        <div class="case-folder-hint">
+          <span>Click any two pinned clues to tie a crimson deduction thread</span>
+          <button id="deduce-truth-btn" class="case-deduce-btn" type="button" hidden>Stamp Deduction</button>
+        </div>
+        <svg id="red-string-svg" viewBox="0 0 600 72" aria-hidden="true"></svg>
+        <div id="case-evidence-grid"></div>
+      </div>
+    </aside>
+
+    <!-- Tactile 1936 Crimson-Sealed Letter Dialog (Act I Desk — Lamp-Held Translucent Watermark!) -->
+    <dialog id="letter-dialog" class="noir-sheet" aria-labelledby="letter-heading">
+      <div id="letter-parchment" class="sheet-inner letter-interactive">
+        <h2 id="letter-heading" class="sheet-title">Manhattan, November 14, 1936</h2>
+        <p class="sheet-body">
+          The brass clock over Mercer Street strikes twelve tonight. Walk past The Velvet Hour and turn where the
+          rain runs deepest between the brick walls.
+        </p>
+        <p class="sheet-body">
+          Carry a beam for the damp masonry. Behind the crimson door, silence the record player before you read what
+          waits on the stage.
+        </p>
+        <div id="letter-watermark" class="letter-watermark" aria-live="polite">
+          <span class="watermark-tag">Lemon-juice cipher under lamp light</span>
+          <strong>Door tumbler: 3 - 9 - 6 · Spin shellac backwards</strong>
+        </div>
+        <p class="letter-lamp-tip">Move cursor across the paper to hold it to the brass banker's lamp</p>
+        <div class="sheet-seal" aria-hidden="true">M</div>
+        <button class="sheet-close" type="button" data-close-dialog>Fold Letter</button>
+      </div>
+    </dialog>
+
+    <!-- 1936 Philco Vacuum-Tube Car Radio Dialog (Act II Parked Black Sedan!) -->
+    <dialog id="radio-dialog" class="noir-sheet noir-brass-modal" aria-labelledby="radio-heading">
+      <div class="brass-inner">
+        <div class="brass-header">
+          <h2 id="radio-heading" class="brass-title">1936 Philco Police Band</h2>
+          <div id="magic-eye" class="magic-eye" aria-label="Tuning Eye"></div>
+        </div>
+        <div class="radio-dial-readout">
+          <span id="radio-freq-val">720</span> <small>kHz</small>
+        </div>
+        <input id="radio-tuner" class="radio-slider" type="range" min="540" max="1600" step="2" value="720" aria-label="Radio Frequency" />
+        <div class="radio-ticks"><span>540</span><span>750</span><span>936 NYPD</span><span>1200</span><span>1600</span></div>
+        <p id="radio-transcript" class="radio-transcript">Static hiss. Tune slowly toward the midnight dispatch band.</p>
+        <button class="brass-close" type="button" data-close-dialog>Step Back to Curb</button>
+      </div>
+    </dialog>
+
+    <!-- 1936 3-Wheel Brushed-Brass Art Deco Tumbler Lock Dialog (Act III Crimson Door!) -->
+    <dialog id="lock-dialog" class="noir-sheet noir-brass-modal" aria-labelledby="lock-heading">
+      <div class="brass-inner">
+        <h2 id="lock-heading" class="brass-title">Mercer Alley Brass Deadbolt</h2>
+        <p class="brass-sub">Check the lamp-held letter or sweep the alley wall under Red Lens.</p>
+        <div class="tumbler-row">
+          <button class="tumbler-wheel" type="button" data-wheel="0">0</button>
+          <button class="tumbler-wheel" type="button" data-wheel="1">0</button>
+          <button class="tumbler-wheel" type="button" data-wheel="2">0</button>
+        </div>
+        <p id="lock-status" class="radio-transcript">Click brass wheels to dial the 3-digit code.</p>
+        <div class="dossier-actions">
+          <button id="lock-bypass-btn" class="brass-close brass-alt" type="button">Force Latch</button>
+          <button class="brass-close" type="button" data-close-dialog>Step Back</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Stage Case Dossier Dialog (Act IV Finale - Personalized User Investigation Dossier!) -->
+    <dialog id="dossier-dialog" class="noir-sheet" aria-labelledby="dossier-heading">
+      <div class="sheet-inner">
+        <h2 id="dossier-heading" class="sheet-title">Subject: The One Who Kept Looking</h2>
+        <p id="dossier-summary" class="sheet-body">
+          Beneath Manhattan's gilded towers, every alibi leaves a trace in wet limestone and brass.
+        </p>
+        <div id="dossier-log-box" class="dossier-log"></div>
+        <p id="dossier-verdict" class="dossier-verdict"></p>
+        <div class="sheet-seal" aria-hidden="true">M</div>
+        <div class="dossier-actions">
+          <button id="answer-phone-btn" class="sheet-close sheet-phone-btn" type="button">Answer Ringing Phone</button>
+          <button class="sheet-close" type="button" data-close-dialog>Close Dossier</button>
+        </div>
+        <p id="phone-transcript" class="phone-line" aria-live="polite"></p>
+      </div>
+    </dialog>
+
+    <main id="scroll-track" aria-hidden="true"></main>
+
+    <script type="module" src="src/engine.js?v=66"></script>
+  </body>
+</html>

@@ -1,0 +1,1245 @@
+:root {
+  --midnight: #080F20;
+  --charcoal: #090D14;
+  --steel: #20354C;
+  --slate: #536679;
+  --tungsten: #C5A36C;
+  --ink-ivory: #EFE5CE;
+  --ink-muted: #C8BDA6;
+  --crimson: #70262E;
+  --crimson-lit: #9C353F;
+  --paper: #EAE0C9;
+  --paper-ink: #181410;
+
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-ui: 'Josefin Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --text-heading: clamp(1.35rem, min(2.2vw, 3.2dvh), 2rem);
+  --text-body: clamp(0.95rem, min(1.05vw, 1.8dvh), 1.08rem);
+  --text-sm: 0.875rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background-color: var(--midnight);
+  color: var(--ink-ivory);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(197, 163, 108, 0.35) var(--charcoal);
+}
+
+/* Tall continuous 4-Act scroll track driving the Three.js PerspectiveCamera */
+#scroll-track {
+  position: relative;
+  width: 100%;
+  height: 820vh;
+  pointer-events: none;
+}
+
+#stage-shell {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--midnight);
+  z-index: 1;
+}
+
+#cinema-stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Seamless atmospheric aperture veil strictly for window-dive & doorway threshold passes */
+#aperture-veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* Subtle 35mm Archival Noir Vignette & Print Grain */
+.noir-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background:
+    radial-gradient(ellipse 78% 72% at 50% 48%, transparent 50%, rgba(6, 10, 18, 0.54) 100%),
+    linear-gradient(180deg, rgba(8, 13, 24, 0.42) 0%, transparent 18%, transparent 84%, rgba(6, 10, 18, 0.56) 100%);
+}
+
+.noir-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+/* Hairline Art Deco 35mm Viewfinder Corner Frame Marks */
+.deco-frame {
+  position: fixed;
+  inset: clamp(14px, 2vw, 28px);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.deco-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-color: rgba(197, 163, 108, 0.36);
+  border-style: solid;
+  border-width: 0;
+}
+
+.deco-corner.tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.deco-corner.tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.deco-corner.bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.deco-corner.br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* Monumental Opening Cover Title (Act I Calm Sky Pocket) */
+#opening-title {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: clamp(3.2rem, 8.8dvh, 6.8rem);
+  pointer-events: none;
+  z-index: 7;
+  will-change: transform, opacity;
+}
+
+.cover-wordmark {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, min(6.4vw, 10.2dvh), 6.0rem);
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  line-height: 1.04;
+  color: var(--ink-ivory);
+  text-align: center;
+  position: relative;
+  padding: 0.22em 0.55em;
+}
+
+.cover-wordmark::before {
+  content: '';
+  position: absolute;
+  inset: -45% -25%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(8, 15, 32, 0.76) 0%, rgba(8, 15, 32, 0.38) 58%, transparent 100%);
+}
+
+.cover-rule {
+  width: clamp(92px, 14vw, 196px);
+  height: 1px;
+  margin-top: clamp(0.55rem, 1.3dvh, 1.05rem);
+  background: linear-gradient(90deg, transparent, rgba(197, 163, 108, 0.78), transparent);
+}
+
+.cover-subtitle {
+  margin-top: clamp(0.6rem, 1.4dvh, 1.1rem);
+  font-family: var(--font-ui);
+  font-weight: 300;
+  font-size: var(--text-body);
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: var(--ink-ivory);
+  position: relative;
+  padding: 0.2em 0.9em;
+}
+
+.cover-subtitle::before {
+  content: '';
+  position: absolute;
+  inset: -60% -25%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(8, 15, 32, 0.80) 0%, rgba(8, 15, 32, 0.44) 60%, transparent 100%);
+}
+
+/* Act IV Engraved Art Deco Closing Title Card (Reveals after Gramophone Blackout & Spotlight!) */
+#finale-title {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: clamp(4.2rem, 11.5dvh, 8.2rem);
+  z-index: 9;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#finale-title.is-active {
+  pointer-events: auto;
+}
+
+.finale-wordmark {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.2rem, min(5.6vw, 9.2dvh), 5.2rem);
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  color: var(--ink-ivory);
+  text-align: center;
+  position: relative;
+  padding: 0.15em 0.5em;
+}
+
+.finale-wordmark::before {
+  content: '';
+  position: absolute;
+  inset: -50% -30%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(6, 10, 18, 0.88) 0%, rgba(6, 10, 18, 0.45) 60%, transparent 100%);
+}
+
+.finale-tagline {
+  margin-top: 0.8rem;
+  font-family: var(--font-ui);
+  font-weight: 300;
+  font-size: var(--text-heading);
+  letter-spacing: 0.12em;
+  color: var(--ink-ivory);
+  position: relative;
+  padding: 0.18em 0.8em;
+}
+
+.finale-tagline::before {
+  content: '';
+  position: absolute;
+  inset: -55% -25%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(6, 10, 18, 0.86) 0%, transparent 100%);
+}
+
+.finale-studio {
+  margin-top: 1.05rem;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: var(--tungsten);
+  background: rgba(6, 10, 18, 0.72);
+  padding: 0.3rem 0.9rem;
+}
+
+.finale-actions {
+  margin-top: 1.65rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+/* Minimal Bar-Free Corner Header — Hidden at p = 0 */
+#hud-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(22px, 3vw, 38px) clamp(26px, 3.6vw, 48px) 0;
+  z-index: 12;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), visibility 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#hud-header.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.brand-anchor {
+  pointer-events: auto;
+  background: rgba(8, 15, 32, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(197, 163, 108, 0.34);
+  box-shadow: inset 0 1px 0 rgba(239, 229, 206, 0.08), 0 8px 24px rgba(4, 7, 15, 0.36);
+  color: var(--ink-ivory);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  padding: 0.52rem 1.05rem;
+  cursor: pointer;
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brand-anchor:hover,
+.brand-anchor:focus-visible {
+  border-color: var(--tungsten);
+  background: rgba(12, 22, 44, 0.90);
+  box-shadow: inset 0 1px 0 rgba(239, 229, 206, 0.16), 0 0 16px rgba(197, 163, 108, 0.14);
+  outline: none;
+}
+
+.hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  background: rgba(8, 15, 32, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(197, 163, 108, 0.36);
+  box-shadow: inset 0 1px 0 rgba(239, 229, 206, 0.08), 0 6px 20px rgba(4, 7, 15, 0.32);
+  color: var(--ink-ivory);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  padding: 0.5rem 1.0rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hud-btn:hover,
+.hud-btn:focus-visible {
+  border-color: var(--tungsten);
+  background: rgba(16, 28, 52, 0.92);
+  box-shadow: inset 0 1px 0 rgba(239, 229, 206, 0.16), 0 0 16px rgba(197, 163, 108, 0.16);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.hud-btn-primary {
+  background: rgba(112, 38, 46, 0.88);
+  border-color: rgba(197, 163, 108, 0.64);
+}
+
+.hud-btn-primary:hover,
+.hud-btn-primary:focus-visible {
+  background: rgba(140, 44, 54, 0.96);
+  border-color: var(--ink-ivory);
+}
+
+/* Silent 4-Act Geometric Art Deco Depth Rail */
+#act-rail {
+  position: fixed;
+  right: clamp(22px, 2.8vw, 40px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.05rem;
+  z-index: 10;
+}
+
+#act-rail::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, rgba(197, 163, 108, 0.24) 18%, rgba(197, 163, 108, 0.24) 82%, transparent);
+  pointer-events: none;
+}
+
+.rail-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  background: rgba(8, 15, 32, 0.88);
+  border: 1px solid rgba(197, 163, 108, 0.48);
+  transform: rotate(45deg);
+  cursor: pointer;
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rail-dot::after {
+  content: attr(data-title);
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-45deg) translateX(6px);
+  transform-origin: right center;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: var(--ink-ivory);
+  background: rgba(8, 15, 32, 0.88);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(197, 163, 108, 0.38);
+  padding: 3px 9px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rail-dot:hover::after,
+.rail-dot:focus-visible::after {
+  opacity: 1;
+  transform: translateY(-50%) rotate(-45deg) translateX(0);
+}
+
+.rail-dot:hover,
+.rail-dot:focus-visible {
+  border-color: var(--ink-ivory);
+  transform: rotate(45deg) scale(1.25);
+  box-shadow: 0 0 10px rgba(197, 163, 108, 0.32);
+  outline: none;
+}
+
+.rail-dot.is-active {
+  background: var(--crimson-lit);
+  border-color: var(--tungsten);
+  transform: rotate(45deg) scale(1.28);
+  box-shadow: 0 0 12px rgba(186, 48, 60, 0.55);
+}
+
+/* Diegetic Interaction Whisper & Clue Status */
+#diegetic-whisper {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(26px, 4.2dvh, 48px);
+  transform: translateX(-50%) translateY(8px);
+  z-index: 10;
+  pointer-events: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: var(--ink-ivory);
+  background: rgba(8, 15, 32, 0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(197, 163, 108, 0.38);
+  box-shadow: inset 0 1px 0 rgba(239, 229, 206, 0.08), 0 10px 28px rgba(4, 7, 15, 0.45);
+  padding: 0.48rem 1.15rem;
+  opacity: 0;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#diegetic-whisper.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#clue-status {
+  position: fixed;
+  left: clamp(26px, 3.6vw, 48px);
+  bottom: clamp(26px, 4.2dvh, 48px);
+  z-index: 10;
+  pointer-events: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  letter-spacing: 0.1em;
+  color: var(--ink-ivory);
+  background: rgba(8, 15, 32, 0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-left: 2px solid var(--crimson-lit);
+  box-shadow: 0 8px 24px rgba(4, 7, 15, 0.42);
+  padding: 0.4rem 0.9rem;
+  opacity: 0;
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#clue-status.is-visible {
+  opacity: 1;
+}
+
+/* Tactile 1936 Linen Letter & Case Dossier Native Modals */
+dialog.noir-sheet {
+  margin: auto;
+  max-width: min(560px, 90vw);
+  background: var(--paper);
+  color: var(--paper-ink);
+  border: 1px solid var(--tungsten);
+  padding: 0;
+  box-shadow: 0 28px 90px rgba(4, 7, 14, 0.85);
+}
+
+dialog.noir-sheet::backdrop {
+  background: rgba(6, 10, 18, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.sheet-inner {
+  margin: 12px;
+  border: 1px solid rgba(24, 20, 16, 0.32);
+  padding: clamp(1.5rem, 4vw, 2.4rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.sheet-title {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--paper-ink);
+}
+
+.sheet-body {
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: 1.65;
+  color: #2A231B;
+}
+
+.sheet-seal {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--crimson);
+  border: 2px solid #4A141A;
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  display: grid;
+  place-items: center;
+  align-self: flex-end;
+}
+
+.sheet-close {
+  align-self: flex-start;
+  background: var(--midnight);
+  color: var(--ink-ivory);
+  border: 1px solid var(--tungsten);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  letter-spacing: 0.1em;
+  padding: 0.5rem 1.15rem;
+  cursor: pointer;
+}
+
+.sheet-close:hover,
+.sheet-close:focus-visible {
+  background: var(--crimson);
+  outline: none;
+}
+
+/* Clean Cinema Loader */
+#stage-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: var(--charcoal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#stage-loader.is-loaded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-mark {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.4vw, 1.75rem);
+  letter-spacing: 0.32em;
+  color: var(--ink-ivory);
+}
+
+.loader-bar {
+  width: 140px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--tungsten), transparent);
+}
+
+/* Bespoke 1936 Art Deco Optical Reticle & Concentric Ripple Canvas */
+#reticle-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 30;
+}
+
+#deco-reticle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 31;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+  will-change: transform;
+}
+
+#deco-reticle.is-visible {
+  opacity: 1;
+}
+
+#deco-reticle.is-over-ui .reticle-ring {
+  width: 22px;
+  height: 22px;
+  left: -11px;
+  top: -11px;
+  border-color: rgba(197, 163, 108, 0.26);
+}
+
+#deco-reticle.is-over-ui .reticle-diamond {
+  background: rgba(197, 163, 108, 0.55);
+  transform: rotate(45deg) scale(0.9);
+}
+
+#deco-reticle.is-over-ui .reticle-tag {
+  opacity: 0 !important;
+}
+
+.reticle-ring {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  left: -13px;
+  top: -13px;
+  border-radius: 50%;
+  border: 1px solid rgba(197, 163, 108, 0.34);
+  transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1), height 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 180ms cubic-bezier(0.22, 1, 0.36, 1), top 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reticle-diamond {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  left: -2px;
+  top: -2px;
+  background: rgba(197, 163, 108, 0.65);
+  transform: rotate(45deg);
+  transition: background-color 180ms ease-out, transform 180ms ease-out;
+}
+
+#deco-reticle.is-action .reticle-ring {
+  width: 52px;
+  height: 52px;
+  left: -26px;
+  top: -26px;
+  border-color: rgba(186, 48, 60, 0.92);
+}
+
+#deco-reticle.is-action .reticle-diamond {
+  background: #D43B48;
+  transform: rotate(45deg) scale(1.3);
+}
+
+#deco-reticle.is-flashlight .reticle-ring {
+  width: 44px;
+  height: 44px;
+  left: -22px;
+  top: -22px;
+  border-color: rgba(236, 202, 134, 0.72);
+}
+
+.reticle-tag {
+  position: absolute;
+  left: 24px;
+  top: -9px;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--ink-ivory);
+  background: rgba(8, 15, 32, 0.85);
+  border: 1px solid rgba(186, 48, 60, 0.72);
+  padding: 2px 7px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+}
+
+.reticle-tag.has-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (max-width: 640px) {
+  .cover-wordmark,
+  .finale-wordmark {
+    letter-spacing: 0.14em;
+    text-indent: 0.14em;
+    font-size: clamp(1.9rem, 9.2vw, 2.8rem);
+  }
+
+  .cover-subtitle {
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+    font-size: 0.875rem;
+  }
+
+  #hud-header {
+    padding: 14px 12px 0;
+    gap: 0.4rem;
+  }
+
+  .brand-anchor {
+    letter-spacing: 0.1em;
+    font-size: 0.75rem;
+    padding: 0.42rem 0.62rem;
+    white-space: nowrap;
+  }
+
+  .hud-controls {
+    gap: 0.35rem;
+  }
+
+  .hud-btn {
+    font-size: 0.75rem;
+    padding: 0.42rem 0.58rem;
+    white-space: nowrap;
+  }
+
+  #act-rail {
+    right: 12px;
+  }
+
+  #clue-status {
+    left: 14px;
+    bottom: 76px;
+  }
+}
+
+/* Act I Breath-Fog Morse Window Condensation */
+#breath-fog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at var(--fog-x, 50%) var(--fog-y, 45%), rgba(160, 190, 220, 0.24) 0%, rgba(16, 28, 48, 0.08) 28%, transparent 52%);
+  transition: opacity 0.6s ease;
+}
+#breath-fog-layer.is-active { opacity: 1; }
+.morse-transmission {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(0.85rem, 1.4vw, 1.15rem);
+  letter-spacing: 0.34em;
+  color: rgba(235, 206, 152, 0.88);
+  text-shadow: 0 0 18px rgba(197, 163, 108, 0.55);
+  margin-top: 8vh;
+}
+
+/* Top-right Real-Time Brass Pocket Watch */
+[hidden] {
+  display: none !important;
+}
+
+.hud-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.45rem 0.78rem;
+  border: 1px solid rgba(197, 163, 108, 0.36);
+  background: rgba(8, 15, 32, 0.72);
+  color: var(--tungsten);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+}
+.hud-watch .watch-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tungsten);
+}
+.hud-watch.is-midnight {
+  border-color: var(--crimson-lit);
+  color: #f0b59c;
+}
+.hud-watch.is-midnight .watch-dot {
+  background: var(--crimson-lit);
+  box-shadow: 0 0 8px var(--crimson-lit);
+}
+
+/* Bottom Diegetic Kraft-Paper Case Folder & Red-String Evidence Board */
+#case-folder {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 16;
+  width: min(620px, 92vw);
+  transform: translateX(-50%) translateY(calc(100% - 34px));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+#case-folder.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+#case-folder.is-open {
+  transform: translateX(-50%) translateY(0);
+}
+#case-folder-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.48rem 1.05rem;
+  background: rgba(24, 19, 15, 0.94);
+  border: 1px solid rgba(197, 163, 108, 0.42);
+  border-bottom: none;
+  color: var(--tungsten);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+}
+#case-folder-count {
+  color: #e4747e;
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+.case-folder-body {
+  background: rgba(20, 16, 13, 0.95);
+  border: 1px solid rgba(197, 163, 108, 0.42);
+  border-bottom: none;
+  padding: 12px 16px 16px;
+  box-shadow: 0 -18px 42px rgba(0, 0, 0, 0.68);
+}
+#red-string-svg {
+  width: 100%;
+  height: 44px;
+  display: block;
+  margin-bottom: 8px;
+}
+#case-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+.evidence-pin {
+  background: rgba(8, 15, 32, 0.74);
+  border: 1px solid rgba(142, 31, 42, 0.58);
+  padding: 8px 10px;
+}
+.evidence-pin strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--tungsten);
+  margin-bottom: 3px;
+}
+.evidence-pin span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+/* Personalized User Dossier Styling inside #dossier-dialog */
+.dossier-stamp {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  color: #8e1f2a;
+  margin-bottom: 0.4rem;
+}
+.dossier-log {
+  margin: 0.85rem 0;
+  padding: 0.75rem 0.9rem;
+  background: rgba(24, 20, 16, 0.08);
+  border-left: 2px solid #8e1f2a;
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: #241c15;
+  text-align: left;
+}
+.dossier-verdict {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.16em;
+  color: #70262e;
+  margin-bottom: 0.75rem;
+}
+.dossier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.sheet-phone-btn {
+  background: #70262e !important;
+  color: #efe5ce !important;
+  border-color: #70262e !important;
+}
+.phone-line {
+  margin-top: 0.75rem;
+  font-style: italic;
+  font-size: 0.88rem;
+  color: #5b1b22;
+  min-height: 1.2em;
+}
+
+/* Contextual Period Tool Button in HUD */
+.hud-btn-tool {
+  border-color: rgba(197, 163, 108, 0.62);
+  color: #f3d7a0;
+}
+.hud-btn-tool.is-crimson {
+  background: rgba(128, 26, 36, 0.88);
+  border-color: #e4747e;
+  color: #ffe8d6;
+}
+
+/* Interactive Lamp-Held Letter Watermark */
+.letter-interactive {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(
+    circle 150px at var(--lamp-x, 50%) var(--lamp-y, 50%),
+    rgba(255, 224, 152, 0.55),
+    rgba(226, 212, 184, 0) 72%
+  );
+}
+.letter-watermark {
+  padding: 0.7rem 0.85rem;
+  border: 1px dashed rgba(142, 31, 42, 0.35);
+  background: rgba(142, 31, 42, 0.05);
+  color: #7c1c26;
+  opacity: 0.08;
+  transition: opacity 0.35s ease;
+  text-align: center;
+}
+.letter-watermark.is-revealed {
+  opacity: 0.96;
+}
+.letter-watermark .watermark-tag {
+  display: block;
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  margin-bottom: 0.25rem;
+}
+.letter-watermark strong {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.16em;
+}
+.letter-lamp-tip {
+  font-size: 0.74rem;
+  font-style: italic;
+  color: #5a4834;
+  text-align: center;
+}
+
+/* 1936 Brass Modals (Philco Car Radio & Art Deco Tumbler Lock) */
+dialog.noir-brass-modal {
+  background: #0d121d;
+  color: #efe5ce;
+  border: 1px solid rgba(197, 163, 108, 0.68);
+  max-width: min(460px, 90vw);
+}
+.brass-inner {
+  margin: 10px;
+  border: 1px solid rgba(197, 163, 108, 0.32);
+  padding: 1.45rem 1.65rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: center;
+}
+.brass-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.brass-badge {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  color: var(--tungsten);
+}
+.brass-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.16em;
+  color: #f3e6cc;
+}
+.brass-sub {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+.magic-eye {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2a4234 30%, #101b16 75%);
+  border: 1px solid rgba(197, 163, 108, 0.55);
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.magic-eye.is-locked {
+  background: radial-gradient(circle, #9ff2b8 20%, #3aa865 65%, #163e28 100%);
+  box-shadow: 0 0 14px rgba(104, 218, 146, 0.85);
+}
+.radio-dial-readout {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.85rem;
+  letter-spacing: 0.14em;
+  color: #f3d19c;
+}
+.radio-dial-readout small {
+  font-size: var(--text-sm);
+  color: var(--tungsten);
+}
+.radio-slider {
+  width: 100%;
+  accent-color: #c5a36c;
+  cursor: pointer;
+}
+.radio-ticks {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: rgba(197, 163, 108, 0.82);
+}
+.radio-transcript {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  background: rgba(6, 10, 18, 0.82);
+  border-left: 2px solid #8e1f2a;
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: #e4d9c4;
+  text-align: left;
+  min-height: 3.1em;
+}
+.tumbler-row {
+  display: flex;
+  gap: 1rem;
+  margin: 0.35rem 0;
+}
+.tumbler-wheel {
+  width: 66px;
+  height: 82px;
+  background: linear-gradient(180deg, #1b1610 0%, #3a2e1e 48%, #c5a36c 50%, #322719 54%, #15110d 100%);
+  border: 1px solid #c5a36c;
+  color: #fff3d6;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.85rem;
+  cursor: pointer;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.75);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tumbler-wheel:hover {
+  border-color: #ffe3a8;
+  transform: translateY(-1px);
+}
+.tumbler-wheel.is-unlocked {
+  border-color: #7ee0a2;
+  box-shadow: 0 0 16px rgba(126, 224, 162, 0.35);
+}
+.brass-close {
+  background: rgba(112, 38, 46, 0.88);
+  border: 1px solid rgba(197, 163, 108, 0.65);
+  color: #f3e6cc;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  padding: 0.55rem 1.2rem;
+  cursor: pointer;
+}
+.brass-close.brass-alt {
+  background: rgba(18, 26, 42, 0.88);
+}
+
+/* Interactive Red-String Pinning inside Case Folder */
+.case-folder-hint {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: rgba(216, 204, 180, 0.75);
+  margin-bottom: 6px;
+}
+.case-deduce-btn {
+  background: #7c1c26;
+  border: 1px solid #c5a36c;
+  color: #f3e6cc;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  padding: 0.28rem 0.75rem;
+  cursor: pointer;
+}
+.evidence-pin {
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+}
+.evidence-pin:hover {
+  border-color: var(--tungsten);
+  transform: translateY(-1px);
+}
+.evidence-pin.is-selected {
+  border-color: #ff9c8a;
+  background: rgba(120, 26, 36, 0.45);
+}
+
+/* Minimal 1936 Theatrical Chapter Transition Stinger */
+#act-stinger {
+  position: fixed;
+  left: 50%;
+  top: 15%;
+  transform: translate(-50%, -10px);
+  z-index: 12;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.42rem;
+  opacity: 0;
+  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#act-stinger::before {
+  content: '';
+  position: absolute;
+  inset: -28px -72px;
+  background: radial-gradient(closest-side, rgba(6, 10, 22, 0.68), rgba(6, 10, 22, 0) 100%);
+  z-index: -1;
+}
+#act-stinger.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.stinger-rule {
+  width: 68px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--tungsten), transparent);
+}
+.stinger-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+  letter-spacing: 0.28em;
+  color: var(--ink-ivory);
+  white-space: nowrap;
+}
+.stinger-sub {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  color: var(--tungsten);
+}
+
+/* Soft Feathered Optical Contrast Veil & Kinetic Settle (nano-banana-parallax & gemini-frontend-design) */
+#opening-title::before,
+#finale-title::before {
+  content: '';
+  position: absolute;
+  inset: -44px -72px;
+  background: radial-gradient(closest-side, rgba(6, 11, 24, 0.56), rgba(6, 11, 24, 0) 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+.cover-title {
+  animation: deco-settle 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes deco-settle {
+  from {
+    letter-spacing: 0.26em;
+    opacity: 0.72;
+  }
+  to {
+    letter-spacing: 0.18em;
+    opacity: 1;
+  }
+}
+
+/* Responsive Mobile Portrait Polish (390x844 zero overflow) */
+@media (max-width: 640px) {
+  #hud-header {
+    padding: 14px 14px;
+    gap: 0.45rem;
+  }
+  .brand-anchor {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    padding: 0.42rem 0.65rem;
+  }
+  .hud-controls {
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .hud-btn,
+  .hud-watch {
+    font-size: 0.72rem;
+    padding: 0.38rem 0.62rem;
+  }
+  #act-rail {
+    right: 12px;
+  }
+  #case-folder {
+    width: 96vw;
+  }
+  #case-evidence-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

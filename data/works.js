@@ -232,6 +232,17 @@ export const works = [
     image: './assets/borrowed-light-card.webp',
     imageAlt: { zh: '借光的月亮生光瞬间，蓝金立体书上暗月绽放钻石环耀斑，照亮海龙巨浪与崖顶观测台', en: 'The Borrowed Light at Third Contact with a luminous Diamond Ring eclipse illuminating the 3D sea dragon and cliffside observatory' },
   },
+  {
+    title: { zh: 'MIDNIGHT ENIGMA · 午夜迷踪', en: 'MIDNIGHT ENIGMA · 1936 Spatial Noir' },
+    description: {
+      zh: '1936 年纽约 Dark Deco 四幕空间重建交互电影。基于 Depth Anything 3 深度估计与法线泊松重建，一镜穿越顶楼事务所、暴雨曼哈顿大道、梅瑟巷手电重光照与午夜爵士俱乐部；涵盖多分支闪电、台灯密信水印、车载警用频段、3D 柱廊转场、红滤镜隐形密文、3-9-6 铜锁推门与留声机三段熄灯聚光灯终幕。',
+      en: 'A 4-act 1936 New York Dark Deco interactive spatial film built with Depth Anything 3 metric depth, normal-guided Poisson reconstruction, and custom GLSL relighting. Glide from a penthouse office through rain-soaked Manhattan, a flashlight-lit brick alley with a 3D crimson door, into The Midnight Club with red-string deduction and a three-tier blackout spotlight finale.',
+    },
+    tags: ['Three.js', 'WebGL2 / GLSL', 'Depth Anything 3', 'Web Audio'],
+    previewUrl: './works/midnight-enigma/',
+    image: './assets/midnight-enigma-card.webp',
+    imageAlt: { zh: '午夜迷踪第一幕顶楼事务所，多分支闪电劈开 1936 曼哈顿天际线与侦探剪影', en: 'Midnight Enigma Act I penthouse overlooking 1936 Manhattan as forked lightning splits the storm sky behind the detective' },
+  },
 ];
 
 export const showcases = [
@@ -319,6 +330,20 @@ export const showcases = [
     playLabel: { zh: '播放 54 秒实录', en: 'Play 54s Showcase' },
     portrait: false,
   },
+  {
+    id: 'midnight-enigma',
+    tabLabel: { zh: '07 · 午夜迷踪', en: '07 · Midnight Enigma' },
+    title: { zh: '午夜迷踪 · 60fps 全四幕无缝闭环交互实录', en: 'Midnight Enigma · 60fps 4-Act Loop Showcase' },
+    description: {
+      zh: '纯环境雨雷声与真实交互点击音效的 60fps 一镜到底：0.55 秒闪电劈开主标题、顶楼大幅左右 3D 视差横扫、密信显影与破窗入雨夜、3D 柱廊转场、手电红光扫墙显密文、密码锁推朱红门与留声机三段熄灯，最终点击 Return Above 超光速倒穿四幕无缝回片头。',
+      en: 'A 63s 60fps one-take capture with pure rain/thunder ambience and tactile click foley: 0.55s forked lightning hook, sweeping penthouse 3D parallax, UV watermark letter, window dive into Rain Avenue, fluted column wipe, flashlight & red-lens alley clues, brass deadbolt crimson door, blackout spotlight finale, and a hyperspace Return Above seamless loop.',
+    },
+    videoUrl: './assets/midnight-enigma-showcase.mp4',
+    fallbackVideoUrl: './assets/midnight-enigma-showcase.mp4',
+    poster: './assets/midnight-enigma-video.webp',
+    playLabel: { zh: '播放 63 秒实录', en: 'Play 63s Showcase' },
+    portrait: false,
+  },
 ];
 
 export const showcase = showcases[0];
@@ -378,6 +403,36 @@ export const skills = [
 ];
 
 export const prompts = [
+  {
+    id: 'prompt-midnight-enigma',
+    title: {
+      zh: '午夜迷踪 · MIDNIGHT ENIGMA 提示词',
+      en: 'MIDNIGHT ENIGMA · 1936 Spatial Noir Interactive Film Prompt',
+    },
+    subtitle: {
+      zh: 'Three.js + Depth Anything 3 + 法线泊松空间重建 + 自定义 GLSL 实时重光照四幕 1936 Dark Deco 侦探交互电影',
+      en: '4-act 1936 New York Dark Deco interactive spatial web film combining Depth Anything 3 metric depth, normal-guided Poisson meshes, and real-time GLSL relighting',
+    },
+    tags: ['Three.js', 'WebGL2 / GLSL', 'Depth Anything 3', 'Web Audio'],
+    prompt: {
+      zh: `用 Three.js + WebGL2 / GLSL + 空间深度/法线重建管线（Depth Anything 3 线性深度 + 法线引导泊松优化 + 深度不连续切分与背景补全）+ Web Audio API 构建四幕 1936 纽约 Dark Deco 侦探交互电影网页《午夜迷踪 · MIDNIGHT ENIGMA》：
+1. 四幕连续滚动透视摄影机与空间转场：
+   - 第一幕顶楼事务所：3D 重建曼哈顿 Art Deco 天际线与扫射探照灯，鼠标大幅左右视差分层；支持点夜空触发多分支分形闪电、关台灯显现摩天楼秘密灯塔、开蜡封信件手电照出隐形水印、拉动百叶窗，向下滚动直接破窗冲入雨夜。
+   - 第二幕雨夜曼哈顿大道：镜头雨滴折射（Rain-on-Lens）、湿沥青反射涟漪、点击 1936 老爷车调谐 936 kHz 警用波段、点亮爵士霓虹招牌；滚至转角触发 3D 槽纹 Art Deco 石柱遮挡横切（Scissor Wipe）进入第三幕。
+   - 第三幕梅瑟巷与朱红门：真实三维手电筒位置、法线漫反射与距离衰减重光照，扫墙显影暗朱红线索；支持徕卡闪光抓拍、切换红色滤镜显现隐形密文、右键熄灭手电触发暗影注视，拨动 3-9-6 黄铜密码锁推开真实铰链朱红门并涌出三道暖金体积光。
+   - 第四幕午夜俱乐部：点击大钢琴与复古话筒、展开底部案件档案连红线推导真相、右键倒转 78 转黑胶、左键停针触发后/中/前三段式熄灯与舞台顶光聚光灯，亮起终幕主标题与可接听响铃电话的结案档案；点击 Return Above 高速倒穿四幕无缝回归第一幕开场。
+2. 声画标准与性能：
+   - 高定暗午夜蓝 + 复古钨金 + 暗朱红焦点调色，35mm 电影胶片颗粒与暗角后期，全流程稳定 60fps、零控制台与 WebGL 报错。`,
+      en: `Build a 4-act 1936 New York Dark Deco interactive spatial web film named "MIDNIGHT ENIGMA" using Three.js + WebGL2 / GLSL + a metric-depth & normal-guided spatial reconstruction pipeline (Depth Anything 3 linear depth, normal-refined screened Poisson meshes, discontinuity splitting & background hole fill) + procedural Web Audio API:
+1. Four Continuous Scroll-Driven Spatial Acts & Transitions:
+   - Act I (Penthouse Office): Reconstructed 3D Art Deco Manhattan skyline with sweeping searchlights and wide multi-layer pointer parallax; click the sky for multi-branch fractal lightning, toggle the banker's lamp to reveal a distant skyscraper beacon, open the wax-sealed letter to uncover a lamp-lit watermark cipher, rattle the Venetian blinds, and scroll straight through the panoramic glass into the storm.
+   - Act II (Rain Avenue): Screen rain-on-lens refraction droplets, wet asphalt click ripples, clickable 1936 sedan tuning a 936 kHz NYPD radio band, flickering jazz marquee, and a 3D fluted Art Deco column scissor-wipe transition into Mercer Alley.
+   - Act III (Mercer Alley & Crimson Door): True 3D flashlight relighting with camera-space surface normals and falloff revealing hidden crimson wall markings; Leica flash photography, red-lens hidden blood-ink cipher, right-click torch-off dark watcher reveal, and a 3-9-6 brass deadbolt unlocking a hinged 3D crimson door pouring warm golden god-rays.
+   - Act IV (The Midnight Club): Interactive grand piano and ribbon microphone, bottom red-string deduction case file, right-click reverse 78 RPM platter, left-click gramophone stop triggering a 3-tier blackout and overhead spotlight finale with an answerable ringing phone dossier, plus a Return Above warp back to Act I.
+2. Visual & Engineering Quality:
+   - Tailored midnight-navy, tungsten-gold, and crimson focal palette with 35mm film grain/vignette post-processing, locked 60fps, and zero console or WebGL errors.`,
+    },
+  },
   {
     id: 'prompt-borrowed-light',
     title: {

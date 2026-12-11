@@ -1,0 +1,96 @@
+{
+  "act": "act1",
+  "master": {
+    "file": "color.png",
+    "sha256": "5e6696fc2708b8e56a344581974fe361bbf592d3ec0cb2c74b01cb532f3758d4",
+    "width": 1344,
+    "height": 756
+  },
+  "background": {
+    "file": "color.png",
+    "depth_file": "background_depth.f32"
+  },
+  "camera": {
+    "convention": "OpenGL right-handed (+X right, +Y up, -Z forward)",
+    "vfov_deg": 48.0,
+    "hfov_deg": 76.724,
+    "fx": 849.002,
+    "fy": 849.002,
+    "cx": 672.0,
+    "cy": 378.0,
+    "eye_height_m": 0.0,
+    "ground_plane_world": null
+  },
+  "depth_encoding": {
+    "float32_file": "depth_linear.f32",
+    "png16_file": "depth_raw.png",
+    "png16_unit_m": 0.001,
+    "rainbow_preview": "depth_rainbow.png",
+    "z_min_m": 15.0,
+    "z_median_m": 25.803,
+    "z_max_non_sky_m": 48.0,
+    "sky_depth_m": 56.64
+  },
+  "normals_encoding": {
+    "file": "normals.png",
+    "color_space": "linear (NoColorSpace)",
+    "convention": "PlayBanana3 camera-space: R=(1-nx)/2, G=(1+ny)/2, B=(1+nz)/2",
+    "normal_x_sign": -1
+  },
+  "segmentation": {
+    "file": "segments.png",
+    "color_space": "linear (NoColorSpace)",
+    "palette_rgb": {
+      "background": [
+        0,
+        0,
+        0
+      ],
+      "left_arch": [
+        230,
+        25,
+        75
+      ],
+      "right_arch": [
+        60,
+        180,
+        75
+      ],
+      "ground": [
+        255,
+        225,
+        25
+      ],
+      "mid_structure": [
+        0,
+        130,
+        200
+      ],
+      "stage_focal": [
+        240,
+        50,
+        230
+      ],
+      "sky": [
+        210,
+        245,
+        60
+      ],
+      "far_backdrop": [
+        145,
+        30,
+        180
+      ]
+    },
+    "material_mask": "material_mask.png (R=wet/floor, G=architecture, B=cutout, A=non_sky)"
+  },
+  "models_and_verification": {
+    "primary_depth_model": "depth-anything/DA3METRIC-LARGE",
+    "crosscheck_depth_model": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Base-hf",
+    "segmentation_model": "nvidia/segformer-b2-finetuned-ade-512-512",
+    "depth_crosscheck_pearson_r": 0.9097,
+    "depth_crosscheck_log_pearson_r": 0.9012,
+    "depth_crosscheck_aligned_rmse_m": 0.3267,
+    "planar_normals": {}
+  }
+}

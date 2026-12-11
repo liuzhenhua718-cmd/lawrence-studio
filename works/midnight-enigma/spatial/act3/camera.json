@@ -1,0 +1,156 @@
+{
+  "act": "act3_mercer_alley",
+  "master": {
+    "file": "color.png",
+    "sha256": "073e0575a82e86365cbfb329c7c7a26bed86edaf04338bf5cd45e3066b6566c5",
+    "width": 1344,
+    "height": 756
+  },
+  "background": {
+    "file": "background.png",
+    "depth_file": "background_depth.f32",
+    "depth_png16": "background_depth_raw.png",
+    "center_roi_mad_rgb": 1.333
+  },
+  "camera": {
+    "convention": "OpenGL right-handed (+X right, +Y up, -Z forward)",
+    "vfov_deg": 48.0,
+    "hfov_deg": 76.724,
+    "fx": 849.002,
+    "fy": 849.002,
+    "cx": 672.0,
+    "cy": 378.0,
+    "eye_height_m": 2.499,
+    "ground_plane_world": {
+      "a_x": -0.00257,
+      "b_z": 0.09394,
+      "c_offset": 1.6344
+    }
+  },
+  "depth_encoding": {
+    "float32_file": "depth_linear.f32",
+    "png16_file": "depth_raw.png",
+    "png16_unit_m": 0.001,
+    "rainbow_preview": "depth_rainbow.png",
+    "z_min_m": 1.862,
+    "z_median_m": 3.755,
+    "z_max_non_sky_m": 36.547,
+    "sky_depth_m": 31.248
+  },
+  "normals_encoding": {
+    "file": "normals.png",
+    "color_space": "linear (NoColorSpace)",
+    "convention": "PlayBanana3 / Nano Banana 3 camera-space: R=(1-nx)/2, G=(1+ny)/2, B=(1+nz)/2",
+    "normal_x_sign": -1
+  },
+  "segmentation": {
+    "file": "segments.png",
+    "color_space": "linear (NoColorSpace)",
+    "palette_rgb": {
+      "background": [
+        0,
+        0,
+        0
+      ],
+      "left_wall": [
+        230,
+        25,
+        75
+      ],
+      "right_wall": [
+        60,
+        180,
+        75
+      ],
+      "ground": [
+        255,
+        225,
+        25
+      ],
+      "drainpipes": [
+        0,
+        130,
+        200
+      ],
+      "fire_escapes": [
+        245,
+        130,
+        48
+      ],
+      "doorway_frame": [
+        70,
+        240,
+        240
+      ],
+      "doorway_recess": [
+        240,
+        50,
+        230
+      ],
+      "sky": [
+        210,
+        245,
+        60
+      ],
+      "back_wall": [
+        145,
+        30,
+        180
+      ]
+    },
+    "material_mask": "material_mask.png (R=wet/spec, G=brick, B=doorway_recess, A=non_sky)"
+  },
+  "doorway_3d": {
+    "uv_rect": [
+      0.4695,
+      0.4458,
+      0.5298,
+      0.6402
+    ],
+    "z_m": -20.014,
+    "center_x_m": -0.012,
+    "width_m": 1.909,
+    "height_m": 3.465,
+    "floor_y_m": 0.0,
+    "top_y_m": 3.465
+  },
+  "foreground_assets": {
+    "red_door": {
+      "file": "foreground/red_door.png",
+      "width": 460,
+      "height": 984
+    },
+    "detective_back": {
+      "file": "foreground/detective_back.png",
+      "width": 368,
+      "height": 1029
+    }
+  },
+  "models_and_verification": {
+    "primary_depth_model": "depth-anything/DA3METRIC-LARGE",
+    "crosscheck_depth_model": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Base-hf",
+    "segmentation_model": "nvidia/segformer-b2-finetuned-ade-512-512",
+    "depth_crosscheck_pearson_r": 0.9645,
+    "depth_crosscheck_log_pearson_r": 0.9759,
+    "depth_crosscheck_aligned_rmse_m": 1.0656,
+    "normal_depth_slope_pearson_r": 0.6472,
+    "planar_normals": {
+      "left_wall": [
+        0.9998428821563721,
+        0.017547687515616417,
+        0.0025018975138664246
+      ],
+      "right_wall": [
+        -0.9998012185096741,
+        0.017700083553791046,
+        0.009175549261271954
+      ],
+      "ground": [
+        0.0042485687881708145,
+        0.9958863258361816,
+        -0.09051171690225601
+      ]
+    },
+    "note": "Nano Banana 3 Dense Perception in Google Flow was blocked by reCAPTCHA Enterprise; real metric depth was produced locally via ByteDance-Seed Depth Anything 3 (DA3METRIC-LARGE) and cross-validated against Depth-Anything-V2-Metric + SegFormer-B2."
+  }
+}

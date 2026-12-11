@@ -1,0 +1,117 @@
+{
+  "act": "act2",
+  "master": {
+    "file": "color.png",
+    "sha256": "2fb41463d4c544b772c3b8a3ad7fc453b2a356e68975fed2008f4095bae994ad",
+    "width": 1344,
+    "height": 756
+  },
+  "background": {
+    "file": "background.png",
+    "depth_file": "background_depth.f32",
+    "use_dilated_bg_depth": true
+  },
+  "camera": {
+    "convention": "OpenGL right-handed (+X right, +Y up, -Z forward)",
+    "vfov_deg": 48.0,
+    "hfov_deg": 76.724,
+    "fx": 849.002,
+    "fy": 849.002,
+    "cx": 672.0,
+    "cy": 378.0,
+    "eye_height_m": 1.812,
+    "ground_plane_world": {
+      "a_x": 0.00059,
+      "b_z": 0.15107,
+      "c_offset": 0.98196
+    }
+  },
+  "depth_encoding": {
+    "float32_file": "depth_linear.f32",
+    "png16_file": "depth_raw.png",
+    "png16_unit_m": 0.001,
+    "rainbow_preview": "depth_rainbow.png",
+    "z_min_m": 1.846,
+    "z_median_m": 11.636,
+    "z_max_non_sky_m": 60.9,
+    "sky_depth_m": 82.215
+  },
+  "normals_encoding": {
+    "file": "normals.png",
+    "color_space": "linear (NoColorSpace)",
+    "convention": "PlayBanana3 camera-space: R=(1-nx)/2, G=(1+ny)/2, B=(1+nz)/2",
+    "normal_x_sign": -1
+  },
+  "segmentation": {
+    "file": "segments.png",
+    "color_space": "linear (NoColorSpace)",
+    "palette_rgb": {
+      "background": [
+        0,
+        0,
+        0
+      ],
+      "left_arch": [
+        230,
+        25,
+        75
+      ],
+      "right_arch": [
+        60,
+        180,
+        75
+      ],
+      "ground": [
+        255,
+        225,
+        25
+      ],
+      "mid_structure": [
+        0,
+        130,
+        200
+      ],
+      "stage_focal": [
+        240,
+        50,
+        230
+      ],
+      "sky": [
+        210,
+        245,
+        60
+      ],
+      "far_backdrop": [
+        145,
+        30,
+        180
+      ]
+    },
+    "material_mask": "material_mask.png (R=wet/floor, G=architecture, B=cutout, A=non_sky)"
+  },
+  "models_and_verification": {
+    "primary_depth_model": "depth-anything/DA3METRIC-LARGE",
+    "crosscheck_depth_model": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Base-hf",
+    "segmentation_model": "nvidia/segformer-b2-finetuned-ade-512-512",
+    "depth_crosscheck_pearson_r": 0.9394,
+    "depth_crosscheck_log_pearson_r": 0.9823,
+    "depth_crosscheck_aligned_rmse_m": 7.8696,
+    "planar_normals": {
+      "left_arch": [
+        0.9985411763191223,
+        0.05317556485533714,
+        0.009370976127684116
+      ],
+      "right_arch": [
+        -0.9987496137619019,
+        0.048188336193561554,
+        0.013306910172104836
+      ],
+      "ground": [
+        -0.0005859349039383233,
+        0.9887803196907043,
+        -0.14937567710876465
+      ]
+    }
+  }
+}
