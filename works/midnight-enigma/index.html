@@ -16,7 +16,7 @@
       href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Josefin+Sans:wght@300;400;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=67" />
+    <link rel="stylesheet" href="styles.css?v=68" />
   </head>
   <body>
     <div id="stage-loader" aria-hidden="true">
@@ -29,7 +29,7 @@
     </div>
 
     <div id="aperture-veil" aria-hidden="true"></div>
-    <div id="breath-fog-layer" aria-hidden="true">
+    <div id="breath-fog-layer" aria-hidden="true" style="opacity:0;visibility:hidden">
       <div class="morse-transmission">-- . .-. -.-. . .-. &nbsp;·&nbsp; 00:00</div>
     </div>
     <div class="noir-vignette" aria-hidden="true"></div>
@@ -62,7 +62,7 @@
     </section>
 
     <!-- Bar-Free Corner Header (Hidden at p = 0, revealed gently once camera moves) -->
-    <header id="hud-header" inert>
+    <header id="hud-header" inert style="opacity:0;visibility:hidden">
       <button id="brand-home" class="brand-anchor" type="button">LAWRENCE STUDIO</button>
       <div class="hud-controls">
         <a id="v4-qa-link" class="hud-btn" href="act3_v4.html?debug=1" hidden>
@@ -101,7 +101,7 @@
     </div>
 
     <!-- Bottom Diegetic Kraft-Paper Case Folder & Red-String Evidence Board -->
-    <aside id="case-folder" aria-label="Detective Case File">
+    <aside id="case-folder" aria-label="Detective Case File" style="opacity:0;visibility:hidden">
       <button id="case-folder-tab" type="button">
         <span>CASE FILE · 1936</span>
         <span id="case-folder-count">0 / 5</span>
@@ -193,6 +193,6 @@
 
     <main id="scroll-track" aria-hidden="true"></main>
 
-    <script type="module" src="src/engine.js?v=67"></script>
+    <script type="module" src="src/engine.js?v=68"></script>
   </body>
 </html>

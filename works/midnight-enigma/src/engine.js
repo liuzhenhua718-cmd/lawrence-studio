@@ -2,7 +2,7 @@ import * as THREE from '../vendor/three.module.js';
 import {
   loadSpatialActPack,
   createSpatialRelightMaterial,
-} from './spatial_reconstruct.js?v=67';
+} from './spatial_reconstruct.js?v=68';
 import {
   createCameraProjectionMaterial,
   createFeatheredPropMaterial,
@@ -30,8 +30,8 @@ import {
 } from './clues.js';
 import { NoirAudioEngine } from './audio.js?v=65';
 import { DecoReticleCursor } from './cursor.js?v=65';
-import { buildAct1Scene } from './acts/act1_office.js?v=67';
-import { buildAct4Scene } from './acts/act4_club.js?v=67';
+import { buildAct1Scene } from './acts/act1_office.js?v=68';
+import { buildAct4Scene } from './acts/act4_club.js?v=68';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -637,16 +637,16 @@ export class MidnightEnigmaEngine {
           col += dot(outerGlow, LUMA) * vec3(1.0, 0.28, 0.095) * (0.022 * uHalationBoost);
           col += vec3(0.035, 0.056, 0.10) * uLightning;
 
-          // 4. Gentle filmlike shadow-detail lift (keeps moody Dark Deco contrast while revealing curtains, moldings & masonry)
+          // 4. Filmic shoulder + calibrated linear-to-display gamma lift (restores true golden highlights & readable dark drapes/wood without washing out blacks)
           col = max(col, vec3(0.0));
+          col = filmShoulder(col * 1.12);
+          col = pow(max(col, vec3(0.0)), vec3(0.64));
           float luma = dot(col, LUMA);
-          float shadowMask = 1.0 - smoothstep(0.0, 0.28, luma);
-          col = col * mix(1.0, 1.30, shadowMask) + vec3(0.013, 0.016, 0.023) * shadowMask * smoothstep(0.002, 0.04, luma);
-          col = mix(col, luma * vec3(0.72, 0.88, 1.24), shadowMask * 0.10);
-          col = filmShoulder(col);
+          // Subtle rich noir contrast anchor keeping pure obsidian blacks crisp
+          col *= mix(0.86, 1.04, smoothstep(0.02, 0.24, luma));
 
           // 5. Restrained anamorphic lens vignette & subtle 35mm film grain (preserves edge curtains & wall relief)
-          float vig = 1.0 - smoothstep(0.38, 0.92, dist2 * 1.32) * 0.16;
+          float vig = 1.0 - smoothstep(0.42, 0.96, dist2 * 1.25) * 0.14;
           col *= vig;
           float grain = hash21(gl_FragCoord.xy + fract(uTime * 14.0) * 19.0) - 0.5;
           col += grain * 0.012 * smoothstep(0.006, 0.12, luma);
@@ -2291,13 +2291,25 @@ export class MidnightEnigmaEngine {
       });
     }
 
-    // Act I Breath-Fog Window Drag + Right-click Act III Torch / Act IV Reverse Record
+    // Act I Breath-Fog Window Drag (requires intentional >24px drag, never flashes on simple click/boot!) + Right-click Act III/IV
+    this.fogDragDown = false;
+    this.fogDragOriginX = 0;
+    this.fogDragOriginY = 0;
     this.canvas.addEventListener('pointerdown', (e) => {
       if (e.button === 0 && this.activeAct === 1 && this.currentP < 0.16) {
-        this.fogDragActive = true;
+        this.fogDragDown = true;
+        this.fogDragOriginX = e.clientX;
+        this.fogDragOriginY = e.clientY;
+      }
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (this.fogDragDown && !this.fogDragActive) {
+        const dist = Math.hypot(e.clientX - this.fogDragOriginX, e.clientY - this.fogDragOriginY);
+        if (dist > 24) this.fogDragActive = true;
       }
     });
     window.addEventListener('pointerup', () => {
+      this.fogDragDown = false;
       this.fogDragActive = false;
     });
     this.canvas.addEventListener('contextmenu', (e) => {
@@ -2828,7 +2840,7 @@ export class MidnightEnigmaEngine {
     a1.moteMat.uniforms.uTime.value = t;
     if (a1.officeFrameMat) {
       a1.officeFrameMat.uniforms.uTime.value = t;
-      a1.officeFrameMat.uniforms.uLightLevel.value = this.deskLampOff ? 0.62 : 1.16;
+      a1.officeFrameMat.uniforms.uLightLevel.value = this.deskLampOff ? 0.56 : 1.04;
       a1.officeFrameMat.uniforms.uLightning.value = this.lightningFlash;
     }
     if (a1.lightningGlowMat) {
@@ -2859,7 +2871,9 @@ export class MidnightEnigmaEngine {
     if (this.breathFogEl) {
       const fogTarget = this.fogDragActive && localP < 0.45 ? 1.0 : 0.0;
       this.fogIntensity = lerp(this.fogIntensity, fogTarget, Math.min(1, dt * 3.5));
-      this.breathFogEl.classList.toggle('is-active', this.fogIntensity > 0.12);
+      const active = this.fogIntensity > 0.12;
+      this.breathFogEl.classList.toggle('is-active', active);
+      this.breathFogEl.style.visibility = active ? 'visible' : 'hidden';
       if (this.fogDragActive) {
         this.breathFogEl.style.setProperty('--fog-x', `${((this.pointer.x + 1) * 50).toFixed(1)}%`);
         this.breathFogEl.style.setProperty('--fog-y', `${((1 - this.pointer.y) * 50).toFixed(1)}%`);

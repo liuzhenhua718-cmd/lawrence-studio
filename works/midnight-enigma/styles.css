@@ -275,8 +275,8 @@ body {
 }
 
 #hud-header.is-visible {
-  opacity: 1;
-  visibility: visible;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 .brand-anchor {
@@ -751,12 +751,13 @@ dialog.noir-sheet::backdrop {
   z-index: 4;
   pointer-events: none;
   opacity: 0;
+  visibility: hidden;
   display: grid;
   place-items: center;
   background: radial-gradient(circle at var(--fog-x, 50%) var(--fog-y, 45%), rgba(160, 190, 220, 0.24) 0%, rgba(16, 28, 48, 0.08) 28%, transparent 52%);
   transition: opacity 0.6s ease;
 }
-#breath-fog-layer.is-active { opacity: 1; }
+#breath-fog-layer.is-active { opacity: 1 !important; visibility: visible !important; }
 .morse-transmission {
   font-family: 'Cinzel', Georgia, serif;
   font-size: clamp(0.85rem, 1.4vw, 1.15rem);
@@ -810,7 +811,8 @@ dialog.noir-sheet::backdrop {
   pointer-events: none;
 }
 #case-folder.is-visible {
-  opacity: 1;
+  opacity: 1 !important;
+  visibility: visible !important;
   pointer-events: auto;
 }
 #case-folder.is-open {

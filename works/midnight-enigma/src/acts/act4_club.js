@@ -8,7 +8,7 @@ import {
   createSonicRingMaterial,
   createVelvetCurtainMaterial,
 } from '../shaders.js?v=67';
-import { createSpatialRelightMaterial } from '../spatial_reconstruct.js?v=67';
+import { createSpatialRelightMaterial } from '../spatial_reconstruct.js?v=68';
 
 function createSoftShadow(width = 1.15, depth = 0.72) {
   const c = document.createElement('canvas');
