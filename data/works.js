@@ -243,6 +243,17 @@ export const works = [
     image: './assets/midnight-enigma-card.webp',
     imageAlt: { zh: '午夜迷踪第一幕顶楼事务所，多分支闪电劈开 1936 曼哈顿天际线与侦探剪影', en: 'Midnight Enigma Act I penthouse overlooking 1936 Manhattan as forked lightning splits the storm sky behind the detective' },
   },
+  {
+    title: { zh: 'COSMOGRAPHIA IV · 时间的遗物', en: 'COSMOGRAPHIA IV · The Relic of Time' },
+    description: {
+      zh: '悬浮于铜版画苍穹的 3D 巴洛克天文沙漏。双玻璃腔内封存可交互的月球土星、昼夜古港与三桅帆船；支持 180° 手轮翻转流沙成城、红宝石杆冰晶冻结时间、细颈黑洞引力回溯、借星引航，以及正反双面蓝宝石镂空天文钟表机芯。',
+      en: 'A 3D baroque astronomical hourglass suspended in an engraved celestial vault. Two glass chambers house an interactive Moon & Saturn, day/night harbor city, and sailing galleon—with a 180° brass handwheel, ruby frost-freeze brake, black-hole time rewind, Star Voyage, and dual-sided openwork horological movement.',
+    },
+    tags: ['Three.js', 'WebGL2 / GLSL', 'Steep POM', 'Web Audio'],
+    previewUrl: './works/relic-of-time/',
+    image: './assets/relic-of-time-card.webp',
+    imageAlt: { zh: '时间的遗物巴洛克天文沙漏全景，上腔悬月与土星环，下腔海港古城在金色朝霞中亮起', en: 'The Relic of Time baroque astronomical hourglass framing the ringed Moon above and classical coastal harbor below' },
+  },
 ];
 
 export const showcases = [
@@ -344,6 +355,20 @@ export const showcases = [
     playLabel: { zh: '播放 63 秒实录', en: 'Play 63s Showcase' },
     portrait: false,
   },
+  {
+    id: 'relic-of-time',
+    tabLabel: { zh: '08 · 时间的遗物', en: '08 · Relic of Time' },
+    title: { zh: '时间的遗物 · 60fps 2K 电影级交互实录', en: 'The Relic of Time · 60fps Cinematic Showcase' },
+    description: {
+      zh: '纯站点原生机械音效的 60fps 一镜展示：细颈触发黑洞时间回溯、3.6× 月球土星与夜港双钟楼灯塔微距、借星引航黄金星船、1×→4× 变速翻转流沙、红宝石杆冰晶冻结子弹时间环视，以及正反镂空天文钟摆轮特写。',
+      en: 'A 76s 60fps capture with native Web Audio foley: black-hole time rewind hook, 3.6× Moon/Saturn & night harbor macros, Celestial Argo star-ship, 1×–4× tempo sand cascade, ruby frost-freeze bullet-time orbit, and front/rear openwork horological movement.',
+    },
+    videoUrl: './assets/relic-of-time-showcase.mp4',
+    fallbackVideoUrl: './assets/relic-of-time-showcase.mp4',
+    poster: './assets/relic-of-time-video.webp',
+    playLabel: { zh: '播放 76 秒实录', en: 'Play 76s Showcase' },
+    portrait: false,
+  },
 ];
 
 export const showcase = showcases[0];
@@ -403,6 +428,41 @@ export const skills = [
 ];
 
 export const prompts = [
+  {
+    id: 'prompt-relic-of-time',
+    title: {
+      zh: '时间的遗物 · COSMOGRAPHIA IV 提示词',
+      en: 'COSMOGRAPHIA IV · The Relic of Time Prompt',
+    },
+    subtitle: {
+      zh: 'Three.js + WebGL2 / GLSL + 高度场巴洛克浮雕 + 离线单文件天文沙漏微观宇宙',
+      en: 'Single-file Three.js + GLSL baroque astronomical hourglass with sculpted relief, POM shaders, dual chamber worlds & Web Audio horology',
+    },
+    tags: ['Three.js', 'WebGL2 / GLSL', 'Steep POM', 'Web Audio'],
+    prompt: {
+      zh: `用 Three.js + WebGL2 / GLSL + Web Audio API（支持 esbuild 打包为单个离线 Relic.html）构建暗夜铜版画美学的 3D 巴洛克天文沙漏交互网站《时间的遗物 · COSMOGRAPHIA IV》：
+1. 巴洛克铸铜雕花与双面天文钟表机构：
+   - 基于 1px 原生分辨率高度场与防穿孔泛洪算法雕刻立体卷草轮廓，配合 8 步 Steep Parallax Occlusion Mapping（POM）、5 步高度场自阴影与贴合真实表面 Z(X,Y) 的半嵌入式 3D 槽纹涡卷（ornaments.js）。
+   - 顶部双面机械天文钟：正面配备 1024px 象牙罗马表盘、6 点位嵌入式小秒盘（5Hz 跳秒）、烤蓝钢指针与动态投影、以及弧面蓝宝石表镜反光；背面全镂空展示摆轮、阿基米德蓝钢游丝呼吸振动、黄金夹板与红宝石轴承。
+2. 双腔折射玻璃与微缩世界：
+   - 离屏 HalfFloatType 内腔渲染 + 4-tap RGSS 次像素抗锯齿与色散玻璃壳；上腔悬置环形山明暗调校的铜版月球、带卡西尼/恩克缝与行星投影的土星及三层刻度星环；下腔构筑可随时间流逝沉降化金砂又在 180° 翻转后重塑升起的古典海港城邦（柱廊神庙、帕特农山墙、旋转双钟楼灯塔、三桅帆船与次表面透光海浪）。
+3. 核心物理交互与宇宙特效：
+   - 轻点细颈（R）：触发黑洞引力透镜、多普勒红移/蓝移吸积盘与星尘冲击波，将时间倒流回起点。
+   - 轻触左红宝石杆（Space）：发射各向异性折射冰晶震荡波冻结时间（再次轻触以暖琥珀波纹解冻），冻结态可 360° 自由环视金砂瀑布。
+   - 摇动右黄铜手轮 / 右侧倍速盘（1× / 2× / 4× / 8×）：驱动沙漏 180° 翻转与流沙入海；轻点月球（M）切换月相并唤醒星座；轻点古城（L）切换昼夜灯火；轻点帆船（S）展开「借星引航」黄金星座星船。
+   - 全程纯瞬态 Web Audio 合成机械棘轮、钟鸣、冰晶锁止与引力波低频，无背景持续嗡鸣。`,
+      en: `Build a standalone offline-packaged 3D baroque astronomical hourglass interactive artwork named "COSMOGRAPHIA IV · The Relic of Time" using Three.js + WebGL2 / GLSL + Web Audio API:
+1. Sculpted Baroque Bronze Relief & Dual-Sided Horology:
+   - Carve a native 1px heightfield mesh with flood-fill pinhole closing, 8-step Steep Parallax Occlusion Mapping (POM), 5-step heightfield raymarched self-shadowing, and surface-conforming 3D fluted bronze volutes & ruby cabochons.
+   - Crown clock features a 1024px Roman ivory dial, recessed 6-o'clock 5Hz small-seconds sub-dial, blued-steel hands with analytic cast shadows, and domed sapphire crystal on the front; flip 180° to reveal an openwork rear movement with ruby jewel bearings, an oscillating balance wheel, and a breathing blued-steel hairspring.
+2. Dual-Chamber Refractive Glass & Miniature Worlds:
+   - Render the interior into a HalfFloat offscreen buffer with 4-tap RGSS sub-pixel AA and dispersive crown glass. The upper bulb frames a crisp copperplate Moon and ringed Saturn (with Cassini/Encke divisions and ring shadows); the lower bulb houses a classical coastal harbor city with a Parthenon temple, rotating twin-belfry lighthouse, rigged galleon, and subsurface-lit waves that erode into 14,500 golden sand grains and rise reborn on flip.
+3. Tactile Physics & Celestial Effects:
+   - Hourglass Neck (R): Triggers a relativistic black-hole gravitational lens, Doppler accretion disk, and shockwave time rewind.
+   - Ruby Brake Lever (Space): Emits a refractive frost-crystal shock-ripple to freeze time mid-cascade (warm amber thaw on release) for 360° bullet-time inspection.
+   - Brass Handwheel & Tempo Dial (1×/2×/4×/8×), Moon Phase (M), Night Harbor (L), and Celestial Argo Star-Ship (S), paired with clean transient Web Audio foley (zero background hum).`,
+    },
+  },
   {
     id: 'prompt-midnight-enigma',
     title: {
