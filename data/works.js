@@ -394,6 +394,76 @@ export const experiments = [
   },
 ];
 
+export const featuredSkill = {
+  badge: { zh: 'FLAGSHIP SKILL · V2.0.0', en: 'FLAGSHIP SKILL · V2.0.0' },
+  title: { zh: 'LAWRENCE Art Director · 个人艺术总监', en: 'LAWRENCE Art Director · Creative Intelligence System' },
+  motto: 'Art first. Engineering serves imagination.',
+  summary: {
+    zh: '将模糊的审美预期转化为可执行的艺术方向。通过自适应选择题、主动视觉研究、七套风格规范与真实画面审查，帮助 Agent 创作具有独立审美与交互表达的作品。',
+    en: 'Turn visual intentions into actionable art direction through adaptive creator questions, independent research, seven style profiles and evidence-based visual review.',
+  },
+  description: {
+    zh: '高级感究竟来自哪里？LAWRENCE Art Director 从 LAWRENCE STUDIO 的原创数字艺术实验出发，将构图、材质、光影、空间与交互中的审美判断转化为可复用工作流。它不限制创作者的风格，而是引导 Agent 理解目标、研究参考、提出原创方向，并在实际制作中不断验证和修正。',
+    en: 'A reusable creative workflow distilled from LAWRENCE STUDIO\'s interactive art experiments. Rather than imposing a fixed style, it helps agents understand artistic goals, research references, propose original directions and refine actual visual results.',
+  },
+  pillars: [
+    {
+      num: '01',
+      title: { zh: '创作者预期与选择题', en: 'Adaptive Creator Intake' },
+      desc: {
+        zh: '针对未知体验提出 3–6 道具体选择题（支持部分作答与授权委托），不重复询问已知需求，将意图沉淀为决策记录。',
+        en: 'Asks 3–6 tailored choice questions for meaningful unknowns, honoring explicit constraints and delegated decisions.',
+      },
+    },
+    {
+      num: '02',
+      title: { zh: '自主视觉研究与模板探索', en: 'Independent Visual Research' },
+      desc: {
+        zh: '主动检索艺术史、工艺与可运行模板，核实来源、许可与真实视觉证据，绝不以搜索标题代替看图。',
+        en: 'Researches art history, craft references and viable templates while verifying real visual evidence and licenses.',
+      },
+    },
+    {
+      num: '03',
+      title: { zh: '七套艺术风格体系', en: 'Seven Style Profiles' },
+      desc: {
+        zh: '涵盖宇宙志、午夜美学、东方诗意、手绘世界、编辑拼贴、电影动效与微观世界；面对陌生风格可新建 Profile。',
+        en: 'Cosmographia, Dark Deco, Eastern Poetry, Painterly Worlds, Editorial Collage, Cinematic Motion & Microcosm — expandable on demand.',
+      },
+    },
+    {
+      num: '04',
+      title: { zh: '审美诊断与闭环复检', en: 'Diagnostic Review & Iteration' },
+      desc: {
+        zh: '基于真实截图或录屏对比定位 1–3 个最影响质感的问题，保留已认可部分，局部精修并在同机位下复检。',
+        en: 'Inspects real screenshots or playback to diagnose top visual issues, refine surgically and re-verify under matched framing.',
+      },
+    },
+  ],
+  install: {
+    zh: '下载完整文件夹放入 ~/.agents/skills/ 或项目 .agents/skills/（不支持原生 Skill 的 Agent 可直接读取 SKILL.md），在新会话中调用：',
+    en: 'Place the full folder into ~/.agents/skills/ or project .agents/skills/ (or have any file-capable agent read SKILL.md), then invoke:',
+  },
+  invokeSample: {
+    zh: '调用 lawrence-art-director Skill。我想创作一个能够操纵四季的微观机械世界，先通过选择题明确我的预期，再主动研究视觉参考并输出艺术指导方案。',
+    en: 'Use the lawrence-art-director skill. Create an interactive miniature mechanical world responding to the seasons—clarify my expectations first, research references, and output an executable art brief.',
+  },
+  tags: ['Agent Skill', 'Art Direction', 'Vibe Coding', 'Visual QA', '7 Style Profiles', '24 Eval Scenarios'],
+  links: {
+    github: 'https://github.com/liuzhenhua718-cmd/lawrence-studio/tree/main/skills/lawrence-art-director',
+    guideZh: 'https://github.com/liuzhenhua718-cmd/lawrence-studio/blob/main/skills/lawrence-art-director/README.md',
+    guideEn: 'https://github.com/liuzhenhua718-cmd/lawrence-studio/blob/main/skills/lawrence-art-director/README.en.md',
+    download: './assets/lawrence-art-director-v2.0.0.zip',
+  },
+  cta: {
+    github: { zh: '查看 GitHub 源文件', en: 'View GitHub Source' },
+    guide: { zh: '阅读完整使用指南', en: 'Read Full Guide' },
+    download: { zh: '免费下载完整 Skill (ZIP)', en: 'Download Full Skill (ZIP)' },
+    copyCmd: { zh: '复制调用示例', en: 'Copy Invoke Example' },
+    copied: { zh: '已复制', en: 'Copied' },
+  },
+};
+
 export const skills = [
   {
     id: 'codex-collab',

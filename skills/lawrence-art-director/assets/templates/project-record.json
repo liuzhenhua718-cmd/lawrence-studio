@@ -1,0 +1,12 @@
+{
+  "project": "REPLACE_ME",
+  "mode": "discover",
+  "creator_intent": {"status": "pending", "source": "", "hard_constraints": [], "preferences": [], "open_choices": []},
+  "direction": {"status": "pending", "source": "", "style": ""},
+  "brief": {"status": "not-started", "path": ""},
+  "research": [],
+  "templates": [],
+  "production": {"status": "not-started", "requested": false},
+  "review": {"status": "not-started", "evidence": [], "hard_failures": [], "unverified": []},
+  "publication": {"requested": false, "rights_checked": false, "private_data_checked": false}
+}

@@ -1,4 +1,4 @@
-import { contacts, experiments, i18n, prompts, showcases, skills, works } from './data/works.js';
+import { contacts, experiments, featuredSkill, i18n, prompts, showcases, skills, works } from './data/works.js';
 
 let currentLang = 'zh';
 try {
@@ -329,6 +329,64 @@ function renderExperiments() {
 }
 
 function renderSkillsAndPrompts() {
+  const ladEl = document.querySelector('#lad-feature');
+  if (ladEl) {
+    const f = featuredSkill;
+    const guideUrl = currentLang === 'en' ? f.links.guideEn : f.links.guideZh;
+    const invokeText = t(f.invokeSample);
+    ladEl.innerHTML = `
+      <div class="lad-head">
+        <div class="lad-title-block">
+          <span class="skill-category">${t(f.badge)}</span>
+          <h4>${t(f.title)}</h4>
+          <p class="lad-motto">${f.motto}</p>
+        </div>
+        <div class="lad-seal" aria-hidden="true">
+          <svg viewBox="0 0 88 88" fill="none">
+            <circle cx="44" cy="44" r="39" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4" opacity="0.55"/>
+            <circle cx="44" cy="44" r="28" stroke="currentColor" stroke-width="1" opacity="0.8"/>
+            <polygon points="44,9 48,40 79,44 48,48 44,79 40,48 9,44 40,40" stroke="currentColor" stroke-width="1" fill="none" opacity="0.72"/>
+            <circle cx="44" cy="44" r="4" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+      <p class="lad-summary">${t(f.summary)}</p>
+      <p class="lad-desc">${t(f.description)}</p>
+      <div class="lad-pillars">
+        ${f.pillars.map(p => `
+          <div class="lad-pillar">
+            <span class="lad-num">${p.num}</span>
+            <h5>${t(p.title)}</h5>
+            <p>${t(p.desc)}</p>
+          </div>
+        `).join('')}
+      </div>
+      <div class="lad-install">
+        <p class="lad-install-note">${t(f.install)}</p>
+        <div class="lad-cmd-row">
+          <code class="lad-cmd">${invokeText}</code>
+          <button type="button" class="btn-secondary lad-copy-btn">${t(f.cta.copyCmd)}</button>
+        </div>
+      </div>
+      <div class="lad-footer">
+        <ul class="tags">${f.tags.map(tag => `<li>${tag}</li>`).join('')}</ul>
+        <div class="lad-actions">
+          <a class="btn-secondary" href="${f.links.github}" target="_blank" rel="noopener noreferrer">${t(f.cta.github)}</a>
+          <a class="btn-secondary" href="${guideUrl}" target="_blank" rel="noopener noreferrer">${t(f.cta.guide)}</a>
+          <a class="btn-primary" href="${f.links.download}" download="lawrence-art-director-v2.0.0.zip">${t(f.cta.download)}</a>
+        </div>
+      </div>
+    `;
+    const copyBtn = ladEl.querySelector('.lad-copy-btn');
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(invokeText);
+        copyBtn.textContent = t(f.cta.copied);
+        setTimeout(() => { copyBtn.textContent = t(f.cta.copyCmd); }, 1800);
+      } catch {}
+    });
+  }
+
   const skillsGrid = document.querySelector('#skills-grid');
   skillsGrid.replaceChildren();
   for (const skill of skills) {
