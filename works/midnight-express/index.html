@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THE MIDNIGHT EXPRESS · LAWRENCE STUDIO</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070B12'/%3E%3Cpolygon points='16,4 28,16 16,28 4,16' fill='none' stroke='%23C09B60' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%2362272E'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Josefin+Sans:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=49" />
+  </head>
+  <body>
+    <div id="stage-loader" aria-hidden="true">
+      <div class="loader-mark">LAWRENCE STUDIO</div>
+      <div class="loader-bar"></div><span class="loader-caption">第 二 章　 ／　 零 点 特 快</span>
+    </div>
+
+    <div id="stage-shell">
+      <canvas id="express-stage" aria-label="The Midnight Express interactive 1936 Dark Deco film"></canvas>
+    </div>
+
+    <div id="door-veil" aria-hidden="true"></div>
+    <canvas id="breath-fog-layer" aria-hidden="true"></canvas>
+    <section id="signal" hidden aria-label="零点密电">
+      <output aria-live="polite"></output>
+      <button data-note="0" aria-label="左窗灯"></button>
+      <button data-note="1" aria-label="中窗灯"></button>
+      <button data-note="2" aria-label="右窗灯"></button>
+      <button id="expose" hidden disabled>◎　按下快门</button>
+    </section>
+    <div id="hotspot-layer" aria-label="Interactive scene cues"></div>
+    <div id="shutter-flash" aria-hidden="true"></div>
+    <div class="noir-vignette" aria-hidden="true"></div>
+    <div class="deco-frame" aria-hidden="true">
+      <span class="deco-corner tl"></span>
+      <span class="deco-corner tr"></span>
+      <span class="deco-corner bl"></span>
+      <span class="deco-corner br"></span>
+    </div>
+
+    <!-- Opening Cinema Title Card (Calm Overhead Corridor Arch Pocket) -->
+    <section id="opening-title" aria-label="Title">
+      <div class="edition">CHAPTER &nbsp; II</div><h1 class="cover-title">THE MIDNIGHT EXPRESS</h1>
+      <div class="cover-rule" aria-hidden="true"></div>
+      <p class="cover-subtitle">纽约　·　一九三六　｜　零点特快</p>
+    </section>
+
+    <!-- Opening Immersion Scroll & Sound Cue (Fades gently as soon as boarding scroll begins) -->
+    <div id="opening-cue" aria-label="Opening guide">
+      <button id="opening-audio-btn" class="opening-audio-btn" type="button">
+        <span class="audio-dot" aria-hidden="true"></span>
+        <span>开启电影音轨</span>
+      </button>
+      <div class="scroll-invite" aria-hidden="true">
+        <span class="scroll-line"></span>
+        <span class="scroll-text">向下滚动登车</span>
+      </div>
+    </div>
+
+    <!-- Bar-Free Corner Header (Hidden at p = 0, revealed gently once scrolling begins) -->
+    <header id="hud-header" inert>
+      <button id="brand-home" class="brand-anchor" type="button">LAWRENCE STUDIO</button>
+      <div class="hud-controls">
+        <button id="light-switch" class="hud-btn" type="button" hidden>手电</button>
+        <button id="act-tool-btn" class="hud-btn hud-btn-tool" type="button">
+          <span class="ctrl-label">Inspect Ticket</span>
+        </button>
+        <span id="express-watch" class="hud-timepiece" aria-label="Express clock">00:00</span>
+        <button id="sound-toggle" class="hud-btn" type="button" aria-pressed="false">
+          <span class="ctrl-label">声音</span>
+        </button>
+        <button id="reset-journey" class="hud-btn" type="button">
+          <span class="ctrl-label">重置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Saul Bass × Art Deco Act Title Stinger (non-blocking) -->
+    <div id="act-stinger" aria-hidden="true" hidden>
+      <span class="stinger-rule"></span>
+      <span id="stinger-roman" class="stinger-roman">ACT II</span>
+      <strong id="stinger-title" class="stinger-title">THE ENDLESS CORRIDOR</strong>
+      <span class="stinger-rule"></span>
+    </div>
+
+    <section id="finale-title" aria-label="Loop title" hidden>
+      <h2 class="cover-title">THE MIDNIGHT EXPRESS</h2>
+      <div class="cover-rule" aria-hidden="true"></div>
+      <p class="cover-subtitle">The night moves. Time stands still.</p>
+      <div class="finale-actions">
+        <button id="finale-dossier-btn" class="hud-btn hud-btn-accent" type="button">查看卷宗</button>
+        <button id="finale-replay-btn" class="hud-btn" type="button">再次登车</button>
+      </div>
+    </section>
+
+    <!-- Subtle Diegetic Interaction Whisper (Bottom-Left) -->
+    <div id="diegetic-whisper" aria-live="polite"></div>
+
+    <!-- Chapter I Golden Hairline Chapter Rail with Hover Titles (Hidden at p = 0) -->
+    <nav id="chapter-rail" aria-label="Chapters" inert>
+      <span class="rail-hairline" aria-hidden="true"></span>
+      <button type="button" class="chapter-pip is-active" data-act="0" data-title="I · 零点站台" aria-label="第一幕：零点站台"></button>
+      <button type="button" class="chapter-pip" data-act="1" data-title="II · 无尽走廊" aria-label="第二幕：无尽走廊"></button>
+      <button type="button" class="chapter-pip" data-act="2" data-title="III · 窗外夜城" aria-label="第三幕：窗外夜城"></button>
+      <button type="button" class="chapter-pip" data-act="3" data-title="IV · 终点密门" aria-label="第四幕：终点密门"></button>
+    </nav>
+
+    <!-- Chapter I Pull-Up Case File & Red-String Deduction Board (Hidden at p = 0) -->
+    <section id="case-folder" aria-label="Conductor's Log Case File" inert>
+      <button id="case-folder-tab" type="button" aria-expanded="false">
+        <span class="tab-diamond" aria-hidden="true"></span>
+        <span>案件手记 · 1936</span>
+        <span id="case-count" class="tab-count">0 / 7</span>
+      </button>
+      <div class="case-sheet">
+        <div class="case-sheet-head">
+          <div>
+            <h2 class="case-heading">Case No. 0000 · Midnight Express</h2>
+            <p class="case-sub">依次点选两条证据，用红线串联。</p>
+          </div>
+          <div class="case-head-actions">
+            <button id="stamp-deduction-btn" class="hud-btn hud-btn-accent" type="button" disabled>盖章</button>
+            <button id="case-close-btn" class="hud-btn" type="button">收起</button>
+          </div>
+        </div>
+        <div class="case-board-wrap">
+          <div id="clue-grid" class="clue-grid"></div>
+          <svg id="red-string-svg" class="red-string-svg" aria-hidden="true"></svg>
+          <div id="deduction-stamp" class="deduction-stamp" hidden>卷宗已封存　·　00:00</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tactile Period Dialogs (Native <dialog>) -->
+    <dialog id="ticket-dialog" class="noir-dialog" aria-labelledby="ticket-dlg-title">
+      <div class="dlg-frame">
+        <h2 id="ticket-dlg-title" class="dlg-title">New York Central · Midnight Pass</h2>
+        <p class="dlg-copy">在票面上移动提灯，寻找列车员留下的暗记。</p>
+        <div id="ticket-lantern-paper" class="ticket-lantern-paper">
+          <div class="ticket-face">
+            <div class="ticket-top">NEW YORK · 1936 · NON-TRANSFERABLE</div>
+            <div class="ticket-main">THE MIDNIGHT EXPRESS</div>
+            <div class="ticket-meta">DEPART 00:00 · ARRIVAL UNLISTED · PLATFORM 0</div>
+          </div>
+          <div class="ticket-watermark">CAR 0 · LOCK 0-1-2 · TURN HANDS TO 00:00</div>
+        </div>
+        <div class="dlg-actions">
+          <button id="ticket-punch-btn" class="hud-btn hud-btn-accent" type="button">剪票上车</button>
+          <button class="hud-btn" type="button" data-close-dialog>回站台</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="lock-dialog" class="noir-dialog" aria-labelledby="lock-dlg-title">
+      <div class="dlg-frame">
+        <h2 id="lock-dlg-title" class="dlg-title">Pullman Compartment No. 0</h2>
+        <p id="lock-status" class="dlg-copy">对齐三枚黄铜转轮</p>
+        <div class="tumbler-bank" role="group" aria-label="Brass combination wheels">
+          <div class="tumbler-col">
+            <button type="button" class="tumbler-step" data-wheel="0" data-step="1" aria-label="Wheel 1 up">▲</button>
+            <div class="tumbler-val">0</div>
+            <button type="button" class="tumbler-step" data-wheel="0" data-step="-1" aria-label="Wheel 1 down">▼</button>
+          </div>
+          <div class="tumbler-col">
+            <button type="button" class="tumbler-step" data-wheel="1" data-step="1" aria-label="Wheel 2 up">▲</button>
+            <div class="tumbler-val">0</div>
+            <button type="button" class="tumbler-step" data-wheel="1" data-step="-1" aria-label="Wheel 2 down">▼</button>
+          </div>
+          <div class="tumbler-col">
+            <button type="button" class="tumbler-step" data-wheel="2" data-step="1" aria-label="Wheel 3 up">▲</button>
+            <div class="tumbler-val">0</div>
+            <button type="button" class="tumbler-step" data-wheel="2" data-step="-1" aria-label="Wheel 3 down">▼</button>
+          </div>
+        </div>
+        <div class="dlg-actions">
+          <button id="lock-force-btn" class="hud-btn hud-btn-accent" type="button">查看锁匠提示</button>
+          <button class="hud-btn" type="button" data-close-dialog>退后</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="radio-dialog" class="noir-dialog" aria-labelledby="radio-dlg-title">
+      <div class="dlg-frame">
+        <h2 id="radio-dlg-title" class="dlg-title">Pullman Car Wireless · 1936</h2>
+        <p class="dlg-copy">缓慢调频。绿灯合拢时，记住三声短讯。</p>
+        <div class="radio-chassis">
+          <div id="magic-eye" class="magic-eye" aria-hidden="true"></div>
+          <div class="radio-readout">
+            <strong id="radio-freq" class="radio-freq">880 kHz</strong>
+            <input id="radio-range" class="radio-range" type="range" min="540" max="1600" step="5" value="880" aria-label="Wireless frequency" />
+            <div class="radio-scale"><span>540</span><span>880</span><span>1200</span><span>1600</span></div>
+          </div>
+        </div>
+        <p id="radio-dispatch-text" class="radio-dispatch">寻找中央车站的频率。</p>
+        <div class="dlg-actions">
+          <button id="radio-lock-btn" class="hud-btn hud-btn-accent" type="button">重播电讯</button>
+          <button class="hud-btn" type="button" data-close-dialog>关闭电台</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="dossier-dialog" class="noir-dialog" aria-labelledby="dossier-dlg-title">
+      <div class="dlg-frame">
+        <h2 id="dossier-dlg-title" class="dlg-title">Lawrence Studio · Night Dossier</h2>
+        <a id="save-print" download="Midnight-Express-No07.jpg" aria-label="保存底片"><canvas id="contact-print"></canvas>保存第七号底片 ↓</a>
+        <div id="dossier-body" class="dossier-body"></div>
+        <div class="dlg-actions">
+          <button class="hud-btn hud-btn-accent" type="button" data-close-dialog>收起卷宗</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Diegetic Pocket-Watch Macro & 00:00 Bullet-Time Controls -->
+    <aside id="watch-dock" aria-label="Time control" hidden>
+      <button type="button" class="watch-btn" data-watch-deg="-180">↺ −1.5×</button>
+      <button type="button" class="watch-btn" data-watch-deg="0">◇ 00:00</button>
+      <button type="button" class="watch-btn" data-watch-deg="180">↻ 3×</button>
+      <button type="button" class="watch-btn" id="watch-macro-btn">特写</button>
+      <button type="button" class="watch-btn watch-btn-close" id="watch-close">收起</button>
+    </aside>
+
+    <!-- Development-Only Debug Bar (Strictly hidden unless ?debug=1) -->
+    <aside id="debug-bar" hidden aria-label="Spatial Debug View">
+      <span class="dbg-tag">PLAYBANANA3 · V4</span>
+      <button type="button" class="dbg-btn is-active" data-debug-mode="0">Final</button>
+      <button type="button" class="dbg-btn" data-debug-mode="1">RGB</button>
+      <button type="button" class="dbg-btn" data-debug-mode="2">Depth</button>
+      <button type="button" class="dbg-btn" data-debug-mode="3">Normal</button>
+      <button type="button" class="dbg-btn" data-debug-mode="4">Segments</button>
+      <button type="button" class="dbg-btn" data-debug-mode="5">Relight</button>
+      <button type="button" class="dbg-btn" data-debug-mode="6">Wireframe</button>
+      <span class="dbg-sep">|</span>
+      <button type="button" class="dbg-btn" id="dbg-time-rev">−1.5×</button>
+      <button type="button" class="dbg-btn" id="dbg-time-freeze">00:00</button>
+      <button type="button" class="dbg-btn is-active" id="dbg-time-norm">1.0x</button>
+      <button type="button" class="dbg-btn" id="dbg-time-fast">+3.0×</button>
+      <button type="button" class="dbg-btn" id="dbg-lightning">Lightning</button>
+      <span id="dbg-metrics" class="dbg-metrics"></span>
+    </aside>
+
+    <!-- Scroll Track Spacer (Drives 12m+ true world-space corridor dolly) -->
+    <main id="scroll-track" aria-hidden="true"></main>
+
+    <script type="module" src="src/main.js?v=49"></script>
+  </body>
+</html>

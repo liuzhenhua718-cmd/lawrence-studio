@@ -1,0 +1,1196 @@
+:root {
+  --charcoal: #070b12;
+  --midnight: #10223d;
+  --steel: #34485c;
+  --walnut: #342824;
+  --amber: #c09b60;
+  --oxblood: #62272e;
+  --ivory: #d9d2bf;
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-sans: 'Josefin Sans', -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--charcoal);
+  color: var(--ivory);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -webkit-font-smoothing: antialiased;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+#scroll-track {
+  position: relative;
+  width: 100%;
+  height: 620vh;
+  pointer-events: none;
+}
+
+#stage-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--charcoal);
+}
+
+#express-stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Doorway Darkness Occlusion Transition Veil */
+#door-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  background: #020305;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#door-veil.is-closed {
+  opacity: 1;
+}
+
+/* Restrained perimeter vignette — preserves edge architecture & walnut detail */
+.noir-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 72% 70% at 50% 48%,
+    rgba(4, 7, 12, 0) 46%,
+    rgba(4, 7, 12, 0.36) 82%,
+    rgba(3, 5, 10, 0.68) 100%
+  );
+}
+
+/* Minimal 1936 Art Deco Corner Hairlines */
+.deco-frame {
+  position: fixed;
+  inset: 18px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.deco-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(192, 155, 96, 0.24);
+  border-style: solid;
+  border-width: 0;
+}
+.deco-corner.tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.deco-corner.tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.deco-corner.bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.deco-corner.br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* Boot Loader */
+#stage-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: var(--charcoal);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+}
+#stage-loader.is-ready {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.loader-mark {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.38em;
+  color: var(--ivory);
+}
+.loader-bar {
+  width: 140px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--amber), transparent);
+}
+
+/* Opening Cinema Title */
+#opening-title,
+#finale-title {
+  position: fixed;
+  top: 4.6vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 14px 40px;
+  background: radial-gradient(closest-side, rgba(6, 10, 18, 0.72), rgba(6, 10, 18, 0) 100%);
+  text-align: center;
+  pointer-events: none;
+  width: min(94vw, 1280px);
+  transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+}
+.cover-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, min(4.1vw, 7.2dvh), 3.85rem);
+  white-space: nowrap;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  line-height: 1.08;
+  color: #F2ECE0;
+  text-shadow: 0 6px 28px rgba(4, 7, 14, 0.92);
+}
+.cover-rule {
+  width: 108px;
+  height: 1px;
+  margin: 14px auto 12px;
+  background: linear-gradient(90deg, transparent, rgba(192, 155, 96, 0.8), transparent);
+}
+.cover-subtitle {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(0.82rem, 1.1vw, 0.98rem);
+  letter-spacing: 0.28em;
+  color: rgba(217, 210, 191, 0.86);
+  text-shadow: 0 2px 14px rgba(7, 11, 18, 0.85);
+}
+
+/* Bar-Free Corner Header (revealed only once scroll starts) */
+#hud-header {
+  opacity: 0;
+  visibility: hidden;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 36px;
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+#hud-header.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+.brand-anchor {
+  pointer-events: auto;
+  background: transparent;
+  border: 0;
+  padding: 6px 0;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.32em;
+  color: var(--ivory);
+  cursor: pointer;
+  transition: color 0.2s ease-out;
+}
+.brand-anchor:hover {
+  color: var(--amber);
+}
+.hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+.hud-btn {
+  background: rgba(7, 11, 18, 0.56);
+  border: 1px solid rgba(192, 155, 96, 0.34);
+  color: var(--ivory);
+  padding: 7px 14px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: border-color 0.2s ease-out, background-color 0.2s ease-out, color 0.2s ease-out;
+}
+.hud-btn:hover {
+  border-color: var(--amber);
+  background: rgba(16, 34, 61, 0.72);
+  color: #fff6e3;
+}
+.hud-btn[aria-pressed='true'] {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+/* Diegetic Whisper */
+#diegetic-whisper {
+  position: fixed;
+  left: 36px;
+  bottom: 32px;
+  z-index: 16;
+  font-size: 0.84rem;
+  letter-spacing: 0.14em;
+  color: rgba(217, 210, 191, 0.86);
+  background: rgba(7, 11, 18, 0.56);
+  border-left: 2px solid var(--amber);
+  padding: 7px 14px;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+}
+#diegetic-whisper.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Browser hotspots are the exact geometric centres, in CSS pixels. */
+#express-stage.native-aim { cursor:url("assets/props/aim.svg") 20 20, crosshair; }
+#express-stage.native-aim.aim-focus { cursor:url("assets/props/aim-focus.svg") 26 26, crosshair; }
+.click-ripple {
+  position:fixed; pointer-events:none; z-index:55;
+  width:92px; height:92px; margin:-46px; border-radius:50%;
+  border:1px solid #c09b60;
+}
+.reticle-tag {
+  position:fixed; pointer-events:none; z-index:56;
+  max-width:calc(100vw - 16px);
+  font-size:12px; letter-spacing:.06em; line-height:1.5;
+  color:var(--ivory); background:#070b12db; padding:3px 8px;
+  border:1px solid #c09b608c; opacity:0;
+}
+.reticle-tag.has-label { opacity:1; }
+body.travelling .reticle-tag { visibility:hidden; }
+
+/* Dev-Only Debug Bar (?debug=1) */
+#debug-bar {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 80;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(7, 11, 18, 0.88);
+  border: 1px solid rgba(192, 155, 96, 0.45);
+  font-size: 0.76rem;
+  color: var(--ivory);
+}
+#debug-bar[hidden] {
+  display: none;
+}
+.dbg-tag {
+  letter-spacing: 0.14em;
+  color: var(--amber);
+  margin-right: 4px;
+}
+.dbg-btn {
+  background: rgba(16, 34, 61, 0.65);
+  border: 1px solid rgba(52, 72, 92, 0.9);
+  color: var(--ivory);
+  padding: 3px 8px;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+.dbg-btn.is-active {
+  background: var(--oxblood);
+  border-color: var(--amber);
+}
+.dbg-sep {
+  opacity: 0.35;
+}
+.dbg-metrics {
+  font-variant-numeric: tabular-nums;
+  color: rgba(217, 210, 191, 0.8);
+  margin-left: 6px;
+}
+
+@media (max-width: 768px) {
+  #hud-header {
+    padding: 18px 18px;
+  }
+  #diegetic-whisper {
+    left: 16px;
+    bottom: 18px;
+  }
+}
+
+#finale-title {
+  top: 34vh;
+  z-index: 43;
+  opacity: 0;
+  pointer-events: none;
+}
+#finale-title.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.finale-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+.hud-btn-accent {
+  border-color: rgba(192, 155, 96, 0.72);
+  background: rgba(98, 39, 46, 0.56);
+  color: #fff2d6;
+}
+.hud-btn-accent:hover {
+  background: rgba(132, 46, 56, 0.84);
+  border-color: #e4c184;
+}
+.hud-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.hud-timepiece {
+  padding: 6px 12px;
+  border: 1px solid rgba(192, 155, 96, 0.28);
+  background: rgba(7, 11, 18, 0.62);
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: #e6c992;
+  user-select: none;
+}
+.hud-timepiece.is-frozen {
+  border-color: var(--amber);
+  color: #fff3d2;
+  background: rgba(98, 39, 46, 0.42);
+}
+
+/* Breath-Fog Morse Canvas + Leica Shutter Flash */
+#breath-fog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+#shutter-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgba(248, 240, 224, 0.86);
+  opacity: 0;
+  pointer-events: none;
+}
+#shutter-flash.is-firing {
+  animation: leicaFlash 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes leicaFlash {
+  0% { opacity: 0.88; }
+  100% { opacity: 0; }
+}
+
+/* Saul Bass × Art Deco Act Title Stinger */
+#act-stinger {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 44px;
+  background: radial-gradient(closest-side, rgba(4, 6, 10, 0.84), rgba(4, 6, 10, 0) 100%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#act-stinger[hidden] { display: none; }
+#act-stinger.is-active { opacity: 1; }
+.stinger-rule {
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--amber), transparent);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#act-stinger.is-active .stinger-rule { width: 196px; }
+.stinger-roman {
+  font-size: 0.82rem;
+  letter-spacing: 0.34em;
+  color: var(--amber);
+}
+.stinger-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.25rem, 2.4vw, 2.05rem);
+  letter-spacing: 0.24em;
+  color: #f3ecdf;
+}
+
+#express-stage { touch-action: pan-y; }
+#express-stage.is-dial-active { touch-action: none; }
+#sound-toggle[aria-pressed="true"] { color: #fff0ca; border-color: var(--amber); }
+#diegetic-whisper { pointer-events: none; }
+
+/* Chapter I Golden Hairline Chapter Rail with Hover Titles */
+#chapter-rail {
+  position: fixed;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#chapter-rail.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.rail-hairline {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(192, 155, 96, 0.48), transparent);
+  pointer-events: none;
+}
+.chapter-pip {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  background: rgba(7, 11, 18, 0.86);
+  border: 1px solid rgba(192, 155, 96, 0.62);
+  transform: rotate(45deg);
+  cursor: pointer;
+  transition: background-color 0.2s ease-out, border-color 0.2s ease-out, transform 0.2s ease-out;
+}
+.chapter-pip::before {
+  content: attr(data-title);
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-45deg) translateX(6px);
+  transform-origin: right center;
+  white-space: nowrap;
+  padding: 4px 10px;
+  background: rgba(6, 9, 15, 0.90);
+  border: 1px solid rgba(192, 155, 96, 0.44);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  color: var(--ivory);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+.chapter-pip:hover::before,
+.chapter-pip:focus-visible::before {
+  opacity: 1;
+  transform: translateY(-50%) rotate(-45deg) translateX(0);
+}
+.chapter-pip:hover {
+  border-color: var(--ivory);
+  transform: rotate(45deg) scale(1.24);
+}
+.chapter-pip.is-active {
+  background: #a4323f;
+  border-color: var(--amber);
+  box-shadow: 0 0 10px rgba(192, 155, 96, 0.68);
+}
+
+/* Chapter I Bottom Pull-Up Case File & Red-String Deduction Board */
+#case-folder {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%) translateY(calc(100% - 36px));
+  z-index: 28;
+  width: min(92vw, 760px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#case-folder.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+#case-folder.is-open {
+  transform: translateX(-50%) translateY(0);
+}
+#case-folder-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto;
+  height: 36px;
+  padding: 0 20px;
+  background: rgba(14, 11, 10, 0.92);
+  border: 1px solid rgba(192, 155, 96, 0.52);
+  border-bottom: 0;
+  color: var(--ivory);
+  font-family: var(--font-sans);
+  font-size: 0.80rem;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: border-color 0.2s ease-out, background-color 0.2s ease-out, color 0.2s ease-out;
+}
+#case-folder-tab:hover {
+  border-color: var(--amber);
+  color: #fff2d4;
+}
+#case-folder-tab.is-pulse {
+  animation: tabPulse 0.8s ease-out;
+}
+@keyframes tabPulse {
+  0% { box-shadow: 0 0 0 0 rgba(192, 155, 96, 0.72); }
+  100% { box-shadow: 0 0 0 18px rgba(192, 155, 96, 0); }
+}
+.tab-diamond {
+  width: 7px;
+  height: 7px;
+  background: #a4323f;
+  border: 1px solid var(--amber);
+  transform: rotate(45deg);
+}
+.tab-count {
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+}
+.case-sheet {
+  padding: 18px 22px 22px;
+  background: linear-gradient(180deg, rgba(16, 13, 12, 0.96), rgba(9, 8, 10, 0.98));
+  border: 1px solid rgba(192, 155, 96, 0.48);
+  border-bottom: 0;
+  box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.72);
+}
+.case-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.case-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.06rem;
+  letter-spacing: 0.14em;
+  color: #f3ecdf;
+}
+.case-sub {
+  margin: 4px 0 0;
+  font-size: 0.80rem;
+  color: rgba(217, 210, 191, 0.74);
+}
+.case-head-actions {
+  display: flex;
+  gap: 8px;
+}
+.case-board-wrap {
+  position: relative;
+}
+.clue-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.clue-card {
+  position: relative;
+  text-align: left;
+  padding: 14px 12px 12px;
+  background: rgba(25, 20, 18, 0.88);
+  border: 1px solid rgba(192, 155, 96, 0.22);
+  color: rgba(217, 210, 191, 0.50);
+  font-family: var(--font-sans);
+  cursor: default;
+  transition: border-color 0.2s ease-out, background-color 0.2s ease-out;
+}
+.clue-card.is-found {
+  background: rgba(34, 26, 22, 0.92);
+  border-color: rgba(192, 155, 96, 0.50);
+  color: var(--ivory);
+  cursor: pointer;
+}
+.clue-card.is-selected {
+  border-color: #d64e5a;
+  background: rgba(68, 28, 32, 0.78);
+}
+.clue-pin {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(192, 155, 96, 0.28);
+  border: 1px solid rgba(192, 155, 96, 0.52);
+}
+.clue-card.is-found .clue-pin {
+  background: #b83844;
+  border-color: #f2cf94;
+}
+.clue-act {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: var(--amber);
+}
+.clue-title {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 0.86rem;
+  color: #f2ead9;
+}
+.clue-note {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: rgba(217, 210, 191, 0.82);
+}
+.red-string-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.red-string-svg path {
+  fill: none;
+  stroke: #b93642;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75));
+}
+.deduction-stamp {
+  margin-top: 12px;
+  text-align: center;
+  padding: 6px 14px;
+  border: 1px solid #c94752;
+  color: #f29ca4;
+  background: rgba(48, 14, 18, 0.72);
+  font-family: var(--font-display);
+  font-size: 0.80rem;
+  letter-spacing: 0.18em;
+  pointer-events: none;
+}
+
+/* Native Tactile Period <dialog> Modals */
+.noir-dialog {
+  padding: 0;
+  border: 1px solid rgba(192, 155, 96, 0.62);
+  background: rgba(11, 10, 12, 0.96);
+  color: var(--ivory);
+  width: min(92vw, 520px);
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.84);
+}
+.noir-dialog::backdrop {
+  background: rgba(2, 3, 5, 0.78);
+  backdrop-filter: blur(4px);
+}
+.dlg-frame {
+  padding: 24px 26px;
+}
+.dlg-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.24rem;
+  letter-spacing: 0.16em;
+  color: #f4edd9;
+}
+.dlg-copy {
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgba(217, 210, 191, 0.84);
+}
+.dlg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* Illuminated Midnight Ticket Paper */
+.ticket-lantern-paper {
+  position: relative;
+  padding: 26px 22px;
+  border: 1px solid rgba(192, 155, 96, 0.56);
+  background:
+    radial-gradient(circle 135px at var(--lx, 50%) var(--ly, 50%), rgba(245, 198, 118, 0.30), rgba(38, 28, 22, 0.0) 75%),
+    linear-gradient(135deg, #272019, #1b1612);
+  text-align: center;
+  cursor: crosshair;
+  overflow: hidden;
+  user-select: none;
+}
+.ticket-top {
+  font-size: 0.74rem;
+  letter-spacing: 0.24em;
+  color: rgba(192, 155, 96, 0.78);
+}
+.ticket-main {
+  margin: 10px 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  letter-spacing: 0.20em;
+  color: #f5eedb;
+}
+.ticket-meta {
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  color: rgba(217, 210, 191, 0.78);
+}
+.ticket-watermark {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(192, 155, 96, 0.28);
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.18em;
+  color: #e47882;
+  opacity: calc(0.08 + var(--wm, 0) * 0.92);
+  transition: opacity 0.18s ease-out;
+}
+.ticket-lantern-paper.is-revealed .ticket-watermark {
+  opacity: 0.96;
+}
+
+/* 1936 Pullman 3-Wheel Brass Tumbler Lock */
+.tumbler-bank {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 14px 0;
+}
+.tumbler-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.tumbler-step {
+  width: 58px;
+  height: 28px;
+  background: rgba(28, 22, 18, 0.9);
+  border: 1px solid rgba(192, 155, 96, 0.45);
+  color: var(--amber);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background-color 0.16s ease-out, border-color 0.16s ease-out;
+}
+.tumbler-step:hover {
+  background: rgba(68, 48, 26, 0.78);
+  border-color: #f2cf94;
+}
+.tumbler-val {
+  width: 58px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  color: #fff2d2;
+  background: linear-gradient(180deg, #1b140d, #3a2b1c 48%, #18110b);
+  border: 1px solid var(--amber);
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.76);
+}
+
+/* 1936 Pullman Vacuum-Tube Wireless & Magic Eye */
+.radio-chassis {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 18px;
+  background: #14100d;
+  border: 1px solid rgba(192, 155, 96, 0.40);
+}
+.magic-eye {
+  flex: 0 0 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid var(--amber);
+  background: radial-gradient(circle, #0c2c18 18%, rgba(44, 212, 118, calc(0.28 + var(--eye-lock, 0) * 0.72)) 58%, #07190e 100%);
+  box-shadow: 0 0 calc(10px + var(--eye-lock, 0) * 20px) rgba(46, 224, 128, calc(0.25 + var(--eye-lock, 0) * 0.65));
+}
+.radio-readout { flex: 1; }
+.radio-freq {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  color: #f2d399;
+}
+.radio-range {
+  width: 100%;
+  accent-color: var(--amber);
+}
+.radio-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(217, 210, 191, 0.65);
+}
+.radio-dispatch {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--amber);
+  background: rgba(20, 18, 16, 0.84);
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: #ebe2ce;
+}
+
+/* Closing Personalized Dossier */
+.dossier-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dossier-row {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(192, 155, 96, 0.22);
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+.dossier-verdict {
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 1px solid #c94752;
+  color: #f2a4ab;
+  background: rgba(68, 22, 28, 0.45);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+/* Diegetic Art Deco Brass Watch Macro Controls */
+#watch-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: rgba(7, 11, 18, 0.78);
+  border: 1px solid rgba(192, 155, 96, 0.44);
+  backdrop-filter: blur(6px);
+}
+#watch-dock[hidden] { display: none; }
+.watch-btn {
+  background: transparent;
+  border: 1px solid rgba(192, 155, 96, 0.32);
+  color: var(--ivory);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: border-color 0.18s ease-out, color 0.18s ease-out, background-color 0.18s ease-out;
+}
+.watch-btn:hover,
+.watch-btn.is-active {
+  border-color: var(--amber);
+  color: #fff2ce;
+  background: rgba(192, 155, 96, 0.18);
+}
+.watch-btn-close {
+  border-color: rgba(217, 210, 191, 0.24);
+  opacity: 0.78;
+}
+@media (max-width: 768px) {
+  #opening-title,
+  #finale-title {
+    padding: 10px 14px;
+  }
+  .cover-title {
+    font-size: clamp(0.95rem, 4.3vw, 1.42rem);
+    letter-spacing: 0.13em;
+    text-indent: 0.13em;
+  }
+  .cover-subtitle {
+    font-size: 0.74rem;
+    letter-spacing: 0.18em;
+  }
+  .clue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hud-timepiece { display: none; }
+  .chapter-pip::before { display: none; }
+  #watch-dock { flex-wrap: wrap; justify-content: center; bottom: 44px; max-width: 94vw; }
+}
+/* 3D-Projected Diegetic Art Deco Brass Hotspot Guides */
+#hotspot-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+}
+.diegetic-pin {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0.78;
+  transition: opacity 0.24s ease-out;
+}
+.diegetic-pin:hover { opacity: 1; }
+.diegetic-pin::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(214, 178, 110, 0.88);
+  background: rgba(14, 10, 10, 0.45);
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px rgba(214, 178, 110, 0.48);
+  animation: pinPulse 2.4s ease-in-out infinite;
+}
+.diegetic-pin::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  padding: 2px 8px;
+  background: rgba(6, 9, 14, 0.86);
+  border: 1px solid rgba(192, 155, 96, 0.48);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: #f3ecdf;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease-out;
+}
+.diegetic-pin:hover::after { opacity: 1; }
+
+@keyframes pinPulse {
+  0%, 100% { transform: rotate(45deg) scale(0.92); opacity: 0.76; }
+  50% { transform: rotate(45deg) scale(1.16); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #door-veil, #hud-header, #finale-title, #chapter-rail, #case-folder, #act-stinger { transition-duration: 0.16s; }
+  #shutter-flash.is-firing, #case-folder-tab.is-pulse, .diegetic-pin::before { animation: none; }
+}
+
+/* Chapter II • letterpress credits and edge controls */
+.edition { display:flex; gap:16px;align-items:center; justify-content:center; color:#dfbb7c;letter-spacing:.42em;font: 12px Georgia;letter-spacing:.42em;margin-bottom:13px }
+.edition::before,.edition::after {content:"";width:56px;height:1px;background:linear-gradient(90deg,transparent,#c59c60)}
+.edition::after {transform:rotate(180deg)}
+.cover-title {font-size:min(3.55vw,6.6dvh);text-shadow:0 2px 9px #040816,0 4px 24px #000}
+.cover-subtitle {font-family:"Songti SC",serif;color:#e5d5b9;font-size:14px;text-shadow:0 1px 4px #000}
+.cover-rule {margin:10px auto}
+#act-stinger {top:21%;text-align:center;padding:12px 24px;width:max-content;max-width:96vw;gap:6px}
+.stinger-title {font-size:clamp(13px,1.6vw,24px);text-shadow:0 1px 5px #000}
+#diegetic-whisper {bottom:50px;max-width:calc(100vw - 60px);line-height:1.6;letter-spacing:.07em;font-size:14px;color:#f0e4ce;background:linear-gradient(90deg,#060912d9,#06091280)}
+body:has(#watch-dock:not([hidden])) #diegetic-whisper {bottom:108px}
+#watch-dock {width:max-content;gap:5px;padding:5px 7px;flex-wrap:nowrap}
+.watch-btn {white-space:nowrap;min-height:34px}
+.hud-controls .hud-btn {background:linear-gradient(#080d18aa,#080d1855);border-color:#ddc29a30;white-space:nowrap;letter-spacing:.09em}
+#case-folder .case-sheet {max-height:76dvh;overflow-y:auto;overscroll-behavior:contain}
+#ticket-lantern-paper {touch-action:none}
+@media(max-width:768px){
+ #hud-header {padding:12px}
+ .hud-controls {gap:4px}
+ .hud-controls .hud-btn {font-size:12px;letter-spacing:.03em;padding:6px 8px;min-height:36px}
+ #brand-home {font-size:10px;letter-spacing:.18em;width:85px;line-height:1.5}
+ .cover-title {font-size:4.7vw;letter-spacing:.10em}
+ .cover-subtitle,.edition {font-size:11px}
+ #opening-title,#finale-title {padding:8px 0}
+ #diegetic-whisper {left:14px;right:14px;max-width:none;font-size:12px;bottom:50px;padding:6px 10px}
+ #watch-dock {gap:3px;max-width:98vw;bottom:46px}
+ .watch-btn {padding:4px 1.5vw;letter-spacing:0;font-size:clamp(11px,3vw,14px);min-height:38px}
+ .case-sheet-head {display:block}
+ .case-head-actions {margin-top:8px}
+ .case-sheet {padding:14px}
+ .diegetic-pin {width:42px;height:42px;margin:-21px}
+ .diegetic-pin::before {inset:14px}
+ #act-stinger {top:18%}
+}
+@media(max-width:360px){#brand-home{display:none}.hud-controls{margin:auto}}
+#signal {position:fixed;inset:0;pointer-events:none;z-index:18}
+#signal output,#expose {position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;background:#080e19dc;color:#f4dfb4;letter-spacing:.12em;font:14px "Songti SC",serif;letter-spacing:.12em;border-block:1px solid #b4915680;padding:10px 16px}
+#signal output {top:13%}
+#signal button {pointer-events:auto;cursor:pointer}
+#expose {bottom:24%;border:1px solid #deb471}
+#expose:disabled {opacity:.48}
+#signal [data-note] {width:54px;height:54px;position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);padding:0;border:0;background:transparent;color:#f2d393}
+#signal [data-note="0"] {left:calc(50% - min(25vw,28vh));top:44%}
+#signal [data-note="2"] {left:calc(50% + min(25vw,28vh));top:47%}
+#signal [data-note]::before,#signal [data-note]::after{content:"";position:absolute;inset:11px;transform:rotate(45deg);border:1px solid #efc289a6;box-shadow:0 0 0 1px #100e1280; background:#05091260}
+#signal [data-note]::after {inset:21px 23px;transform:none;border:0;background:currentColor;box-shadow:0 0 10px currentColor}
+#signal .lit::after {color:#fffde8;box-shadow:0 0 6px 4px #fff7bb,0 0 30px 16px #ffae4c,0 0 70px 25px #ce7a20!important}
+#signal .fixed::before {background:#923527;border-color:#f9d9ac}
+body:has(#signal:not([hidden])) #diegetic-whisper {visibility:hidden}
+#save-print:not([href]),#save-print[hidden] {display:none}
+#save-print {display:block;color:#e2c28b;text-align:center;text-decoration:none;font-size:13px;margin-bottom:12px}
+#contact-print {display:block;max-width:95%;max-height:32dvh;margin:12px auto;transform:rotate(-1.4deg);box-shadow:0 6px 16px #0009;animation:develop 1.8s ease-out}
+@keyframes develop {from{filter:invert(1) sepia(.55) brightness(.55)}to{filter:none}}
+@media(prefers-reduced-motion:reduce){#contact-print{animation:none}}
+@media(max-width:768px){#signal output{font-size:12px}#diegetic-whisper{bottom:54px}body:not(:has(#hud-header.is-visible)) #diegetic-whisper{bottom:16px}}
+.loader-caption {color:#c3a474;font:12px "Songti SC",serif;letter-spacing:.25em}
+.loader-bar {width:200px;overflow:hidden;position:relative}
+.loader-bar::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffedc2,transparent);animation:lamp 1.9s ease-in-out infinite}
+@keyframes lamp {from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.dlg-frame {background:linear-gradient(125deg,#1e1c1b,#0b1018 64%,#181313);outline:1px solid #c09b6047;outline-offset:-7px}
+.dlg-title {line-height:1.5}
+.dlg-copy,.radio-dispatch,.clue-note,.dossier-verdict {line-height:1.68}
+.dossier-verdict {letter-spacing:.06em}
+@media(max-width:768px){.dlg-frame{padding:20px}.dlg-title{font-size:16px}.hud-controls .hud-btn{min-width:48px}.case-head-actions .hud-btn{min-height:38px}.ticket-main{font-size:15px}.dlg-actions{flex-wrap:wrap}}
+@media(max-width:365px){#hud-header:has(#light-switch:not([hidden])) #brand-home{display:none}}
+@media(max-width:768px){#light-switch{min-width:44px}}
+@media(prefers-reduced-motion:reduce){.loader-bar::after{animation:none}}
+/* Opening Immersion Scroll & Sound Cue + Refined Dark Deco Glass Chrome (v40) */
+#stage-loader {
+  background: radial-gradient(ellipse 68% 58% at 50% 48%, #0e1624 0%, #05080e 72%, #020408 100%);
+  transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.95s;
+}
+#opening-title .edition,
+#opening-title .cover-title,
+#opening-title .cover-rule,
+#opening-title .cover-subtitle {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1), transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.is-loaded #opening-title .edition { opacity: 1; transform: translateY(0); transition-delay: 0.15s; }
+body.is-loaded #opening-title .cover-title { opacity: 1; transform: translateY(0); transition-delay: 0.32s; }
+body.is-loaded #opening-title .cover-rule { opacity: 1; transform: translateY(0); transition-delay: 0.50s; }
+body.is-loaded #opening-title .cover-subtitle { opacity: 1; transform: translateY(0); transition-delay: 0.64s; }
+
+#opening-cue {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#opening-cue[hidden] { display: none; }
+.opening-audio-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 16px;
+  background: rgba(6, 10, 18, 0.68);
+  border: 1px solid rgba(212, 176, 110, 0.44);
+  backdrop-filter: blur(10px);
+  color: #efe2c6;
+  font-family: "Songti SC", var(--font-sans), serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.20em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 232, 186, 0.12);
+  transition: border-color 0.25s ease-out, background-color 0.25s ease-out, transform 0.25s ease-out;
+}
+.opening-audio-btn:hover,
+.opening-audio-btn.is-active {
+  border-color: #e6c17e;
+  background: rgba(24, 34, 52, 0.80);
+  color: #fff4d8;
+  transform: translateY(-1px);
+}
+.opening-audio-btn .audio-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d8a95d;
+  box-shadow: 0 0 10px rgba(232, 185, 104, 0.85);
+  animation: audioBreath 2.4s ease-in-out infinite;
+}
+.opening-audio-btn.is-active .audio-dot {
+  background: #66e4a0;
+  box-shadow: 0 0 12px rgba(102, 228, 160, 0.9);
+}
+@keyframes audioBreath {
+  0%, 100% { opacity: 0.48; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+.scroll-invite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.scroll-line {
+  width: 1px;
+  height: 28px;
+  background: linear-gradient(180deg, rgba(212, 176, 110, 0), rgba(230, 195, 128, 0.85), rgba(212, 176, 110, 0));
+  animation: scrollDrop 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes scrollDrop {
+  0% { transform: scaleY(0.2) translateY(-8px); opacity: 0; }
+  45% { transform: scaleY(1) translateY(0); opacity: 0.95; }
+  100% { transform: scaleY(0.3) translateY(10px); opacity: 0; }
+}
+.scroll-text {
+  font-family: "Songti SC", var(--font-sans), serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  color: rgba(226, 212, 184, 0.78);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.hud-controls .hud-btn,
+.hud-timepiece,
+#diegetic-whisper,
+#case-folder-tab {
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 236, 196, 0.09);
+}
+.hud-timepiece.is-frozen {
+  box-shadow: 0 0 16px rgba(196, 146, 74, 0.34), inset 0 1px 0 rgba(255, 236, 196, 0.16);
+}
+.hud-timepiece.is-rewind {
+  border-color: rgba(114, 168, 240, 0.68);
+  color: #d6e8ff;
+  background: rgba(16, 36, 68, 0.64);
+  box-shadow: 0 0 16px rgba(96, 156, 240, 0.32);
+}
+body.travelling :is(#hud-header,#chapter-rail,#case-folder,#watch-dock,#act-stinger,#opening-title,#opening-cue,#finale-title,#breath-fog-layer){opacity:0!important;pointer-events:none!important;visibility:hidden}
