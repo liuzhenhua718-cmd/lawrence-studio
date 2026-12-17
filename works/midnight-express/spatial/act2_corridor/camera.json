@@ -1,0 +1,132 @@
+{
+  "act": "act2_corridor",
+  "mode": "corridor",
+  "master": {
+    "file": "color.png",
+    "sha256": "e370ddc509ee78851efe7dd57e113338f7e4f60e5933e694a3da3041a8546fb4",
+    "width": 2720,
+    "height": 1530
+  },
+  "background": {
+    "file": "background.png",
+    "depth_file": "background_depth.f32",
+    "hole_fill_covered_pct": 0.6,
+    "use_dilated_bg_depth": false
+  },
+  "camera": {
+    "convention": "OpenGL right-handed (+X right, +Y up, -Z forward)",
+    "vfov_deg": 48.0,
+    "hfov_deg": 76.724,
+    "fx": 1718.218,
+    "fy": 1718.218,
+    "cx": 1360.0,
+    "cy": 765.0,
+    "eye_height_m": 1.84,
+    "ground_plane_world": {
+      "a_x": -0.0002,
+      "b_z": 0.01257,
+      "c_offset": 0.06285
+    }
+  },
+  "doorway_3d": {
+    "uv_rect": [
+      0.45515,
+      0.39216,
+      0.54485,
+      0.65948
+    ],
+    "center_x_m": -0.0,
+    "z_m": -20.8251,
+    "width_m": 2.9573,
+    "height_m": 4.9572,
+    "floor_y_m": -1.1171
+  },
+  "depth_encoding": {
+    "float32_file": "depth_linear.f32",
+    "png16_file": "depth_raw.png",
+    "png16_unit_m": 0.001,
+    "rainbow_preview": "depth_rainbow.png",
+    "z_min_m": 1.74,
+    "z_median_m": 3.836,
+    "z_max_non_sky_m": 21.964,
+    "sky_depth_m": 27.631
+  },
+  "normals_encoding": {
+    "file": "normals.png",
+    "color_space": "linear (NoColorSpace)",
+    "convention": "PlayBanana3 camera-space: R=(1-nx)/2, G=(1+ny)/2, B=(1+nz)/2",
+    "normal_x_sign": -1
+  },
+  "segmentation": {
+    "file": "segments.png",
+    "color_space": "linear (NoColorSpace)",
+    "palette_rgb": {
+      "background": [
+        0,
+        0,
+        0
+      ],
+      "left_arch": [
+        230,
+        25,
+        75
+      ],
+      "right_arch": [
+        60,
+        180,
+        75
+      ],
+      "ground": [
+        255,
+        225,
+        25
+      ],
+      "mid_structure": [
+        0,
+        130,
+        200
+      ],
+      "portal_cutout": [
+        240,
+        50,
+        230
+      ],
+      "sky": [
+        210,
+        245,
+        60
+      ],
+      "far_backdrop": [
+        145,
+        30,
+        180
+      ]
+    },
+    "material_mask": "material_mask.png (R=wet/spec, G=arch, B=portal_cutout, A=non_sky)"
+  },
+  "models_and_verification": {
+    "primary_depth_model": "depth-anything/DA3METRIC-LARGE",
+    "crosscheck_depth_model": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Base-hf",
+    "segmentation_model": "nvidia/segformer-b2-finetuned-ade-512-512",
+    "depth_crosscheck_pearson_r": 0.9633,
+    "depth_crosscheck_log_pearson_r": 0.9682,
+    "depth_crosscheck_aligned_rmse_m": 1.0443,
+    "planar_normals": {
+      "left_arch": [
+        0.9997050166130066,
+        -0.011177184991538525,
+        -0.021561598405241966
+      ],
+      "right_arch": [
+        -0.9999483823776245,
+        -0.005196603946387768,
+        -0.008728916756808758
+      ],
+      "ground": [
+        0.0002015365316765383,
+        0.9999209642410278,
+        -0.012568403966724873
+      ]
+    }
+  }
+}
