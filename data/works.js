@@ -254,6 +254,17 @@ export const works = [
     image: './assets/relic-of-time-card.webp',
     imageAlt: { zh: '时间的遗物巴洛克天文沙漏全景，上腔悬月与土星环，下腔海港古城在金色朝霞中亮起', en: 'The Relic of Time baroque astronomical hourglass framing the ringed Moon above and classical coastal harbor below' },
   },
+  {
+    title: { zh: 'MIDNIGHT EXPRESS · 零点特快', en: 'MIDNIGHT EXPRESS · 1936 Temporal Noir' },
+    description: {
+      zh: '1936 年纽约 Dark Deco 宇宙第二章四幕空间重建交互电影。从暴雨零点站台提灯照票、掠过前景侦探肩头登车，穿过熄灯手电与红镜寻迹的无尽走廊，拨转 0-1-2 黄铜密码锁步入 0 号包厢；亲手旋转 58° 微距怀表在 00:00 冻结整座曼哈顿暴雨并触发 -1.5× 雨滴倒流，最终在终点密室完成双气压阀泄压与齿轮退栓破封。',
+      en: 'Chapter II of the 1936 New York Dark Deco spatial film universe. Inspect a watermarked midnight pass on a rain-drenched platform, glide past the foreground detective into a blackout corridor lit by a 3D red-lens flashlight, unlock Compartment No. 0 (0-1-2), hand-turn a 58° macro brass watch to freeze Manhattan at 00:00 or reverse rain at -1.5×, and breach the Terminus Vault.',
+    },
+    tags: ['Three.js', 'WebGL2 / GLSL', 'Depth Anything 3', 'Web Audio'],
+    previewUrl: './works/midnight-express/',
+    image: './assets/midnight-express-card.webp',
+    imageAlt: { zh: '零点特快第三幕普尔曼包厢，黄铜怀表停在 00:00 冻结窗外 1936 曼哈顿暴雨与分叉闪电', en: 'Midnight Express Act III Pullman compartment as the brass pocket watch freezes 1936 Manhattan rain and forked lightning at 00:00' },
+  },
 ];
 
 export const showcases = [
@@ -367,6 +378,20 @@ export const showcases = [
     fallbackVideoUrl: './assets/relic-of-time-showcase.mp4',
     poster: './assets/relic-of-time-video.webp',
     playLabel: { zh: '播放 76 秒实录', en: 'Play 76s Showcase' },
+    portrait: false,
+  },
+  {
+    id: 'midnight-express',
+    tabLabel: { zh: '09 · 零点特快', en: '09 · Midnight Express' },
+    title: { zh: '零点特快 · 60fps 全四幕暗黑悬疑交互实录', en: 'Midnight Express · 60fps 4-Act Director Cut' },
+    description: {
+      zh: '42 秒 60fps 全四幕导演剪辑一镜到底：暴雨站台闪电破晓与提灯照票、掠过侦探肩头登车、走廊熄灯手电红镜寻迹与 0-1-2 密码锁推门、灭灯 UV 线索、亲手拖转怀表 3× 狂飙并在 00:00 冻结曼哈顿暴雨、怀表盖光圈转场、终点密室双气压阀泄压与齿轮退栓破封回环。',
+      en: 'A 42s 60fps 4-act director cut: stormy platform lightning & watermarked pass, shoulder-pass boarding, blackout corridor with 3D red-lens flashlight & 0-1-2 brass lock, UV desk clue, hand-turned watch 3× overdrive to 00:00 Manhattan bullet-time freeze, watch-lid iris cut, and dual-valve Terminus Vault breach.',
+    },
+    videoUrl: './assets/midnight-express-showcase.mp4',
+    fallbackVideoUrl: './assets/midnight-express-showcase.mp4',
+    poster: './assets/midnight-express-video.webp',
+    playLabel: { zh: '播放 42 秒实录', en: 'Play 42s Showcase' },
     portrait: false,
   },
 ];
@@ -531,6 +556,36 @@ export const prompts = [
    - Hourglass Neck (R): Triggers a relativistic black-hole gravitational lens, Doppler accretion disk, and shockwave time rewind.
    - Ruby Brake Lever (Space): Emits a refractive frost-crystal shock-ripple to freeze time mid-cascade (warm amber thaw on release) for 360° bullet-time inspection.
    - Brass Handwheel & Tempo Dial (1×/2×/4×/8×), Moon Phase (M), Night Harbor (L), and Celestial Argo Star-Ship (S), paired with clean transient Web Audio foley (zero background hum).`,
+    },
+  },
+  {
+    id: 'prompt-midnight-express',
+    title: {
+      zh: '零点特快 · MIDNIGHT EXPRESS 提示词',
+      en: 'MIDNIGHT EXPRESS · 1936 Temporal Noir Interactive Film Prompt',
+    },
+    subtitle: {
+      zh: 'Three.js + Depth Anything 3 + 自定义 GLSL 暗黑悬疑重光照与时间操控引擎：四幕 1936 午夜列车交互电影',
+      en: '4-act 1936 New York Dark Deco temporal noir web film combining Depth Anything 3 spatial meshes, custom GLSL relighting, and interactive pocket-watch time manipulation',
+    },
+    tags: ['Three.js', 'WebGL2 / GLSL', 'Depth Anything 3', 'Web Audio'],
+    prompt: {
+      zh: `用 Three.js + WebGL2 / GLSL + Depth Anything 3 空间深度/法线重建管线 + Web Audio API 构建四幕 1936 纽约 Dark Deco 暗黑悬疑时间交互电影网页《零点特快 · MIDNIGHT EXPRESS》：
+1. 四幕沉浸式空间叙事与电影转场：
+   - 第一幕零点站台：3 层暴雨粒子 + 镜头折射水痕 + 丁达尔机车头灯光束，前景湿雨侦探 35mm 浅景深追焦；点击车票用提灯照出暗记（CAR 0 · LOCK 0-1-2），剪票登车后镜头物理掠过侦探肩头，伴随蒸汽滚幕切入车厢。
+   - 第二幕无尽走廊：顶灯闪烁熄灭后 3D 手电光锥与浮尘切开黑影，支持红镜切换显现暗记；点击 0 号门拨转 0-1-2 三轮黄铜密码锁，胡桃木门扇自然敞开并经 35mm 柔焦高光浮现转场步入包厢。
+   - 第三幕窗外夜城：极高明暗反差车厢与 1936 曼哈顿暴雨夜景；关银行家台灯显现桌面 UV 隐形频率，点击 3D 黄铜怀表俯冲 58° 微距特写，亲手拖转分针实现 +3.0× 加速、00:00 子弹时间冻结（暴雨与闪电凝固，支持大视差 3D 环视）及 -1.5× 雨滴倒流；随后经怀表雕花盖黄铜光圈转场进入第四幕。
+   - 第四幕终点密门：三段式物理机械解锁——先后点击左右黄铜气压阀泄压喷汽、三转中央压力手轮驱动行星齿轮迸发火花退栓、点击亮起的彩绘玻璃破封回归 00:00 零点循环。
+2. 视觉与性能标准：
+   - 启动阶段 GPU 全量预热四幕着色器与贴图，深黑曜石胶片调色、35mm 暗角与细颗粒，全程 60fps 零报错。`,
+      en: `Build a 4-act 1936 New York Dark Deco temporal-noir interactive spatial web film named "MIDNIGHT EXPRESS" using Three.js + WebGL2 / GLSL + Depth Anything 3 spatial reconstruction + procedural Web Audio API:
+1. Four Continuous Cinematic Acts & Custom Transitions:
+   - Act I (The Last Platform): 3-layer downpour, refractive camera-lens water streaks, Tyndall locomotive headlight cones, and 35mm shallow DoF locked onto a foreground rain-soaked detective; inspect the lantern-lit ticket watermark (CAR 0 · LOCK 0-1-2), punch to board, glide physically past the detective's shoulder, and transition via rolling train steam.
+   - Act II (The Endless Corridor): Overhead chandeliers flicker out into blackout darkness lit by a 3D volumetric flashlight cone and floating dust motes; toggle Red Lens to uncover hidden ciphers, dial the 0-1-2 brass tumbler lock, and cross the swinging walnut doorway via a 35mm luma-emergence focus rack.
+   - Act III (Beyond The Glass): High-contrast chiaroscuro Pullman cabin framing stormy 1936 Manhattan; toggle the Banker's Lamp off to reveal UV desk ink (1200 kHz), dive into a 58° macro brass pocket watch, and hand-turn the minute hand for +3.0× overdrive, 00:00 bullet-time freeze with 3D orbital parallax, and -1.5× upward rain reversal; exit through an engraved watch-lid brass iris wipe.
+   - Act IV (The Terminus Vault): 3-stage mechanical ritual—vent dual brass pressure valves with steam jets, turn the central pressure wheel 3× to drive planetary gears and spark-retracting deadbolts, and breach the glowing stained-glass seal back into the 00:00 loop.
+2. Visual & Engineering Standard:
+   - GPU shader/texture pre-warming at boot, obsidian-noir film shoulder grading, 35mm grain and vignette, locked 60fps with zero console or WebGL errors.`,
     },
   },
   {
