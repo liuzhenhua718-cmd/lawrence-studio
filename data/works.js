@@ -265,6 +265,17 @@ export const works = [
     image: './assets/midnight-express-card.webp',
     imageAlt: { zh: '零点特快第三幕普尔曼包厢，黄铜怀表停在 00:00 冻结窗外 1936 曼哈顿暴雨与分叉闪电', en: 'Midnight Express Act III Pullman compartment as the brass pocket watch freezes 1936 Manhattan rain and forked lightning at 00:00' },
   },
+  {
+    title: { zh: 'COSMOGRAPHIA V · 沉钟', en: 'COSMOGRAPHIA V · The Bell Beneath the Sea' },
+    description: {
+      zh: '悬浮于体积云与星图穹顶之间的海底机械天文钟罩。拉动流苏蓄力驱动月球撞壁鸣钟，触发破晓金波、拍岸退潮与银鱼游弋；潮落步入三帆穿梭的圣城港口，登阶推开西门进入中殿，敲击祭台小钟欣赏玫瑰窗彩光、水镜折射与程序化管风琴声景。',
+      en: 'A submerged mechanical astronomical bell suspended amid volumetric clouds and a celestial vault. Pull the silk tassel to swing the moon into the glass rim, triggering golden shockwaves, ebbing tides, and silver fish; enter the harbor port with three rigged galleons, climb to the Gothic nave, and ring the altar bell for rose-window light refraction, mirror reflections, and synthesized Web Audio.',
+    },
+    tags: ['Three.js', 'WebGL2 / GLSL', 'Single-File', 'Web Audio'],
+    previewUrl: './works/sunken-bell/',
+    image: './assets/sunken-bell-card.webp',
+    imageAlt: { zh: '沉钟 COSMOGRAPHIA V 全景，金色机械天文钟罩内潮落露出圣城、帆船与极光穹顶', en: 'COSMOGRAPHIA V The Bell Beneath the Sea showing the gilded astronomical glass bell, ebbing harbor citadel, sailing ships, and aurora sky' },
+  },
 ];
 
 export const showcases = [
@@ -392,6 +403,20 @@ export const showcases = [
     fallbackVideoUrl: './assets/midnight-express-showcase.mp4',
     poster: './assets/midnight-express-video.webp',
     playLabel: { zh: '播放 42 秒实录', en: 'Play 42s Showcase' },
+    portrait: false,
+  },
+  {
+    id: 'sunken-bell',
+    tabLabel: { zh: '10 · 沉钟', en: '10 · Sunken Bell' },
+    title: { zh: '沉钟 · 60fps 全幕交互实录', en: 'The Bell Beneath the Sea · 60fps Showcase' },
+    description: {
+      zh: '62 秒 60fps 实录一镜到底：从体积云星图钟外拉开流苏蓄力敲响主钟、月汐退潮露出三帆圣城，到沿着桥阶推开教堂橡木门进入中殿、敲击祭台小钟唤起玫瑰窗三波光影与水镜折射，最后循声重返极光漫天的钟外全景。',
+      en: 'A 62s 60fps one-take capture: pull the weighted tassel to strike the gilded astronomical bell, watch tides ebb to reveal the three-galleon harbor citadel, climb the steps through the oak doors into the Gothic nave, strike the altar bell for three-pulse rose-window light waves and floor reflections, and return outside under glowing auroras.',
+    },
+    videoUrl: './assets/sunken-bell-showcase.mp4',
+    fallbackVideoUrl: './assets/sunken-bell-showcase.mp4',
+    poster: './assets/sunken-bell-video.webp',
+    playLabel: { zh: '播放 62 秒实录', en: 'Play 62s Showcase' },
     portrait: false,
   },
 ];

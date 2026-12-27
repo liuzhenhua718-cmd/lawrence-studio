@@ -15,7 +15,8 @@
 - `works/borrowed-light/`：`THE BORROWED LIGHT · 借光的月亮` 单文件 3D 神话立体书与日全食宇宙装置
 - `works/midnight-enigma/`：`MIDNIGHT ENIGMA · 午夜迷踪` 四幕 1936 Dark Deco 空间重建侦探交互电影
 - `works/midnight-express/`：`MIDNIGHT EXPRESS · 零点特快` 四幕 1936 Dark Deco 时间操控交互电影（第二章）
-- `assets/`：封面图与实录视频（`microcosm-showcase-30s.mp4`、`lamp-of-stars-showcase.mp4`、`oriental-scroll-showcase.mp4`、`record-of-tides-showcase.mp4`、`ukiyo-showcase.mp4`、`borrowed-light-showcase.mp4`、`midnight-enigma-showcase.mp4`、`midnight-express-showcase.mp4`）
+- `works/sunken-bell/`：`COSMOGRAPHIA V · 沉钟` 单文件机械天文钟罩、月汐港城与哥特中殿交互艺术装置
+- `assets/`：封面图与实录视频（`microcosm-showcase-30s.mp4`、`lamp-of-stars-showcase.mp4`、`oriental-scroll-showcase.mp4`、`record-of-tides-showcase.mp4`、`ukiyo-showcase.mp4`、`borrowed-light-showcase.mp4`、`midnight-enigma-showcase.mp4`、`midnight-express-showcase.mp4`、`sunken-bell-showcase.mp4`）
 
 ## 本地预览
 
